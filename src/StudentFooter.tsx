@@ -83,8 +83,7 @@ export default function StudentFooter({ compact = false }: { compact?: boolean }
         <LanguagePicker placement="footer" />
         {/* A crawler cannot follow the workspace nav — it is all buttons. */}
         <nav className="site-footer-links" aria-label="Free pages">
-          <a href="/cslabs">Algorithm labs</a>
-          <a href="/guru">Guru, the free AI teacher</a>
+          <a href="/learn/dsa">DSA course and JavaScript practice</a>
           <a href="/experiences">Interview experiences</a>
         <a href="/verify">Verify a certificate</a>
           <a href="/marketplace">Mentor marketplace</a>

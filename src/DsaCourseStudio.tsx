@@ -272,7 +272,6 @@ export default function DsaCourseStudio({
             <h2>{lesson.title} <em>{lesson.pattern}</em></h2>
             <p>{lesson.goal}</p>
           </div>
-          {lesson.labTopic && <button type="button" className="deva-course-lab" onClick={() => window.dispatchEvent(new CustomEvent("codexsheet:goto", { detail: { view: "cslabs", topic: lesson.labTopic } }))}><CirclePlay size={13}/> Try it in the lab</button>}
         </header>
         <div className="deva-course-split">
       <section className="deva-course-stage-panel" aria-label="Animation panel">
