@@ -6,6 +6,13 @@ The Flask API exposes `/api/execute` for JavaScript function tests and for compi
 
 For local use, put `GEMINI_API_KEY=...` in the root `.env` file; the backend loads it, and the key never belongs in a Vite `VITE_*` variable. `GEMINI_MODEL` can optionally override the default `gemini-3.8-flash` model. On a Gemini 503, the tutor automatically tries `GEMINI_FALLBACK_MODEL` (default `gemini-3.6-flash`). For Vercel, add `GEMINI_API_KEY` and optional `GEMINI_MODEL` / `GEMINI_FALLBACK_MODEL` in Project Settings → Environment Variables. Python Function entry points are in `api/`, and the root `requirements.txt` installs Flask and the Gemini SDK. `https://codexsheet.in` is an allowed origin by default. Set `RUNNER_ALLOWED_ORIGINS` to a comma-separated list when using another production domain.
 
+The DSA tutor and Guru personas retrieve up to four relevant passages from
+`runner/dsa_retrieval.py` before calling Gemini. The corpus is versioned with the
+app, ranked with local BM25-style keyword matching, and cited by title in tutor
+replies. There is no external vector store, embedding API, or extra credential;
+edit the corpus file to add or correct reference material. Battle solver and
+judge requests do not use this DSA retrieval context.
+
 In another terminal, run `npm run dev`. Vite proxies `/api/execute` to Flask. Start the Flask process and your local Judge0 service before running programs in Deva. Production needs `JUDGE0_API_URL` configured in Vercel.
 
 The nine-round student tournament uses `/api/student-tournament`. Each student

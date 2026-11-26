@@ -100,7 +100,7 @@ Whether you're starting from scratch or revising before an interview, CodexSheet
 
 ### Gemini problem help
 
-The Deva editor's **AI help** panel and the course studio's **Ask Deva** panel use a Vercel serverless function and Google Gemini. Configure the server-side `GEMINI_API_KEY` environment variable in Vercel (never expose it with a `VITE_` prefix), then redeploy. Requests require a valid Clerk sign-in and use only the selected problem details and the student's status. Gemini interactions are sent with `store: false`.
+The Deva editor's **AI help** panel and other DSA tutor surfaces use the tutor API and Google Gemini. For DSA tutor and Guru requests, the API retrieves up to four relevant passages from CodexSheet's local DSA reference corpus and adds them as context; the tutor cites a passage title when it uses one. Retrieval uses local BM25-style keyword ranking and needs no vector database or additional secret. Add or revise passages in `runner/dsa_retrieval.py`. Configure the server-side `GEMINI_API_KEY` in Vercel (never expose it with a `VITE_` prefix), then redeploy. Gemini interactions are sent with `store: false`.
 
 ### Resume builder
 

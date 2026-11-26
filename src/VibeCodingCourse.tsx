@@ -1,4 +1,5 @@
-import { ArrowDown, ArrowRight, Check, Code2, Lightbulb, Play, Sparkles, Wrench } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { ArrowDown, ArrowRight, Check, Code2, Download, Eye, Lightbulb, LoaderCircle, Monitor, Play, RotateCcw, Smartphone, Sparkles, Wrench } from "lucide-react";
 import { topmateSessionUrl } from "./mentorship";
 import "./vibe-coding-course.css";
 
@@ -15,6 +16,105 @@ const projectBuilds = [
   { tag: "STUDENT · ORGANIZATION", name: "Study planner", result: "A working planner for the subjects and deadlines you already have.", build: ["Create tasks with subject and due date", "Mark work complete and review today’s list", "See upcoming deadlines and progress"] },
   { tag: "SMALL BUSINESS · CUSTOMERS", name: "Business catalog and enquiry page", result: "A simple customer-facing page for a real shop or service.", build: ["Show products or services with clear details", "Add a request form or tap-to-WhatsApp action", "Make the page readable on a customer’s phone"] },
 ];
+
+const builderStarters = [
+  "A habit tracker with a weekly streak calendar and a way to add habits",
+  "A study planner with subjects, due dates, and a today's tasks view",
+  "A clean portfolio website for a student designer with project cards",
+];
+type GeneratedFile = { path: string; content: string };
+type GeneratedProject = { files: GeneratedFile[]; preview_html: string; zip_base64: string };
+
+function VibeBuilder() {
+  const [prompt, setPrompt] = useState("");
+  const [revision, setRevision] = useState("");
+  const [project, setProject] = useState<GeneratedProject | null>(null);
+  const [selectedFile, setSelectedFile] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [tab, setTab] = useState<"preview" | "code">("preview");
+  const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
+
+  async function build(event?: FormEvent, starter?: string) {
+    event?.preventDefault();
+    const brief = (starter ?? prompt).trim();
+    if (!brief || busy) return;
+    setPrompt(brief);
+    setError("");
+    setBusy(true);
+    try {
+      const response = await fetch("/api/vibe-build", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt: brief, current_files: project?.files ?? [], change_request: revision.trim() }),
+        signal: AbortSignal.timeout(120_000),
+      });
+      const responseText = await response.text();
+      let result: { project?: GeneratedProject; error?: string };
+      try {
+        result = JSON.parse(responseText) as { project?: GeneratedProject; error?: string };
+      } catch {
+        throw new Error(responseText.trim()
+          ? `The builder API returned an unexpected response (HTTP ${response.status}). Check the /api/vibe-build deployment.`
+          : `The builder API returned an empty response (HTTP ${response.status}). Check that the API server is running and /api/vibe-build is deployed.`);
+      }
+      if (!response.ok || !result.project?.files?.length) throw new Error(result.error ?? "The builder could not create the app. Try a shorter prompt.");
+      setProject(result.project);
+      setSelectedFile(result.project.files[0].path);
+      setRevision("");
+      setTab("preview");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not reach the app builder. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function download() {
+    if (!project?.zip_base64) return;
+    const binary = atob(project.zip_base64);
+    const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+    const file = new Blob([bytes], { type: "application/zip" });
+    const url = URL.createObjectURL(file);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "my-mern-app.zip";
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  return <section className="vibe-builder" aria-labelledby="vibe-builder-title">
+    <aside className="vibe-builder-sidebar">
+      <div className="vibe-builder-copy">
+        <span className="vibe-section-kicker">CODEXSHEET · VIBE BUILDER</span>
+        <h2 id="vibe-builder-title">Make it <em>real.</em></h2>
+        <p>Describe the app you want. Build a React frontend with an Express and MongoDB backend.</p>
+      </div>
+      <form className="vibe-builder-prompt" onSubmit={(event) => void build(event)}>
+        <label htmlFor="vibe-builder-prompt">What are we building?</label>
+        <textarea id="vibe-builder-prompt" value={prompt} onChange={(event) => setPrompt(event.target.value)} placeholder="A simple app for… Describe who it helps and what it should do." rows={4} maxLength={1800} disabled={busy} />
+        <div className="vibe-builder-prompt-bottom"><span>Start small. Refine it after the first build.</span><button type="submit" disabled={busy || !prompt.trim()}>{busy ? <><LoaderCircle size={15}/> Building…</> : <><Sparkles size={15}/> Build app</>}</button></div>
+      </form>
+      {!project && <div className="vibe-builder-starters"><span>START WITH AN IDEA</span>{builderStarters.map((item) => <button type="button" key={item} onClick={() => { setPrompt(item); void build(undefined, item); }} disabled={busy}>{item}<ArrowRight size={13}/></button>)}</div>}
+      {!!project && <>
+        <div className="vibe-project-ready"><span><Check size={13}/></span><div><strong>First version ready</strong><small>{project.files.length} project files · MERN stack</small></div><button type="button" onClick={download} aria-label="Download project ZIP"><Download size={15}/></button></div>
+        <form className="vibe-builder-refine" onSubmit={(event) => void build(event)}><span className="vibe-refine-sparkle"><Sparkles size={16}/></span><label className="vibe-chat-sr" htmlFor="vibe-builder-revision">What should change?</label><input id="vibe-builder-revision" value={revision} onChange={(event) => setRevision(event.target.value)} placeholder="Ask for a change…" maxLength={1200} disabled={busy}/><button type="submit" disabled={busy || !revision.trim()} aria-label="Refine app">{busy ? <LoaderCircle size={15}/> : <ArrowRight size={15}/>}</button></form>
+      </>}
+      {error && <p className="vibe-builder-error" role="alert">{error}</p>}
+      <p className="vibe-builder-note">Your project includes a React client, Express API, MongoDB setup, and run instructions. Review generated code before use.</p>
+    </aside>
+    <section className="vibe-builder-stage" aria-label="App workspace">
+      <div className="vibe-builder-toolbar"><div className="vibe-builder-dots"><i/><i/><i/></div><strong>{prompt ? prompt.slice(0, 34) + (prompt.length > 34 ? "…" : "") : "NEW PROJECT"}</strong><div className="vibe-builder-tabs"><button type="button" className={tab === "preview" ? "active" : ""} onClick={() => setTab("preview")}><Eye size={14}/> Preview</button><button type="button" className={tab === "code" ? "active" : ""} onClick={() => setTab("code")} disabled={!project}><Code2 size={14}/> Files</button></div><div className="vibe-device-switch" aria-label="Preview size"><button type="button" className={device === "desktop" ? "active" : ""} onClick={() => setDevice("desktop")} aria-label="Desktop preview"><Monitor size={14}/></button><button type="button" className={device === "mobile" ? "active" : ""} onClick={() => setDevice("mobile")} aria-label="Mobile preview"><Smartphone size={14}/></button></div>{project && <button className="vibe-builder-download" type="button" onClick={download}><Download size={14}/> ZIP</button>}</div>
+      <div className="vibe-builder-canvas">
+        {busy ? <div className="vibe-builder-loading"><span className="vibe-builder-spinner"><Sparkles size={20}/></span><strong>Building your app</strong><span>Creating the UI, API, and database files…</span></div>
+          : tab === "preview" && project ? <div className={`vibe-builder-preview ${device}`}><div className="vibe-preview-browser"><span>●</span><span>●</span><span>●</span><b>LIVE PREVIEW</b></div><iframe title="Visual preview of your generated app" sandbox="allow-scripts" srcDoc={project.preview_html}/><small>Visual preview · Download the ZIP to run your full MERN app</small></div>
+          : tab === "code" && project ? <div className="vibe-file-viewer"><nav aria-label="Generated project files">{project.files.map((item) => <button type="button" key={item.path} className={selectedFile === item.path ? "selected" : ""} onClick={() => setSelectedFile(item.path)}><Code2 size={13}/>{item.path}</button>)}</nav><pre><code>{project.files.find((item) => item.path === selectedFile)?.content ?? ""}</code></pre></div>
+          : <div className="vibe-preview-empty"><div className="vibe-empty-orbit"><div><Sparkles size={25}/></div><i/><i/><i/></div><span className="vibe-section-kicker">YOUR PREVIEW CANVAS</span><h3>Your idea starts here.</h3><p>Describe a project on the left or choose a starter idea. Your app preview will show up here.</p><div className="vibe-stack-tags"><span>React</span><span>Express</span><span>MongoDB</span></div></div>}
+      </div>
+      <div className="vibe-builder-status"><span><i className={busy ? "busy" : project ? "ready" : ""}/>{busy ? "Generating project" : project ? "Preview ready" : "Ready when you are"}</span><small>React <b>·</b> Express <b>·</b> MongoDB</small></div>
+    </section>
+  </section>;
+}
 
 export default function VibeCodingCourse() {
   return (
@@ -38,6 +138,8 @@ export default function VibeCodingCourse() {
           <span className="vibe-art-caption">IDEA <i>→</i> PROMPT <i>→</i> APP</span>
         </div>
       </section>
+
+      <VibeBuilder />
 
       <section className="vibe-playlist" aria-labelledby="vibe-playlist-heading">
         <div className="vibe-section-heading">

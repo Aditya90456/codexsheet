@@ -63,14 +63,12 @@ import {
   Sparkles,
   GraduationCap,
   Lightbulb,
-  Activity,
   Layers,
   LayoutGrid,
   Bot,
   X,
   type LucideIcon,
 } from "lucide-react";
-import CsLabs from "./CsLabs";
 import { refreshRealtimeAuth, setClerkTokenGetter, supabase } from "./lib/supabase";
 import DsaIde from "./DsaIde";
 import ProblemStudyPanel from "./ProblemStudyPanel";
@@ -78,6 +76,7 @@ import DailyTaskRail from "./DailyTaskRail";
 import { expectedByDay, planDays, taskForDay } from "./dailyTasks";
 import { DashboardHub, ResumeTrack, resumeRows, type HubCounts } from "./DashboardHub";
 import DsaCoursePage from "./DsaCoursePage";
+import PersonalProfilePage from "./PersonalProfilePage";
 import DsaVoiceCourse from "./DsaVoiceCourse";
 import VibeCodingCourse from "./VibeCodingCourse";
 import ProgrammingBasicsCourse from "./ProgrammingBasicsArticles";
@@ -100,7 +99,6 @@ import PatternLibrary from "./PatternLibrary";
 import CompanyProblems from "./CompanyProblems";
 import { companyInterviewTracks, fetchCompanyInterviewTags, type CompanyInterviewTags, type CompanyInterviewTrack } from "./companyInterviewTags";
 import PatternTest from "./PatternTest";
-import DsaGuru from "./DsaGuru";
 import StudentFooter from "./StudentFooter";
 import LanguagePicker from "./LanguagePicker";
 import ResumeBuilder from "./ResumeBuilder";
@@ -176,7 +174,7 @@ function sheetGroupHint(group: Problem[], mode: SheetGroupMode) {
   const members = new Set(group.map((problem) => problem.pattern));
   return `${members.size} ${members.size === 1 ? "pattern" : "patterns"} · ${mustKnow} must-know`;
 }
-export type WorkspaceView = "home" | "dashboard" | "problems" | "patterns" | "companies" | "dsa-ide" | "dsa-course" | "dsa-voice" | "vibe-coding" | "programming-basics" | "guru" | "cslabs" | "leaderboard" | "certificate" | "verify" | "calendar" | "roadmap" | "dsa-ai-roadmap" | "lld" | "whiteboard" | "chat" | "notes" | "articles" | "resume" | "mentorship" | "mentees" | "marketplace" | "studio" | "experiences" | "radar" | "interviews" | "network" | "arena" | "tournament" | "mahima-tribute" | "striver-tribute" | "saumya-tribute";
+export type WorkspaceView = "home" | "dashboard" | "problems" | "patterns" | "companies" | "dsa-ide" | "dsa-course" | "dsa-editor" | "personal-profile" | "dsa-voice" | "vibe-coding" | "programming-basics" | "leaderboard" | "certificate" | "verify" | "calendar" | "roadmap" | "dsa-ai-roadmap" | "lld" | "whiteboard" | "chat" | "notes" | "articles" | "resume" | "mentorship" | "mentees" | "marketplace" | "studio" | "experiences" | "radar" | "interviews" | "network" | "arena" | "tournament" | "mahima-tribute" | "striver-tribute" | "saumya-tribute";
 
 export const viewPaths: Record<WorkspaceView, string> = {
   home: "/",
@@ -186,11 +184,11 @@ export const viewPaths: Record<WorkspaceView, string> = {
   companies: "/companies",
   "dsa-ide": "/ide/dsa",
   "dsa-course": "/learn/dsa",
+  "dsa-editor": "/learn/dsa/editor",
+  "personal-profile": "/in/aditya.bakshi1",
   "dsa-voice": "/learn/dsa/voice",
   "vibe-coding": "/learn/vibe-coding",
   "programming-basics": "/learn/programming",
-  guru: "/guru",
-  cslabs: "/cslabs",
   leaderboard: "/leaderboard",
   certificate: "/certificate",
   verify: "/verify",
@@ -225,15 +223,15 @@ const siteOrigin = "https://www.codexsheet.in";
 // generic "Your workspace" fallback, so a student saw two titles, one of them
 // wrong. Anything not listed here is a plain rail and gets the band.
 export const selfHeadedViews: WorkspaceView[] = [
-  "home", "guru", "leaderboard", "certificate", "verify", "patterns",
-  "companies", "cslabs", "articles", "resume", "radar", "interviews", "experiences",
-  "mentorship", "mentees", "marketplace", "studio", "network", "dsa-course", "dsa-voice", "vibe-coding", "programming-basics", "arena", "tournament",
+  "home", "leaderboard", "certificate", "verify", "patterns",
+  "companies", "articles", "resume", "radar", "interviews", "experiences",
+  "mentorship", "mentees", "marketplace", "studio", "network", "dsa-course", "dsa-editor", "personal-profile", "dsa-voice", "vibe-coding", "programming-basics", "arena", "tournament",
 ];
 
 const viewSeo: Record<WorkspaceView, { title: string; description: string }> = {
   home: {
-    title: "CodexSheet — DSA Practice Sheet, Algorithm Labs & Mentorship",
-    description: "CodexSheet is an interview-prep platform for Indian students: a curated DSA sheet, 22 free animated algorithm simulations, a real code judge and 1-on-1 mentorship.",
+    title: "CodexSheet — DSA Course, Practice & Mentorship",
+    description: "Learn data structures and algorithms with animated lessons, JavaScript practice, interview preparation and mentorship.",
   },
   dashboard: { title: "Your DSA dashboard — CodexSheet", description: "Track streaks, weak patterns and the next problem worth your time." },
   problems: {
@@ -246,15 +244,12 @@ const viewSeo: Record<WorkspaceView, { title: string; description: string }> = {
   },
   companies: { title: "Company-wise DSA questions — CodexSheet", description: "See which patterns each company actually asks before you spend a month on the wrong topics." },
   "dsa-ide": { title: "JavaScript DSA code editor with test judging — CodexSheet", description: "Write JavaScript and run it against hidden test cases with verdicts, runtime and memory." },
-  "dsa-course": { title: "Animated DSA course — CodexSheet", description: "A lesson-by-lesson DSA course where every data structure is shown moving, not described." },
+  "dsa-course": { title: "JavaScript DSA course and practice — CodexSheet", description: "Study core data structures and algorithms with animated walkthroughs and a dedicated JavaScript practice editor." },
+  "dsa-editor": { title: "JavaScript editor — CodexSheet", description: "Write, run, and save JavaScript solutions in a dedicated browser based coding workspace." },
+  "personal-profile": { title: "Aditya Bakshi — Founder of CodexSheet", description: "Software developer, competitive programmer and founder of CodexSheet. Explore projects, learning tools and mentoring." },
   "dsa-voice": { title: "DSA Voice Practice with Priya — CodexSheet Pass · ₹101", description: "Practice DSA in a JavaScript coding workspace while talking through problems with Priya. Included with the one-time CodexSheet Pass." },
   "vibe-coding": { title: "Vibe Coding 1:1 session — Build an app with AI for ₹100", description: "Turn an idea into a working app with AI in a beginner-friendly one-to-one Vibe Coding session with Aditya Bakshi." },
   "programming-basics": { title: "Programming basics in Python, Java & C++ — CodexSheet", description: "A hands-on beginner course covering programming foundations in Python, Java, and C++, with runnable examples and short lessons." },
-  guru: { title: "Guru — the free AI DSA teacher — CodexSheet", description: "Guru teaches one DSA topic at a time, checks your reasoning and hands you the problem that follows." },
-  cslabs: {
-    title: "Free algorithm labs — 22 animated DSA and CS simulations",
-    description: "22 free, no-sign-in simulations of the algorithms interviewers ask about - sorting, two pointers, sliding window, hashing, trees, graphs, DP, recursion and greedy - running on numbers you type yourself.",
-  },
   leaderboard: {
     title: "CodexSheet DSA leaderboard — who has solved the 250",
     description: "Standings on the CodexSheet 250-problem DSA sheet, computed from solved problems only: 10 XP Easy, 20 Medium, 35 Hard, ranked on the server.",
@@ -356,9 +351,8 @@ const navMenuGroups: Array<{ label: string; items: NavMenuItem[] }> = [
       { view: "interviews", label: "Interview Questions Research", icon: BookOpen },
       { view: "arena", label: "CodexSheet Battle", icon: Bot },
       { view: "programming-basics", label: "Programming basics", icon: GraduationCap },
+      { view: "dsa-course", label: "DSA course · JavaScript practice", icon: Code2 },
       { view: "vibe-coding", label: "Vibe coding · ₹100", icon: Sparkles },
-      { view: "guru", label: "Guru", labelKey: "nav.guru", icon: Sparkles },
-      { view: "cslabs", label: "Algorithm Labs", icon: Activity },
       { view: "roadmap", label: "Roadmap", icon: MapIcon },
       { view: "dsa-ai-roadmap", label: "DSA + AI roadmap", icon: Bot },
       { view: "notes", label: "Notes", icon: NotebookPen },
@@ -551,7 +545,7 @@ export function HomePage({
         </ol>
         <div className="home-path-foot">
           <button className="home-link" type="button" onClick={() => onNavigate("patterns")}>{patterns.length} pattern films, with the deck for each <ArrowRight size={15} /></button>
-          <button className="home-link" type="button" onClick={() => onNavigate("guru")}>Guru, the AI teacher <ArrowRight size={15} /></button>
+          <button className="home-link" type="button" onClick={() => onNavigate("dsa-course")}>Open the complete DSA course <ArrowRight size={15} /></button>
         </div>
       </section>
 
@@ -598,6 +592,9 @@ export function HomePage({
             <strong>Idea → working app, in one session.</strong>
             <small>No coding background needed. Build with AI doing the heavy lifting.</small>
             <b>Book with Aditya <ArrowRight size={15} /></b>
+          </button>
+          <button type="button" className="home-profile-link" onClick={() => onNavigate("personal-profile")}>
+            View Aditya’s profile <ArrowRight size={14} />
           </button>
         </div>
       </section>
@@ -1206,7 +1203,7 @@ function ProductLock({ checking, onOpenStore, onRecheck, onFreeRail }: {
         <div className="sheet-lock-actions">
           <button type="button" className="primary-button" onClick={onOpenStore}>Unlock {product.name} · {rupees(product.price)} <ArrowRight size={16} /></button>
           <button type="button" className="secondary-button" onClick={onRecheck} disabled={checking}>{checking ? "Checking…" : "I already paid"}</button>
-          {onFreeRail && <button type="button" className="sheet-lock-free" onClick={onFreeRail}>Not ready to pay? Guru, the labs and the editor are open <ArrowRight size={15} /></button>}
+          {onFreeRail && <button type="button" className="sheet-lock-free" onClick={onFreeRail}>Explore the free DSA course and JavaScript practice <ArrowRight size={15} /></button>}
         </div>
         <small>No card and no gateway. Your claim is confirmed by the server as it lands, so this panel clears on the next check - and your progress is not lost while it is up.</small>
       </div>
@@ -2437,10 +2434,9 @@ function App() {
     return <TributePage person="saumya" />;
   }
 
-  // Students pay from a shared link, so the store stays public. Guru is the free
-  // teacher and CS Labs the free laboratory, so a student with no account and no
-  // money still gets taught and still gets to see the algorithms run.
-  const publicView = !isSignedIn && (activeView === "home" || activeView === "mentorship" || activeView === "guru" || activeView === "cslabs" || activeView === "marketplace" || activeView === "experiences" || activeView === "verify" || activeView === "patterns" || activeView === "radar" || activeView === "interviews" || activeView === "dsa-ide" || activeView === "dsa-voice" || activeView === "vibe-coding");
+  // Students can enter the course and practice without signing in; account-only
+  // workspace pages continue through the normal sign-in gate.
+  const publicView = !isSignedIn && (activeView === "home" || activeView === "mentorship" || activeView === "marketplace" || activeView === "experiences" || activeView === "verify" || activeView === "patterns" || activeView === "radar" || activeView === "interviews" || activeView === "dsa-ide" || activeView === "dsa-course" || activeView === "dsa-editor" || activeView === "personal-profile" || activeView === "dsa-voice" || activeView === "vibe-coding");
 
   if (!isSignedIn && !publicView) {
     return <main className="auth-gate"><div className="auth-gate-card"><div className="auth-gate-copy"><img className="auth-gate-logo" src="/codexsheet-primary-reversed.svg" alt="CodexSheet" /><span className="auth-gate-kicker">CODEXSHEET · DSA WORKSPACE</span><h1>One sign in.<br/><em>Your whole toolkit.</em></h1><p>Sign in to unlock your DSA practice workspace: problems, articles, roadmap, notes, editor, and study features.</p><div className="auth-gate-features"><span>Problem library</span><span>Animated lessons</span><span>Interview prep</span></div><div className="auth-gate-actions"><SignInButton mode="modal" forceRedirectUrl={window.location.href}><button className="auth-gate-primary">Sign in <ArrowRight size={16}/></button></SignInButton><SignUpButton mode="modal" forceRedirectUrl={window.location.href}><button className="auth-gate-secondary">Create student account</button></SignUpButton></div><small>Your workspace opens automatically after sign in.</small></div><div className="auth-gate-art" aria-hidden="true"><div className="auth-gate-orbit auth-gate-orbit-one"/><div className="auth-gate-orbit auth-gate-orbit-two"/><div className="auth-gate-code"><span>YOUR NEXT STEP</span><strong>Learn →<br/>Practice →<br/><i>Grow.</i></strong><small>DSA · INTERVIEWS · CAREER</small></div><b>✳</b></div></div><StudentFooter /></main>;
@@ -2466,12 +2462,6 @@ function App() {
     }
     if (activeView === "vibe-coding") {
       return <main className="vibe-course-public ui-scope"><VibeCodingCourse /><StudentFooter /></main>;
-    }
-    if (activeView === "guru") {
-      return <main className="guru-public ui-scope"><DsaGuru onOpenMentorship={() => navigateToView("mentorship")} /><StudentFooter /></main>;
-    }
-    if (activeView === "cslabs") {
-      return <main className="cslabs-public ui-scope"><CsLabs onOpenMentorship={() => navigateToView("mentorship")} /><StudentFooter /></main>;
     }
     if (activeView === "marketplace") {
       return <main className="mkt-public ui-scope"><Marketplace userId={user?.id ?? null} userName={clerkDisplayName} userEmail={user?.email ?? ""} onOpenStudio={() => { window.location.href = "/mentor-studio"; }} onNavigateHome={() => navigateToView("mentorship")} /><StudentFooter /></main>;
@@ -2778,12 +2768,12 @@ function App() {
       )}
       {activeView === "tournament" && !lockedFor("battle") && <TournamentPage />}
       {activeView === "dsa-course" && <DsaCoursePage />}
+      {activeView === "dsa-editor" && <DsaCoursePage editorOnly />}
+      {activeView === "personal-profile" && <PersonalProfilePage />}
       {activeView === "dsa-voice" && (lockedFor("codexsheet-pass")
         ? <ProductLock product={productById("codexsheet-pass")!} checking={!unlocks.loaded} onOpenStore={() => openCheckout("codexsheet-pass")} onRecheck={() => void unlocks.refresh()} />
         : <DsaVoiceCourse problems={problems.map(({ number, title, pattern, difficulty }) => ({ number, title, pattern, difficulty }))} />)}
       {activeView === "programming-basics" && <ProgrammingBasicsCourse />}
-      {activeView === "guru" && <DsaGuru onOpenMentorship={() => navigateToView("mentorship")} />}
-      {activeView === "cslabs" && <CsLabs onOpenMentorship={() => navigateToView("mentorship")} />}
       {activeView === "dashboard" && (
         <>
           <section className="dashboard-welcome" aria-label="Continue your DSA practice">
