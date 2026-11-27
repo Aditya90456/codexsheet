@@ -99,8 +99,8 @@ export default function DsaRoadmapCompare({ topics, activeTopic, completedTopics
               playsInline
               preload="metadata"
               muted={muted}
-              onLoadedMetadata={(event) => setDuration(event.currentTarget.duration || 144.1)}
-              onTimeUpdate={(event) => setTime(event.currentTarget.currentTime)}
+              onLoadedMetadata={(event: { currentTarget: HTMLVideoElement }) => setDuration(event.currentTarget.duration || 144.1)}
+              onTimeUpdate={(event: { currentTarget: HTMLVideoElement }) => setTime(event.currentTarget.currentTime)}
               onPlay={() => { setIsPlaying(true); setHasStarted(true); }}
               onPause={() => setIsPlaying(false)}
               onEnded={() => setIsPlaying(false)}
@@ -115,7 +115,7 @@ export default function DsaRoadmapCompare({ topics, activeTopic, completedTopics
             <div className="roadmap-controls">
               <button type="button" onClick={() => void togglePlayback()} aria-label={isPlaying ? "Pause video" : "Play video"}>{isPlaying ? <Pause size={16} fill="currentColor"/> : <Play size={16} fill="currentColor"/>}</button>
               <span className="roadmap-timecode">{formatTime(time)} <i>/</i> {formatTime(duration)}</span>
-              <input className="roadmap-seek" type="range" min="0" max={duration || 144.1} step="0.1" value={Math.min(time, duration)} onChange={(event) => jumpToChapter(Number(event.currentTarget.value))} style={{ "--seek-progress": `${duration ? time / duration * 100 : 0}%` } as CSSProperties} aria-label="Seek video" />
+              <input className="roadmap-seek" type="range" min="0" max={duration || 144.1} step="0.1" value={Math.min(time, duration)} onChange={(event: { target: { value: string } }) => jumpToChapter(Number(event.target.value))} style={{ "--seek-progress": `${duration ? time / duration * 100 : 0}%` } as CSSProperties} aria-label="Seek video" />
               <button type="button" onClick={() => setMuted((value) => !value)} aria-label={muted ? "Unmute video" : "Mute video"}>{muted ? <VolumeX size={16}/> : <Volume2 size={16}/>}</button>
               <button type="button" onClick={toggleFullscreen} aria-label="View fullscreen"><Maximize2 size={15}/></button>
             </div>
