@@ -14,7 +14,7 @@
 
 import { rupees } from "./mentorship";
 
-export type ProductId = "dsa250" | "interview-research" | "roadmap" | "patterns" | "battle" | "session" | "codexsheet-pass";
+export type ProductId = "dsa250" | "interview-research" | "roadmap" | "patterns" | "battle" | "session" | "codexsheet-pass" | "javascript-course";
 
 export type CodexSheetProduct = {
   id: ProductId;
@@ -35,7 +35,7 @@ export type CodexSheetProduct = {
 };
 
 /** The views a product can lock. Mirrors WorkspaceView in App.tsx, without the union. */
-export type WorkspaceGate = "problems" | "interview-research" | "roadmap" | "patterns" | "arena" | "mentees" | "dsa-voice";
+export type WorkspaceGate = "problems" | "interview-research" | "roadmap" | "patterns" | "arena" | "mentees" | "dsa-voice" | "dsa-course";
 
 export const codexSheetProducts: CodexSheetProduct[] = [
   {
@@ -44,15 +44,34 @@ export const codexSheetProducts: CodexSheetProduct[] = [
     cadence: "one payment · never expires",
     price: 101,
     tag: "FULL ACCESS",
-    oneLine: "One ₹101 pass unlocks CodexSheet learning and practice, including Priya’s DSA voice practice with the JavaScript IDE.",
+    oneLine: "One ₹101 pass unlocks CodexSheet learning and practice, including the full Hindi JavaScript DSA course and Priya’s voice tutor.",
     includes: [
       "Priya’s voice tutor and JavaScript DSA coding workspace",
+      "The complete JavaScript DSA course with its Hindi story video and runnable editor",
       "One-time access to all current CodexSheet product rails",
       "Automatic approval when your payment claim is submitted",
       "A payment email alert is sent to the CodexSheet owner",
       "Refund inside 5 days if it was not worth it",
     ],
-    gate: ["dsa-voice", "problems", "interview-research", "roadmap", "patterns", "arena", "mentees"],
+    gate: ["dsa-voice", "dsa-course", "problems", "interview-research", "roadmap", "patterns", "arena", "mentees"],
+    repeatable: false,
+    sold: true,
+  },
+  {
+    id: "javascript-course",
+    name: "JavaScript DSA Course",
+    cadence: "one payment · never expires",
+    price: 100,
+    tag: "JS DSA COURSE",
+    oneLine: "A complete Hindi JavaScript DSA course with a story-led video, guided topics, and a runnable code editor.",
+    includes: [
+      "A complete curriculum from complexity and arrays to trees, graphs, greedy methods, and dynamic programming",
+      "Hindi story video introducing the core data structures and algorithms",
+      "Step-by-step visual walkthroughs with JavaScript examples",
+      "Runnable JavaScript editor with topic starters and saved progress",
+      "One-time access that never expires",
+    ],
+    gate: ["dsa-course"],
     repeatable: false,
     sold: true,
   },
@@ -173,6 +192,7 @@ export function productById(id: string): CodexSheetProduct | undefined {
 /** The rails a product opens, said the way a student would say it. */
 export const gateLabels: Record<WorkspaceGate, string> = {
   "dsa-voice": "DSA Voice Practice with Priya and the JavaScript IDE on /learn/dsa/voice",
+  "dsa-course": "the full JavaScript DSA course on /learn/dsa",
   problems: "the 250-problem sheet on /problems",
   "interview-research": "Interview Questions Research on /interviews",
   roadmap: "the 12-week board on /roadmap",

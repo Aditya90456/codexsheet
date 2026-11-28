@@ -75,6 +75,7 @@ function initialSavedClaim(productId: ProductId, signedIn: boolean): { ok: boole
 
 function productPath(plan: string): string | null {
   if (plan === "codexsheet-pass") return "/learn/dsa/voice";
+  if (plan === "javascript-course") return "/learn/dsa";
   if (plan === "family" || plan === "dsa250") return "/problems";
   if (plan === "interview-research") return "/interviews";
   if (plan === "roadmap") return "/roadmap";
@@ -85,6 +86,7 @@ function productPath(plan: string): string | null {
 
 function productEntitlement(plan: string): ProductId | null {
   if (plan === "codexsheet-pass") return "codexsheet-pass";
+  if (plan === "javascript-course") return "javascript-course";
   if (plan === "family") return "dsa250";
   if (plan === "dsa250" || plan === "interview-research" || plan === "roadmap" || plan === "patterns" || plan === "battle" || plan === "session") return plan;
   return null;
@@ -334,9 +336,11 @@ export default function MentorshipPayments({
   return (
     <section className="mentorship" aria-label="Mentorship payment">
       <header className="mentorship-head">
-        <span className="mentorship-kicker">ONE PASS · ALL CODEXSHEET ACCESS</span>
-        <h1>CodexSheet Pass. <em>One price, full access.</em></h1>
-        <p>The CodexSheet Pass is {rupees(product.price)} once. It unlocks the current learning and practice rails, including Priya&apos;s DSA voice tutor and JavaScript IDE. Pay on Aditya&apos;s Paytm QR; claims are approved automatically as they land, and an email alert is sent to Aditya.</p>
+        <span className="mentorship-kicker">{product.id === "codexsheet-pass" ? "ONE PASS · ALL CODEXSHEET ACCESS" : `${product.tag} · ONE-TIME ACCESS`}</span>
+        <h1>{product.name}. <em>{product.id === "codexsheet-pass" ? "One price, full access." : "Learn, practice, keep it."}</em></h1>
+        <p>{product.id === "codexsheet-pass"
+          ? `The CodexSheet Pass is ${rupees(product.price)} once. It unlocks the current learning and practice rails, including Priya's DSA voice tutor and the complete JavaScript DSA course.`
+          : product.oneLine} Pay on Aditya&apos;s Paytm QR; claims are approved automatically as they land, and an email alert is sent to Aditya.</p>
       </header>
 
       <div className="mentorship-shelf" role="group" aria-label="Choose a product">
@@ -638,8 +642,8 @@ export default function MentorshipPayments({
       </section>
 
       <section className="mentorship-faq" aria-label="How the products work">
-        <article><strong>One pass</strong><p>{soldProducts.map((item) => `${item.name} ${rupees(item.price)}`).join(", ")}. The server checks the exact amount before confirming the claim and opening access.</p></article>
-        <article><strong>Included with the pass</strong><p>Priya&apos;s voice tutor and JavaScript DSA IDE, plus the current CodexSheet learning and practice rails.</p></article>
+        <article><strong>Prices</strong><p>{soldProducts.map((item) => `${item.name} ${rupees(item.price)}`).join(", ")}. The server checks the exact amount before confirming the claim and opening access.</p></article>
+        <article><strong>Included with this purchase</strong><p>{product.includes.slice(0, 3).join(" · ")}</p></article>
         <article><strong>If you paid before</strong><p>Legacy sheet, roadmap and pattern-course claims remain in the payment ledger and retain their original entitlements. Nothing you already bought is taken back.</p></article>
         <article><strong>Sessions are on Topmate</strong><p>1:1 sessions are booked and paid on <a href="https://topmate.io/aditya_bakshi/2260868" target="_blank" rel="noopener noreferrer">topmate.io/aditya_bakshi</a> — slot selection, payment and the Meet link are all handled there.</p></article>
         <article><strong>DM anytime</strong><p>Stuck at 2am on a sliding window? Book a session on Topmate or message Aditya — no per-question charge.</p></article>

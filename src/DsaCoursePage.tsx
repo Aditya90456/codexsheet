@@ -183,6 +183,42 @@ function sampleInputFromCode(source: string): number[] | null {
   return latest;
 }
 
+function DsaFullCourseCard({
+  activeId,
+  activeTitle,
+  code,
+  output,
+  busy,
+  onSaveCode,
+  onRun,
+}: {
+  activeId: string;
+  activeTitle: string;
+  code: string;
+  output: string;
+  busy: boolean;
+  onSaveCode: (value: string) => void;
+  onRun: () => void;
+}) {
+  return <section className="js-full-course-card" aria-labelledby="js-full-course-title">
+    <div className="js-full-course-content">
+      <div className="js-full-course-kicker"><span>THE COMPLETE COURSE</span><i>HINDI VIDEO · JAVASCRIPT EDITOR</i></div>
+      <h2 id="js-full-course-title">JavaScript DSA, from first idea to solution.</h2>
+      <p>Follow the full path from complexity and arrays through patterns, stacks, trees, graphs, greedy algorithms, and dynamic programming. Watch the Hindi story lesson, then edit and run the active lesson in JavaScript.</p>
+      <div className="js-full-course-modules"><span>FOUNDATIONS</span><i>ARRAYS & STRINGS</i><i>SEARCH & SORT</i><i>STACKS & QUEUES</i><i>TREES & GRAPHS</i><i>DYNAMIC PROGRAMMING</i></div>
+      <div className="js-full-course-video"><video controls playsInline preload="metadata" aria-label="Hindi JavaScript DSA story lesson"><source src="/videos/javascript-dsa-maze.mp4" type="video/mp4"/>Your browser does not support this video.</video></div>
+      <a className="js-full-course-download" href="/videos/javascript-dsa-maze.mp4" download="JavaScript-DSA-Hindi-Course.mp4">Download the Hindi lesson video <ArrowRight size={14}/></a>
+    </div>
+    <div className="js-full-course-editor">
+      <div className="js-full-course-editor-head"><span><Code2 size={14}/> PRACTICE ALONG</span><small>EDIT AND RUN JAVASCRIPT</small></div>
+      <div className="js-full-course-editor-toolbar"><span className="js-full-course-file"><i/><i/><i/><strong>{activeId}.js</strong></span><button type="button" onClick={onRun} disabled={busy}><CirclePlay size={14}/>{busy ? "Running…" : "Run code"}</button></div>
+      <CodeMirror value={code} height="285px" extensions={[javascript(), practiceTheme, EditorView.lineWrapping, keymap.of([{ key: "Mod-Enter", run: () => { onRun(); return true; } }])]} basicSetup={{ lineNumbers: true, foldGutter: true, highlightActiveLine: true, autocompletion: true, bracketMatching: true, closeBrackets: true, tabSize: 2 }} onChange={onSaveCode} aria-label={`${activeTitle} JavaScript course editor`} />
+      <div className="js-full-course-output"><span><Terminal size={12}/> OUTPUT</span><pre>{output || "Run your code to see the result."}</pre></div>
+      <a className="js-full-course-open-editor" href={`/learn/dsa/editor?topic=${encodeURIComponent(activeId)}`}>Open the full-screen JavaScript editor <ArrowRight size={13}/></a>
+    </div>
+  </section>;
+}
+
 export default function DsaCoursePage({ editorOnly = false }: { editorOnly?: boolean }) {
   const requestedTopic = editorOnly ? new URLSearchParams(window.location.search).get("topic") : null;
   const [activeId, setActiveId] = useState(() => topics.find((topic) => topic.id === requestedTopic)?.id ?? topics[0]!.id);
@@ -378,6 +414,7 @@ export default function DsaCoursePage({ editorOnly = false }: { editorOnly?: boo
     <div className="js-course-shell">
       <aside className="js-course-sidebar"><div className="js-course-sidebar-title"><small>CURRICULUM</small><strong>Your learning path</strong><div className="js-course-search"><input value={filter} onChange={(event) => setFilter(event.target.value)} placeholder="Find a topic…" aria-label="Find a DSA topic"/><ChevronDown size={14}/></div></div><nav aria-label="Course topics">{units.map((unit) => { const items = matching.filter((topic) => topic.unit === unit); return items.length ? <section key={unit}><h3>{unit}</h3>{items.map((topic) => <button key={topic.id} type="button" className={active.id === topic.id ? "active" : ""} onClick={() => selectTopic(topic.id)}><span>{done.includes(topic.id) ? <Check size={13}/> : ""}</span><strong>{topic.title}</strong></button>)}</section> : null; })}</nav><div className="js-course-sidebar-foot"><span>{progress}% complete</span><div><i style={{ width: `${progress}%` }}/></div></div></aside>
       <main className="js-course-main">{editorOnly && <div className="js-editor-page-head"><a href="/learn/dsa"><ArrowLeft size={15}/> Back to DSA course</a><div><span>CODEXSHEET · JAVASCRIPT WORKSPACE</span><h1>CodexSheet Editor</h1><p>Write and run JavaScript in the browser, with the DSA walkthrough linked to your code.</p></div><label>TOPIC<select value={active.id} onChange={(event) => selectTopic(event.target.value)}>{topics.map((topic) => <option key={topic.id} value={topic.id}>{topic.title}</option>)}</select></label></div>}<div className="js-course-crumb">LEARN <ArrowRight size={12}/> {active.unit.toUpperCase()}</div><div className="js-course-heading"><div><span>{active.pattern}</span><h1>{active.title}</h1><p>{active.summary}</p></div><div className="js-course-heading-actions"><a href={`/learn/dsa/editor?topic=${encodeURIComponent(active.id)}`}><Code2 size={14}/> Open full page editor <ArrowRight size={13}/></a><button type="button" className={done.includes(active.id) ? "is-done" : ""} onClick={completeTopic}>{done.includes(active.id) ? <><Check size={15}/> Completed</> : "Mark complete"}</button></div></div>
+        {!editorOnly && <DsaFullCourseCard activeId={active.id} activeTitle={active.title} code={code} output={output} busy={busy} onSaveCode={saveCode} onRun={() => void runCode()} />}
         {!editorOnly && <DsaHindiLessonPanel topicId={active.id} topicTitle={active.title} />}
         {!editorOnly && <DsaRoadmapCompare topics={topics} activeTopic={active.id} completedTopics={done} onSelectTopic={selectTopic} />}<div className="js-course-workbench" id="course-workbench"><section className="js-course-visual"><header><div><span className="js-course-live-dot"/> VISUAL WALKTHROUGH</div><div className="js-course-visual-controls"><button type="button" aria-label={playing ? "Pause animation" : "Play animation"} onClick={() => setPlaying(!playing)}>{playing ? <Pause size={14}/> : <Play size={14}/>}</button><button type="button" aria-label="Restart animation" onClick={() => { setPlaying(false); setStep(0); }}><RotateCcw size={14}/></button><span><Timer size={13}/> STEP {String(visualStep + 1).padStart(2, "0")} / {String(walkthrough.length).padStart(2, "0")}</span></div></header><div className="js-course-visual-board"><div className="js-course-array-label">{active.id === "prefix-sums" && actionProgress > 0.25 ? "PREFIX TOTALS" : active.unit === "Graphs" ? "GRAPH NODES" : "INPUT STATE"}<i>{active.complexity}</i></div><div className={`js-course-array${active.id === "stacks" ? " stack-view" : ""}`}>{visualValues.map((value, index) => { const markers = markersByIndex[index] ?? []; const isMarked = markers.length > 0; return <div className={`js-course-cell${isMarked ? " focus" : ""}${index < activeIndex ? " passed" : ""}`} key={`${value}-${index}`} style={{ "--cell-delay": `${index * 45}ms` } as CSSProperties}>{markers.map((marker) => <span className="js-course-marker" key={marker}>{marker}</span>)}<small>i:{index}</small><strong>{value}</strong><i/></div>; })}</div><div className="js-course-state-chips" key={`memory-${active.id}-${visualStep}`}><span>STATE CHANGES</span>{currentStep.memory.map((item, index) => <small key={`${index}-${item}`}>{item}</small>)}</div><div className="js-course-step-copy" key={`${active.id}-${visualStep}`}><span>{String(visualStep + 1).padStart(2, "0")}</span><strong>{currentStep.title}</strong><p>{currentStep.text}</p></div></div><footer><button type="button" onClick={() => { setPlaying(false); setStep((current) => (current - 1 + walkthrough.length) % walkthrough.length); }}><ArrowLeft size={14}/> Previous</button><div>{walkthrough.map((_, index) => <button type="button" key={index} aria-label={`Go to step ${index + 1}`} className={visualStep === index ? "on" : ""} onClick={() => { setPlaying(false); setStep(index); }}/>)}</div><button type="button" onClick={() => { setPlaying(false); setStep((current) => (current + 1) % walkthrough.length); }}>Next <ArrowRight size={14}/></button></footer></section>
         <aside className="js-course-concept"><span>THE IDEA</span><h2>{active.pattern}</h2><p>{active.summary}</p><div><small>COMPLEXITY</small><strong>{active.complexity}</strong></div><div><small>YOUR PRACTICE</small><strong>{active.practice}</strong></div></aside></div>
