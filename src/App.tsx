@@ -1183,14 +1183,13 @@ function recognizeSheetQuery(raw: string) {
 // figure, the promise and the rail it opens all come from src/products.ts, so a
 // lock can never advertise a price the database would refuse - and a student who
 // bought the roadmap is not offered the sheet again by a copy-pasted headline.
-function ProductLock({ checking, onOpenStore, onRecheck, onFreeRail }: {
+function ProductLock({ product, checking, onOpenStore, onRecheck, onFreeRail }: {
   product: CodexSheetProduct;
   checking: boolean;
   onOpenStore: () => void;
   onRecheck: () => void;
   onFreeRail?: () => void;
 }) {
-  const product = productById("codexsheet-pass")!;
   return (
     <section className="sheet-lock" aria-label={`${product.name} is locked`}>
       <div className="sheet-lock-card">
@@ -1377,8 +1376,9 @@ function App() {
   // A lock panel sends checkout to the exact product the student was viewing.
   const [checkoutProduct, setCheckoutProduct] = useState<ProductId>("codexsheet-pass");
   const lockedFor = (product: ProductId) => !unlocksRail(unlocks, product);
-  function openCheckout(_product: ProductId) {
-    setCheckoutProduct("codexsheet-pass");
+  function openCheckout(product: ProductId) {
+    setCheckoutProduct(product);
+    try { window.sessionStorage.setItem("codexsheet-checkout-product", product); } catch { /* The selection stays in app state. */ }
     navigateToView("mentorship");
   }
 
@@ -2486,6 +2486,15 @@ function App() {
     if (activeView === "patterns") {
       return <main className="patterns-public ui-scope"><PatternLibrary problems={problems} progress={progress} onPractice={() => navigateToView("problems")} /><StudentFooter /></main>;
     }
+    if (activeView === "dsa-course" || activeView === "dsa-editor") {
+      const product = productById("javascript-course")!;
+      return <main className="js-course-public ui-scope">
+        {lockedFor(product.id)
+          ? <ProductLock product={product} checking={!unlocks.loaded} onOpenStore={() => openCheckout(product.id)} onRecheck={() => void unlocks.refresh()} onFreeRail={() => navigateToView("dsa-ide")} />
+          : <DsaCoursePage editorOnly={activeView === "dsa-editor"} />}
+        <StudentFooter />
+      </main>;
+    }
     if (activeView === "dsa-ide") {
       return <main className="human-ai-public ui-scope"><DsaIde problems={problems.map(({ number, title, pattern, difficulty }) => ({ number, title, pattern, difficulty }))} userId={null} focusProblem={editorProblem} /><StudentFooter /></main>;
     }
@@ -2505,7 +2514,7 @@ function App() {
         <SignInButton mode="modal" forceRedirectUrl={window.location.href}><button type="button" className="mentorship-secondary">Sign in</button></SignInButton>
         <SignUpButton mode="modal" forceRedirectUrl={window.location.href}><button type="button" className="mentorship-primary">Create account</button></SignUpButton>
       </div>
-    )} /><StudentFooter /></main>;
+    )} initialProduct={checkoutProduct} /><StudentFooter /></main>;
   }
 
   return (
@@ -2767,8 +2776,12 @@ function App() {
         />
       )}
       {activeView === "tournament" && !lockedFor("battle") && <TournamentPage />}
-      {activeView === "dsa-course" && <DsaCoursePage />}
-      {activeView === "dsa-editor" && <DsaCoursePage editorOnly />}
+      {activeView === "dsa-course" && (lockedFor("javascript-course")
+        ? <ProductLock product={productById("javascript-course")!} checking={!unlocks.loaded} onOpenStore={() => openCheckout("javascript-course")} onRecheck={() => void unlocks.refresh()} onFreeRail={() => navigateToView("dsa-ide")} />
+        : <DsaCoursePage />)}
+      {activeView === "dsa-editor" && (lockedFor("javascript-course")
+        ? <ProductLock product={productById("javascript-course")!} checking={!unlocks.loaded} onOpenStore={() => openCheckout("javascript-course")} onRecheck={() => void unlocks.refresh()} onFreeRail={() => navigateToView("dsa-ide")} />
+        : <DsaCoursePage editorOnly />)}
       {activeView === "personal-profile" && <PersonalProfilePage />}
       {activeView === "dsa-voice" && (lockedFor("codexsheet-pass")
         ? <ProductLock product={productById("codexsheet-pass")!} checking={!unlocks.loaded} onOpenStore={() => openCheckout("codexsheet-pass")} onRecheck={() => void unlocks.refresh()} />
