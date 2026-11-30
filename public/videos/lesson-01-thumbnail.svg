@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="76" y1="36" x2="1184" y2="704" gradientUnits="userSpaceOnUse"><stop stop-color="#111932"/><stop offset="1" stop-color="#080D1A"/></linearGradient>
+    <linearGradient id="glow" x1="210" y1="130" x2="890" y2="660" gradientUnits="userSpaceOnUse"><stop stop-color="#7357FF" stop-opacity=".25"/><stop offset="1" stop-color="#13D8C4" stop-opacity=".04"/></linearGradient>
+    <linearGradient id="accent" x1="114" y1="0" x2="680" y2="530" gradientUnits="userSpaceOnUse"><stop stop-color="#A995FF"/><stop offset="1" stop-color="#6D56FF"/></linearGradient>
+    <filter id="shadow" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="36"/></filter>
+  </defs>
+  <rect width="1280" height="720" rx="34" fill="url(#bg)"/>
+  <circle cx="1002" cy="260" r="236" fill="#644EFF" fill-opacity=".13" filter="url(#shadow)"/>
+  <path d="M0 566C250 470 465 706 768 580C1001 483 1104 362 1280 401V720H0V566Z" fill="url(#glow)"/>
+  <g opacity=".18" stroke="#8D9BC3"><path d="M0 112H1280M0 184H1280M0 256H1280M0 328H1280M0 400H1280M0 472H1280M0 544H1280M0 616H1280"/><path d="M96 0V720M168 0V720M240 0V720M312 0V720M384 0V720M456 0V720M528 0V720M600 0V720M672 0V720M744 0V720M816 0V720M888 0V720M960 0V720M1032 0V720M1104 0V720M1176 0V720"/></g>
+  <rect x="48" y="46" width="1184" height="628" rx="27" fill="#0C1222" fill-opacity=".82" stroke="#FFFFFF" stroke-opacity=".13"/>
+  <rect x="48" y="46" width="1184" height="55" rx="27" fill="#171E33"/>
+  <path d="M48 74C48 58.536 60.536 46 76 46H1204C1219.46 46 1232 58.536 1232 74V101H48V74Z" fill="#171E33"/>
+  <circle cx="80" cy="74" r="7" fill="#FF7379"/><circle cx="105" cy="74" r="7" fill="#FFCA65"/><circle cx="130" cy="74" r="7" fill="#59DCA6"/>
+  <text x="164" y="80" fill="#99A6C6" font-family="Segoe UI,Arial,sans-serif" font-size="16" letter-spacing="2">JS DSA COURSE  /  LESSON 01</text>
+  <rect x="87" y="145" width="265" height="42" rx="21" fill="#6D56FF" fill-opacity=".19" stroke="#9785FF" stroke-opacity=".5"/>
+  <circle cx="109" cy="166" r="5" fill="#B7A9FF"/>
+  <text x="126" y="172" fill="#D2CAFF" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="700" letter-spacing="2">FREE HINDI STORY LESSON</text>
+  <text x="82" y="276" fill="#F7F8FF" font-family="Segoe UI,Arial,sans-serif" font-size="76" font-weight="800" letter-spacing="-2">DSA PATTERNS</text>
+  <text x="88" y="330" fill="#9EABC9" font-family="Nirmala UI,Segoe UI,sans-serif" font-size="29">सोचो • पैटर्न पहचानो • JavaScript में हल करो</text>
+  <g font-family="Segoe UI,Arial,sans-serif" font-weight="700">
+    <rect x="88" y="382" width="270" height="76" rx="17" fill="#1D2340" stroke="#8B77FF" stroke-opacity=".6"/><circle cx="119" cy="420" r="15" fill="url(#accent)"/><text x="150" y="427" fill="#F5F2FF" font-size="18">TWO POINTERS</text>
+    <rect x="374" y="382" width="300" height="76" rx="17" fill="#112B34" stroke="#36D8C5" stroke-opacity=".58"/><circle cx="405" cy="420" r="15" fill="#26CDBB"/><text x="436" y="427" fill="#E4FFFC" font-size="18">SLIDING WINDOW</text>
+    <rect x="88" y="474" width="270" height="76" rx="17" fill="#30241F" stroke="#FFB263" stroke-opacity=".62"/><circle cx="119" cy="512" r="15" fill="#FFAA56"/><text x="150" y="519" fill="#FFF5EA" font-size="18">MAP / HASH</text>
+  </g>
+  <g transform="translate(759 166)">
+    <rect width="398" height="358" rx="24" fill="#0A1020" stroke="#8290B5" stroke-opacity=".35"/>
+    <rect width="398" height="49" rx="24" fill="#192138"/><path d="M0 25C0 11.193 11.193 0 25 0H373C386.807 0 398 11.193 398 25V49H0V25Z" fill="#192138"/>
+    <circle cx="28" cy="25" r="5" fill="#A895FF"/><text x="48" y="31" fill="#AEB9D6" font-family="Segoe UI,Arial,sans-serif" font-size="14">practice-loop.js</text>
+    <g font-family="Consolas,monospace" font-size="17">
+      <text x="29" y="99" fill="#7B89A8">01</text><text x="68" y="99" fill="#D19AFF">const</text><text x="131" y="99" fill="#AEE3FF"> pairSum</text><text x="219" y="99" fill="#D8DEEF"> = (nums, target) =&gt; {</text>
+      <text x="29" y="143" fill="#7B89A8">02</text><text x="88" y="143" fill="#D19AFF">let</text><text x="125" y="143" fill="#D8DEEF"> left = 0, right = nums.length - 1;</text>
+      <text x="29" y="187" fill="#7B89A8">03</text><text x="88" y="187" fill="#D19AFF">while</text><text x="144" y="187" fill="#D8DEEF"> (left &lt; right) {</text>
+      <text x="29" y="231" fill="#7B89A8">04</text><text x="108" y="231" fill="#AEE3FF">const</text><text x="163" y="231" fill="#D8DEEF"> sum = nums[left] + nums[right];</text>
+      <text x="29" y="275" fill="#7B89A8">05</text><text x="108" y="275" fill="#D19AFF">if</text><text x="129" y="275" fill="#D8DEEF"> (sum === target) </text><text x="290" y="275" fill="#77E3C4">return</text><text x="354" y="275" fill="#FFD080">true</text>
+      <text x="29" y="319" fill="#7B89A8">06</text><text x="68" y="319" fill="#D8DEEF">};</text><rect x="95" y="302" width="3" height="24" rx="1.5" fill="#A895FF"/>
+    </g>
+  </g>
+  <rect x="1052" y="569" width="112" height="48" rx="24" fill="#715BFF"/><path d="M1099 581L1116 593L1099 605V581Z" fill="white"/><text x="91" y="611" fill="#AAB5D1" font-family="Segoe UI,Arial,sans-serif" font-size="17" letter-spacing="2">LEARN THE LOOP. SOLVE THE PROBLEM.</text>
+</svg>

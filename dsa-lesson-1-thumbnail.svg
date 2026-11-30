@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#071525"/>
+      <stop offset="0.58" stop-color="#102a49"/>
+      <stop offset="1" stop-color="#26164b"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#20e3d2"/>
+      <stop offset="1" stop-color="#8b7bff"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#1ce0d0" stop-opacity=".30"/>
+      <stop offset="1" stop-color="#1ce0d0" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="44" height="44" patternUnits="userSpaceOnUse">
+      <path d="M44 0H0V44" fill="none" stroke="#8ec7ff" stroke-opacity=".08" stroke-width="1"/>
+    </pattern>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#000" flood-opacity=".35"/>
+    </filter>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <rect width="1280" height="720" fill="url(#grid)"/>
+  <circle cx="1050" cy="315" r="370" fill="url(#glow)"/>
+  <path d="M0 600C210 545 355 718 565 660s363-115 715-39v99H0z" fill="#0a1229" opacity=".58"/>
+
+  <g font-family="Arial, 'Noto Sans Devanagari', sans-serif">
+    <rect x="74" y="66" width="236" height="48" rx="24" fill="#102e43" stroke="#31d9cd" stroke-opacity=".6"/>
+    <circle cx="101" cy="90" r="7" fill="#22e4d3"/>
+    <text x="121" y="98" fill="#b9fff5" font-size="20" font-weight="700" letter-spacing="2">DSA COURSE</text>
+
+    <text x="72" y="270" fill="#fff" font-size="132" font-weight="900" letter-spacing="-5">DSA</text>
+    <text x="79" y="331" fill="#a8b9d6" font-size="31" font-weight="700" letter-spacing="4">DATA STRUCTURES</text>
+    <text x="79" y="375" fill="#a8b9d6" font-size="31" font-weight="700" letter-spacing="4">&amp; ALGORITHMS</text>
+
+    <rect x="76" y="420" width="520" height="79" rx="18" fill="url(#accent)" filter="url(#shadow)"/>
+    <text x="101" y="474" fill="#071525" font-size="35" font-weight="900">हिंदी में • LESSON 1</text>
+    <text x="80" y="565" fill="#ffffff" font-size="29" font-weight="700">BIG-O  ·  SEARCH</text>
+    <text x="80" y="614" fill="#9bb3d0" font-size="22" font-weight="500">Concepts, examples &amp; practice</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="720" y="143" width="474" height="422" rx="28" fill="#0b1830" stroke="#8c9df7" stroke-opacity=".5" stroke-width="2"/>
+    <rect x="720" y="143" width="474" height="62" rx="28" fill="#142441"/>
+    <path d="M720 177v28h474v-28" fill="#142441"/>
+    <circle cx="755" cy="174" r="7" fill="#ff6f81"/><circle cx="780" cy="174" r="7" fill="#ffd166"/><circle cx="805" cy="174" r="7" fill="#57e39a"/>
+    <text x="843" y="181" fill="#9fb5d2" font-family="Consolas, monospace" font-size="19">search.py</text>
+    <text x="755" y="256" fill="#879ab8" font-family="Consolas, monospace" font-size="21">01</text>
+    <text x="798" y="256" fill="#cc9cff" font-family="Consolas, monospace" font-size="22">def</text>
+    <text x="843" y="256" fill="#87edda" font-family="Consolas, monospace" font-size="22">binary_search</text>
+    <text x="1002" y="256" fill="#dce8ff" font-family="Consolas, monospace" font-size="22">(arr, x):</text>
+    <text x="755" y="306" fill="#879ab8" font-family="Consolas, monospace" font-size="21">02</text>
+    <text x="798" y="306" fill="#dce8ff" font-family="Consolas, monospace" font-size="22">    mid = len(arr) // 2</text>
+    <text x="755" y="356" fill="#879ab8" font-family="Consolas, monospace" font-size="21">03</text>
+    <text x="798" y="356" fill="#dce8ff" font-family="Consolas, monospace" font-size="22">    compare, then halve</text>
+    <text x="755" y="406" fill="#879ab8" font-family="Consolas, monospace" font-size="21">04</text>
+    <text x="798" y="406" fill="#87edda" font-family="Consolas, monospace" font-size="22">    O(log n)</text>
+    <path d="M755 442h405" stroke="#2f4264" stroke-width="2"/>
+    <text x="756" y="482" fill="#9fb5d2" font-family="Arial, sans-serif" font-size="19" font-weight="700">SEARCH SPACE</text>
+    <g font-family="Consolas, monospace" font-size="19" font-weight="700" text-anchor="middle">
+      <rect x="756" y="501" width="48" height="39" rx="8" fill="#1a3153"/><text x="780" y="527" fill="#c4d5ee">1</text>
+      <rect x="814" y="501" width="48" height="39" rx="8" fill="#1a3153"/><text x="838" y="527" fill="#c4d5ee">2</text>
+      <rect x="872" y="501" width="48" height="39" rx="8" fill="#1a3153"/><text x="896" y="527" fill="#c4d5ee">3</text>
+      <rect x="930" y="501" width="48" height="39" rx="8" fill="#1a3153"/><text x="954" y="527" fill="#c4d5ee">4</text>
+      <rect x="988" y="501" width="48" height="39" rx="8" fill="#1a3153"/><text x="1012" y="527" fill="#c4d5ee">5</text>
+      <rect x="1046" y="501" width="48" height="39" rx="8" fill="url(#accent)"/><text x="1070" y="527" fill="#071525">6</text>
+      <rect x="1104" y="501" width="48" height="39" rx="8" fill="#1a3153"/><text x="1128" y="527" fill="#c4d5ee">7</text>
+    </g>
+  </g>
+
+  <rect x="1010" y="70" width="185" height="48" rx="24" fill="#211b47" stroke="#8b7bff" stroke-opacity=".7"/>
+  <text x="1102" y="102" text-anchor="middle" fill="#d5ceff" font-family="Arial, sans-serif" font-size="20" font-weight="700" letter-spacing="1">2:31 PREVIEW</text>
+</svg>
