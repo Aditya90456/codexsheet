@@ -1,0 +1,84 @@
+
+[दूसरा भाग — पैटर्न को पहचानने की आदत]
+भूलभुलैया का पहला हिस्सा पार करने के बाद आरव और बिट्टू एक बड़े अभ्यास कक्ष में पहुँचे। दीवार पर तीन दरवाज़े बने थे। पहले पर दो तीर, दूसरे पर एक चलती हुई खिड़की, और तीसरे पर छोटी छोटी चाबियों वाला नक्शा। बिट्टू ने कहा, “ये तीन अलग अलग जादू नहीं हैं। ये बार बार आने वाली समस्याओं को पहचानने के तरीके हैं। आज हम इन्हें रटेंगे नहीं। हम देखेंगे कि समस्या क्या माँग रही है, फिर तय करेंगे कि कौन सा पैटर्न काम का है।”
+
+आरव ने अपनी कॉपी खोली और वही practice loop दोहराया। पहला, सवाल अपने शब्दों में बताओ। दूसरा, छोटा example बनाओ। तीसरा, सीधा तरीका सोचो। चौथा, बार बार हो रहे काम को ढूँढो। पाँचवाँ, सही pattern चुनो। छठा, code को dry run करो। सातवाँ, time और space complexity समझाओ। बिट्टू बोला, “हर बार यही क्रम। Pattern का नाम बाद में आएगा, सोच पहले आएगी।”
+
+[दो pointers — sorted रास्ते के दोनों छोर]
+पहले दरवाज़े पर सवाल चमका: एक sorted array दिया है, और एक target sum। क्या उसमें दो अलग elements ऐसे हैं जिनका जोड़ target हो? आरव ने पहले brute force बताया। हर element से शुरू करके उसके बाद के सभी elements देखेंगे। अगर array में n numbers हैं, तो pairs की संख्या तेजी से बढ़ती है। समय O(n²) तक जा सकता है। छोटे input में यह सरल है, लेकिन बड़े input पर भारी हो सकता है।
+
+बिट्टू ने sorted शब्द पर उँगली रखी। “क्या इस जानकारी का उपयोग कर सकते हैं?” आरव ने बायाँ pointer पहले element पर और दायाँ pointer आखिरी element पर रखा। दोनों का sum निकालो। अगर sum target से छोटा है, तो बाएँ pointer को दाएँ ले जाओ; छोटे number को हटाने से sum बढ़ सकता है। अगर sum target से बड़ा है, तो दायाँ pointer बाएँ ले जाओ; बड़े number को घटाने से sum कम हो सकता है। Sum ठीक मिले तो pair मिल गया।
+
+स्क्रीन पर JavaScript editor खुला। आरव ने पहले function का contract बोला: sorted numbers और target input हैं; pair मिलना है या नहीं, यह लौटाना है। फिर उसने लिखा: let left = 0; let right = nums.length - 1;. उसके बाद while (left < right) loop। हर चक्कर में const sum = nums[left] + nums[right];। Sum कम है तो left++; sum ज्यादा है तो right--; वरना true लौटाओ। Loop खत्म हो जाए तो false।
+
+अब dry run। Array है [1, 3, 4, 6, 8, 10], target 13। शुरुआत में 1 और 10 का sum 11 है। कम है, इसलिए left आगे जाएगा। अब 3 और 10 का sum 13, pair मिल गया। कुल मिलाकर हर कदम पर कोई एक pointer अंदर आया। किसी pointer ने पीछे की ओर लौटकर वही काम नहीं किया। इसलिए समय O(n) और अतिरिक्त space O(1)। दो nested loops नहीं हैं; एक ही चलते हुए loop में दोनों pointers काम कर रहे हैं।
+
+फिर दूसरा उदाहरण आया: sorted array [2, 4, 5, 9], target 20। 2 और 9 का sum 11, कम; left आगे। 4 और 9 का sum 13; फिर 5 और 9 का sum 14। अब right आगे नहीं जा सकता क्योंकि right पहले से आखिरी सीमा पर था। Left और right मिलते हैं, loop रुकता है और उत्तर false होता है। आरव ने कहा, “हमने हर pair नहीं जाँचा, लेकिन sorted होने की दिशा ने हमें सुरक्षित रूप से बताया कि कौन सा हिस्सा छोड़ सकते हैं।”
+
+बिट्टू ने सावधानी भी सिखाई। यह नियम तभी सही है जब input sorted हो और समस्या का अर्थ उसी sorting के साथ मेल खाता हो। अगर original indices लौटाने हैं, तो sorting से indices बदल सकते हैं। तब हर number के साथ उसका original index रखना पड़ सकता है, या Map वाला तरीका चुनना पड़ सकता है। अगर duplicate numbers हैं, तो यह भी पढ़ना होगा कि दो अलग positions चाहिए या सिर्फ values का pair। Algorithm लिखने से पहले constraints और return format समझना जरूरी है।
+
+अब palindrome का छोटा अभ्यास। String के दोनों सिरों से character देखो। बराबर हों तो left बढ़ाओ, right घटाओ। अलग हों तो palindrome नहीं। क्या हम पूरी string की copy बनाकर reverse करें? वह भी तरीका है, मगर extra string बन सकती है। Two pointers एक ही string को दोनों दिशाओं से देखते हैं। Time O(n), extra space O(1), अगर केवल तुलना कर रहे हैं। आरव ने spaces और uppercase letters वाले variant पर सवाल किया। बिट्टू ने उत्तर दिया, “तब पहले problem का नियम पढ़ो। क्या punctuation को ignore करना है? क्या case-insensitive तुलना चाहिए? नियम बदलें तो pointer को अगला उपयोगी character ढूँढने के लिए भी चलाना होगा।”
+
+एक और दरवाज़े पर sorted numbers को in-place उलटना था। Left और right के elements swap करो, फिर दोनों pointer अंदर लाओ। आधी array पर काम पूरा। अगर list की लंबाई odd है, बीच का element अपनी जगह रहेगा। आरव ने हर example पर pointer की positions लिखीं और देख लिया कि कोई index छूटा नहीं। बिट्टू बोला, “Two pointers का संकेत अक्सर दो सिरों से तुलना, sorted pair, या जगह बचाकर swap करना होता है। लेकिन केवल दो variables देख कर pattern मत चुनो। पूछो कि pointers किस invariant को बनाए रख रहे हैं।” Invariant का मतलब वह शर्त जो हर loop के दौरान सही रहती है। यहाँ हमने उन pairs को छोड़ दिया जिनका sum target होने की संभावना नहीं थी।
+
+[Sliding window — लगातार हिस्से का हिसाब]
+दूसरे दरवाज़े पर शहर के नक्शे जैसी grid थी। सवाल था: array में size k की लगातार window का maximum sum निकालो। आरव का सीधा तरीका था हर संभावित window के सारे k elements जोड़ना। अगर n elements हैं, तो लगभग n windows और हर window में k जोड़—काम O(nk) बन सकता है। बिट्टू ने पूछा, “जब window एक कदम आगे जाती है, तो उसमें नया क्या आता है और पुराना क्या बाहर जाता है?”
+
+Window [2, 1, 5] का sum 8। अगली window [1, 5, 3] है। पूरी नई window फिर जोड़ने की जरूरत नहीं। पुराना बायाँ element 2 घटाओ, नया दायाँ element 3 जोड़ो। नया sum 9। अगली बार 1 घटाओ और 6 जोड़ो। इसी तरह चलते हुए sum बनाए रखो। JavaScript में पहले window का sum बनाओ, फिर हर index पर outgoing value घटाकर incoming value जोड़ो और best answer update करो। Time O(n), अतिरिक्त space O(1)।
+
+आरव ने editor पर code को छोटे हिस्सों में लिखा। पहले validate करो कि k सही है या नहीं—यह edge cases problem के नियम पर निर्भर हैं। फिर शुरुआती k values का sum बनाओ। let best = windowSum; उसके बाद for loop में windowSum += nums[i] - nums[i - k]; और best = Math.max(best, windowSum);। यहाँ i नई आने वाली value का index है। i - k पुरानी निकलने वाली value का index है। बिट्टू ने कहा, “Loop की शुरुआत सावधानी से चुनो। अगर पहली window पहले बना ली, तो आगे की loop को k से शुरू करना आसान है। अगर loop zero से शुरू करते हो, तो पहले k values से पहले update न करना।”
+
+Dry run: [2, 1, 5, 1, 3, 2], k = 3। पहली window 2 + 1 + 5 = 8। अगली: 8 - 2 + 1 = 7। फिर 7 - 1 + 3 = 9। फिर 9 - 5 + 2 = 6। सबसे बड़ा sum 9। हर window को फिर से जोड़ने के बजाय हमने हर कदम पर दो updates किए। आरव ने नोट किया कि यह fixed-size sliding window है, क्योंकि k हर बार वही रहता है।
+
+अब सवाल थोड़ा बदला: positive numbers वाले array में sum कम से कम target हो, ऐसी सबसे छोटी continuous subarray की length खोजो। यहाँ window का size तय नहीं है। Right pointer आगे बढ़ाकर sum में values जोड़ते हैं। जब sum target तक पहुँच जाए, तो left को आगे बढ़ाकर window जितनी छोटी हो सके उतनी छोटी करते हैं। हर बार valid window पर answer update होता है। फिर sum target से नीचे चला जाए तो right आगे बढ़ता है।
+
+उदाहरण: [2, 3, 1, 2, 4, 3], target 7। Right तरफ जोड़ते चलते हैं। [2, 3, 1, 2] का sum 8 है, लंबाई 4। Left का 2 हटाएँ तो sum 6, अब छोटा नहीं कर सकते। Right आगे। फिर 4 जोड़कर sum 10; left से 3 हटाकर sum 7, लंबाई 3। फिर 1 हटाकर sum 6। आगे 3 जोड़कर sum 9; left से 2 हटाकर sum 7, लंबाई 2। उत्तर 2।
+
+बिट्टू ने एक महत्वपूर्ण शर्त बताई: यह shrink-while-valid तरीका positive numbers पर इस तरह चलता है क्योंकि left बढ़ाने पर sum घटता है और right बढ़ाने पर sum बढ़ता है। अगर negative numbers हों, तो यह monotonic व्यवहार टूट सकता है और यही sliding window सामान्य तौर पर सही नहीं रहेगी। तब prefix sums और दूसरे तरीके की जरूरत हो सकती है। Pattern को नाम से नहीं, उसके नियमों से पहचानो।
+
+अब string में सबसे लंबी substring खोजें जिसमें कोई character दो बार न आए। यह variable-size window है। Set में window के characters रख सकते हैं। Right पर नया character आए और वह पहले से Set में हो, तो left को आगे बढ़ाओ और बाहर जाने वाले characters Set से हटाओ—जब तक duplicate हट न जाए। फिर नया character जोड़ो और best length update करो। आरव ने substring और subsequence का फर्क दोहराया: substring लगातार होती है; subsequence में बीच के characters छोड़े जा सकते हैं। यह छोटी vocabulary mistake solution बदल सकती है।
+
+आरव ने string “abca” का trace किया। पहले a, फिर b, फिर c—तीनों unique, length 3। अब दूसरा a आता है। Duplicate हटाने के लिए left तरफ का a Set से हटाओ और left आगे बढ़ाओ। अब नई window “bca”, length फिर 3। प्रत्येक character को Set में जोड़ना और हटाना सीमित बार होता है, इसलिए कुल समय O(n), space O(min(n, alphabet size)) के आसपास। अगर Map में character का आखिरी index रखें, तो left को सीधे duplicate के बाद ले जा सकते हैं। लेकिन left पीछे कभी न जाए—left = Math.max(left, lastSeen.get(char) + 1)।
+
+बिट्टू ने आरव से पूछा, “Window की सीमा क्या है? Window के अंदर कौन सी शर्त हमेशा सही रखनी है?” आरव ने कहा, “No-duplicate सवाल में window के अंदर सभी characters अलग हैं। Fixed k sum में window की लंबाई k है। Minimum target sum में window valid होने पर उसे छोटा करते हैं।” बिट्टू बोला, “यही invariant है। पहले invariant साफ करो, फिर pointers चलाओ।”
+
+[Map — याद रखने की छोटी अलमारी]
+तीसरे दरवाज़े के पीछे shelves थीं। हर shelf पर एक key और उससे जुड़ी value। बिट्टू ने समझाया कि JavaScript Map key-value pairs रखता है। जब हमें किसी value की frequency, आखिरी position, या किसी value से जुड़ी जानकारी याद रखनी हो, Map उपयोगी है। Object भी key-value data रख सकता है, लेकिन Map arbitrary key types स्वीकार करता है और उसके methods membership तथा iteration के लिए सीधे हैं। किसे चुनना है यह उपयोग और codebase conventions पर निर्भर करता है।
+
+पहला अभ्यास: string में हर character कितनी बार आया, frequency Map बनाओ। const frequency = new Map(); हर char पर frequency.set(char, (frequency.get(char) ?? 0) + 1);। फिर frequencies से पहला unique character ढूँढ सकते हैं। लेकिन “first” का अर्थ input order है, इसलिए string पर मूल क्रम में चलते हुए Map की count जाँचो। अगर count 1 है, वही पहला unique है। दो passes होने पर भी कुल time O(n) है; अलग-अलग pass जुड़ते हैं, गुणा नहीं होते। Space O(u), जहाँ u unique characters की संख्या है।
+
+दूसरा अभ्यास: दो strings anagram हैं या नहीं। पहले lengths अलग हों तो false। पहली string के characters की counts बढ़ाओ। दूसरी string पर हर char की count घटाओ; अगर कोई char मौजूद नहीं या count शून्य से कम होने वाला है, तो false। अंत में सभी counts शून्य होने चाहिए। Array में sorted करके तुलना करना भी संभव है, पर sorting का समय O(n log n) और नई arrays की space लग सकती है। Frequency Map से O(n) समय में काम कर सकते हैं। Unicode grapheme clusters या case-insensitive नियम हों तो पहले normalization की जरूरत हो सकती है; interview question की assumptions पढ़ो।
+
+तीसरा अभ्यास: pair sum लौटाने के लिए Map। इस बार आरव ने दो solutions का निर्णय किया। अगर array sorted है और indices नहीं माँगे गए, two pointers O(1) extra space दे सकता है। अगर array unsorted है और original indices लौटाने हैं, Map convenient है। हर i पर need = target - nums[i] निकालो। पहले Map में need खोजो; अगर मिल गया, पुराना index और i लौटाओ। नहीं मिला तो current value को Map में store करो। पहले search, फिर store। यह order duplicates और same-element reuse की गलती से बचाता है। Average time O(n), space O(n)।
+
+अब prefix sum का छोटा नक्शा। सवाल है continuous subarray का sum k के बराबर कितनी बार आता है? Running prefix sum रखो। अगर current prefix sum P है, तो पहले किसी prefix का sum P - k हुआ हो तो उनके बीच का segment k होगा। Map में prefix sum कितनी बार आया, यह count रखो। शुरुआत में prefix sum zero की frequency एक रखो—इससे array के शुरू से आने वाले valid subarrays गिने जाते हैं। हर number पर running sum बढ़ाओ; answer में frequency.get(sum - k) जोड़ो; फिर current sum की frequency बढ़ाओ।
+
+आरव ने [1, 2, 1, 2] और k = 3 लिया। शुरुआत में prefix 0 एक बार देखा हुआ है। 1 पर prefix 1; 2 पर prefix 3, और 3 - 3 = 0 पहले है—एक subarray मिला। अगला 1 जोड़कर prefix 4; 4 - 3 = 1 पहले है—एक और। आखिरी 2 जोड़कर prefix 6; 6 - 3 = 3 पहले आया—एक और। कुल तीन subarrays। यहाँ negative values भी हो सकती हैं; prefix-sum Map काम करता है, जबकि positive-only sliding window की शर्त नहीं।
+
+बिट्टू ने दो आम JavaScript सावधानियाँ बताईं। पहली, Map.has(key) membership बताता है, Map.get(key) value देता है। अगर stored value शून्य या undefined हो सकती है, तो केवल get से मौजूदगी का अनुमान मत लगाओ। दूसरी, number keys में NaN और equality के JavaScript नियम समझना उपयोगी है; सामान्य DSA inputs में integers होते हैं, लेकिन data types फिर भी जाँचो। तीसरी, frequency Map की हर key के लिए count number होना चाहिए और update में fallback value ठीक से देना चाहिए।
+
+[तीनों patterns को चुनना]
+अब आरव के सामने तीन cards थे: दो pointers, sliding window, Map। बिट्टू ने कहा, “कौन सा card उठाओगे?” आरव ने problem statement पढ़ना शुरू किया। अगर sorted array में दो सिरों से pair ढूँढना है, या palindrome को बाहर से compare करना है, दो pointers संभव है। अगर लगातार हिस्सा चाहिए और अगली window पिछले हिस्से से जुड़ती है, sliding window की जाँच करो। अगर किसी value को जल्दी खोजना, count करना, या उससे जुड़ा index याद रखना है, Map उपयोगी हो सकता है। कई problems में दो techniques साथ भी आती हैं।
+
+उन्होंने एक mixed सवाल लिया: longest substring जिसमें अधिकतम k distinct characters हों। Window को expand करते समय Map में हर character की frequency रखो। Distinct count k से ज्यादा हो जाए तो left से characters हटाओ, count zero होने पर Map से key हटाओ। फिर best length update करो। Right और left दोनों आगे जाते हैं; हर character सीमित बार enter और exit करता है। Time O(n), space O(k) के आसपास। आरव ने समझा कि sliding window boundaries नियंत्रित करती है और Map window के अंदर की frequencies याद रखता है। Pattern कोई अकेला जादुई उत्तर नहीं; data structure window को संभालने में मदद करता है।
+
+फिर छोटी quiz। Sorted array में target sum और pair की existence—पहले कौन सा pattern सोचोगे? Two pointers। Continuous subarray का fixed-size maximum average—fixed sliding window। हर शब्द की frequency—Map। Longest unique substring—sliding window के साथ Set या Map। Prefix sum k वाले segments की संख्या—Map के साथ prefix sums। हर उत्तर के साथ आरव ने एक कारण भी बताया। सिर्फ pattern का नाम लेना काफी नहीं; समस्या की property बतानी है जो उस pattern को सही बनाती है।
+
+[Practice loop — अब तुम्हारी बारी]
+बिट्टू ने laptop आरव के सामने रखा और कहा, “अब मैं सवाल नहीं बताऊँगा। तुम खुद loop चलाओ।” पहला सवाल: sorted array में target sum का pair खोजो। आरव ने input, output और constraints लिखे; brute force बताया; sorting का लाभ पहचाना; left और right pointers चुने; एक normal और एक no-answer test dry run किया; फिर O(n) time और O(1) extra space समझाया।
+
+दूसरा सवाल: हर size-k contiguous subarray का average निकालो। उसने पहले window sum बनाया, फिर outgoing और incoming values के साथ आगे बढ़ा। उसने k बराबर zero, k array length से बड़ा, और negative values जैसे cases को problem constraints के अनुसार जाँचा। उसने याद रखा कि average के लिए हर बार sum को k से divide करना होगा, लेकिन maximum average तुलना में k समान होने पर sums की तुलना भी पर्याप्त है।
+
+तीसरा सवाल: किसी string में characters की frequencies से पहला unique character लौटाओ। आरव ने दो passes चुने—पहले counts, फिर original order। उसने test किया: सभी characters समान, एक ही unique character, empty string, और case-sensitive बनाम case-insensitive नियम। उसने O(n) time और O(u) space बताया।
+
+चौथा सवाल: किसी array में sum k वाले continuous subarrays की गिनती। आरव ने पहले prefix sum को समझाया। उसने prefix 0 को एक बार initialize किया; current sum में k घटाकर पुराने prefixes खोजे; answer में count जोड़ा; फिर नया prefix store किया। उसने negative values का test रखा और बताया कि यह positive-only sliding window से अलग क्यों है। यही वह जगह थी जहाँ पुराने pattern की सीमा पहचानना नए pattern सीखने जितना जरूरी था।
+
+आरव ने हर सवाल के बाद वही सात कदम notebook में टिक किए। “समझा? हाँ। छोटा example? हाँ। Brute force? हाँ। Repeated work? हाँ। Pattern और invariant? हाँ। Code और tests? हाँ। Complexity? हाँ।” बिट्टू मुस्कराया। “अब तुम pattern को नाम से नहीं, संकेत से पहचान रहे हो।”
+
+अंतिम कमरे में एक सफेद board था। आरव ने उस पर तीन छोटे वाक्य लिखे। Two pointers में दो positions मिलकर search space घटाते हैं; sorted order या दो सिरों की तुलना मदद करती है। Sliding window में continuous region की boundaries चलती हैं; पुरानी जानकारी update करके दोबारा जोड़ना बचता है। Map में key के साथ count, index या दूसरी जानकारी रखकर lookup और frequency आसान होती है। फिर उसने नीचे लिखा: पहले assumptions जाँचो। हर technique की अपनी शर्त होती है।
+
+बिट्टू ने दरवाज़ा खोला। बाहर वही maze था, लेकिन अब हर समस्या थोड़ी साफ दिखती थी। आरव जानता था कि उसे तुरंत सबसे तेज code लिखने की जरूरत नहीं। पहले सवाल समझना है। फिर example trace करना है। फिर सरल समाधान बनाना है। उसके बाद ही दो pointers, sliding window या Map चुनना है। वह बोला, “अगर मैं कारण समझा सकता हूँ, तो pattern सच में सीखा है।”
+
+अब तुम्हारी बारी है। एक आसान pair-sum problem चुनो। पहले brute force बोलकर समझाओ। फिर sorted version के लिए two pointers लिखो। एक fixed-size sliding-window problem पर window का sum हाथ से निकालो। फिर frequency Map से character count बनाओ। हर solution के लिए कम से कम तीन tests चलाओ—सामान्य case, edge case, और ऐसा case जहाँ उत्तर न मिले। अंत में time और space complexity अपनी भाषा में समझाओ।
+
+याद रखो, DSA सीखने का रास्ता एक ही बार में maze से बाहर निकलना नहीं है। हर दिन एक सवाल, हर सवाल पर एक साफ practice loop, और हर गलती से एक नया संकेत। Aarav और Bittoo की यात्रा यहीं रुकती है; तुम्हारी practice अभी शुरू होती है।
