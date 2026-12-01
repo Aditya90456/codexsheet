@@ -76,6 +76,7 @@ function initialSavedClaim(productId: ProductId, signedIn: boolean): { ok: boole
 function productPath(plan: string): string | null {
   if (plan === "codexsheet-pass") return "/learn/dsa/voice";
   if (plan === "javascript-course") return "/learn/dsa";
+  if (plan === "dsa450") return "/dsa-450/practice";
   if (plan === "family" || plan === "dsa250") return "/problems";
   if (plan === "interview-research") return "/interviews";
   if (plan === "roadmap") return "/roadmap";
@@ -87,6 +88,7 @@ function productPath(plan: string): string | null {
 function productEntitlement(plan: string): ProductId | null {
   if (plan === "codexsheet-pass") return "codexsheet-pass";
   if (plan === "javascript-course") return "javascript-course";
+  if (plan === "dsa450") return "dsa450";
   if (plan === "family") return "dsa250";
   if (plan === "dsa250" || plan === "interview-research" || plan === "roadmap" || plan === "patterns" || plan === "battle" || plan === "session") return plan;
   return null;

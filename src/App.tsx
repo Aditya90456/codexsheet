@@ -83,6 +83,8 @@ import ProgrammingBasicsCourse from "./ProgrammingBasicsArticles";
 import StudyPlanner from "./StudyPlanner";
 import DsaAiRoadmap from "./DsaAiRoadmap";
 import AiPracticeSheet from "./AiPracticeSheet";
+import Dsa450PracticePage from "./Dsa450PracticePage";
+import Dsa450ProductPage from "./Dsa450ProductPage";
 import TributePage from "./TributePage";
 import StudentNetwork from "./StudentNetwork";
 import { loadUnreadDms } from "./studentGraph";
@@ -174,12 +176,14 @@ function sheetGroupHint(group: Problem[], mode: SheetGroupMode) {
   const members = new Set(group.map((problem) => problem.pattern));
   return `${members.size} ${members.size === 1 ? "pattern" : "patterns"} · ${mustKnow} must-know`;
 }
-export type WorkspaceView = "home" | "dashboard" | "problems" | "patterns" | "companies" | "dsa-ide" | "dsa-course" | "dsa-editor" | "personal-profile" | "dsa-voice" | "vibe-coding" | "programming-basics" | "leaderboard" | "certificate" | "verify" | "calendar" | "roadmap" | "dsa-ai-roadmap" | "lld" | "whiteboard" | "chat" | "notes" | "articles" | "resume" | "mentorship" | "mentees" | "marketplace" | "studio" | "experiences" | "radar" | "interviews" | "network" | "arena" | "tournament" | "mahima-tribute" | "striver-tribute" | "saumya-tribute";
+export type WorkspaceView = "home" | "dashboard" | "problems" | "dsa-450" | "dsa-450-practice" | "patterns" | "companies" | "dsa-ide" | "dsa-course" | "dsa-editor" | "personal-profile" | "dsa-voice" | "vibe-coding" | "programming-basics" | "leaderboard" | "certificate" | "verify" | "calendar" | "roadmap" | "dsa-ai-roadmap" | "lld" | "whiteboard" | "chat" | "notes" | "articles" | "resume" | "mentorship" | "mentees" | "marketplace" | "studio" | "experiences" | "radar" | "interviews" | "network" | "arena" | "tournament" | "mahima-tribute" | "striver-tribute" | "saumya-tribute";
 
 export const viewPaths: Record<WorkspaceView, string> = {
   home: "/",
   dashboard: "/dashboard",
   problems: "/problems",
+  "dsa-450": "/dsa-450",
+  "dsa-450-practice": "/dsa-450/practice",
   patterns: "/patterns",
   companies: "/companies",
   "dsa-ide": "/ide/dsa",
@@ -238,6 +242,8 @@ const viewSeo: Record<WorkspaceView, { title: string; description: string }> = {
     title: "AI-personalized DSA practice sheet — CodexSheet",
     description: "Tell CodexSheet AI your goal, timeline, pace, and weak patterns. Get a focused DSA practice plan built from the curated problem library.",
   },
+  "dsa-450": { title: "DSA 450 Pattern Sheet · ₹20 UPI — CodexSheet", description: "Preview 50 free classic DSA questions, then unlock all 450 pattern-wise problems for a one-time ₹20 UPI payment." },
+  "dsa-450-practice": { title: "DSA 450 pattern-wise practice — CodexSheet", description: "Browse the 50-question free trial or unlock all 450 classic DSA questions by study pattern." },
   patterns: {
     title: "16 DSA patterns, each with a spoken lesson film — CodexSheet",
     description: "Every pattern behind the 250-problem DSA sheet: how to spot it, the code skeleton, an eight-week interview plan, and a lesson film that reads its own captions in eight Indian languages while the real algorithm runs step by step on screen.",
@@ -348,6 +354,7 @@ const navMenuGroups: Array<{ label: string; items: NavMenuItem[] }> = [
     label: "Learn",
     items: [
       { view: "patterns", label: "Pattern library", icon: Layers },
+      { view: "dsa-450", label: "DSA 450 · pattern sheet", icon: CodeXml },
       { view: "interviews", label: "Interview Questions Research", icon: BookOpen },
       { view: "arena", label: "CodexSheet Battle", icon: Bot },
       { view: "programming-basics", label: "Programming basics", icon: GraduationCap },
@@ -2434,6 +2441,13 @@ function App() {
     return <TributePage person="saumya" />;
   }
 
+  if (activeView === "dsa-450") {
+    return <div className="dsa450-public ui-scope"><Dsa450ProductPage onTrial={() => navigateToView("dsa-450-practice")} onPayNow={() => openCheckout("dsa450")} /><StudentFooter /></div>;
+  }
+  if (activeView === "dsa-450-practice") {
+    return <div className="dsa450-public ui-scope"><Dsa450PracticePage hasFullAccess={unlocksRail(unlocks, "dsa450")} onPayNow={() => openCheckout("dsa450")} /><StudentFooter /></div>;
+  }
+
   // Students can enter the course and practice without signing in; account-only
   // workspace pages continue through the normal sign-in gate.
   const publicView = !isSignedIn && (activeView === "home" || activeView === "mentorship" || activeView === "marketplace" || activeView === "experiences" || activeView === "verify" || activeView === "patterns" || activeView === "radar" || activeView === "interviews" || activeView === "dsa-ide" || activeView === "dsa-course" || activeView === "dsa-editor" || activeView === "personal-profile" || activeView === "dsa-voice" || activeView === "vibe-coding");
@@ -3284,6 +3298,7 @@ function App() {
       {activeView === "patterns" && <section className="patterns-page">
         <PatternLibrary problems={problems} progress={progress} onPractice={() => navigateToView("problems")} />
       </section>}
+      {activeView === "problems" && <a className="dsa450-entry-link" href={viewPaths["dsa-450"]} onClick={(event) => { event.preventDefault(); navigateToView("dsa-450"); }}><CodeXml size={15} /><span><strong>Try the classic DSA 450 sheet</strong><small>Browse by pattern with independent progress tracking</small></span><ArrowRight size={15} /></a>}
       {activeView === "problems" && <AiPracticeSheet solvedNumbers={solvedNumbers} statusOf={(number) => progress[number]?.status ?? "Todo"} onStatus={setProblemStatus} />}
       {activeView === "problems" && sheetReward && <div className={`sheet-reward${sheetReward.milestone ? " milestone" : ""}`} key={sheetReward.id} role="status" aria-live="polite"><span className="sheet-reward-icon"><Sparkles size={18}/></span><div className="sheet-reward-copy"><strong>{sheetReward.headline}</strong><span>{sheetReward.detail}</span></div><em className="sheet-reward-xp">+{sheetReward.xp} XP</em><button type="button" className="sheet-reward-close" onClick={() => setSheetReward(null)} aria-label="Dismiss"><X size={14}/></button></div>}
       {patternTestOpen && <PatternTest pattern={patternTestOpen} onClose={() => setPatternTestOpen(null)} />}
