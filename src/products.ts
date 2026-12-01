@@ -14,7 +14,7 @@
 
 import { rupees } from "./mentorship";
 
-export type ProductId = "dsa250" | "interview-research" | "roadmap" | "patterns" | "battle" | "session" | "codexsheet-pass" | "javascript-course";
+export type ProductId = "dsa250" | "interview-research" | "roadmap" | "patterns" | "battle" | "session" | "codexsheet-pass" | "javascript-course" | "dsa450";
 
 export type CodexSheetProduct = {
   id: ProductId;
@@ -35,7 +35,7 @@ export type CodexSheetProduct = {
 };
 
 /** The views a product can lock. Mirrors WorkspaceView in App.tsx, without the union. */
-export type WorkspaceGate = "problems" | "interview-research" | "roadmap" | "patterns" | "arena" | "mentees" | "dsa-voice" | "dsa-course";
+export type WorkspaceGate = "problems" | "interview-research" | "roadmap" | "patterns" | "arena" | "mentees" | "dsa-voice" | "dsa-course" | "dsa-450";
 
 export const codexSheetProducts: CodexSheetProduct[] = [
   {
@@ -44,16 +44,34 @@ export const codexSheetProducts: CodexSheetProduct[] = [
     cadence: "one payment · never expires",
     price: 101,
     tag: "FULL ACCESS",
-    oneLine: "One ₹101 pass unlocks CodexSheet learning and practice, including the full Hindi JavaScript DSA course and Priya’s voice tutor.",
+    oneLine: "One ₹101 pass unlocks CodexSheet learning and practice, including the DSA 450 sheet, full Hindi JavaScript DSA course, and Priya’s voice tutor.",
     includes: [
       "Priya’s voice tutor and JavaScript DSA coding workspace",
       "The complete JavaScript DSA course with its Hindi story video and runnable editor",
       "One-time access to all current CodexSheet product rails",
+      "The full 450-question pattern-wise DSA sheet",
       "Automatic approval when your payment claim is submitted",
       "A payment email alert is sent to the CodexSheet owner",
       "Refund inside 5 days if it was not worth it",
     ],
-    gate: ["dsa-voice", "dsa-course", "problems", "interview-research", "roadmap", "patterns", "arena", "mentees"],
+    gate: ["dsa-voice", "dsa-course", "problems", "dsa-450", "interview-research", "roadmap", "patterns", "arena", "mentees"],
+    repeatable: false,
+    sold: true,
+  },
+  {
+    id: "dsa450",
+    name: "DSA 450 Pattern Sheet",
+    cadence: "one payment · never expires",
+    price: 20,
+    tag: "DSA 450",
+    oneLine: "450 classic DSA questions organized by study pattern. Try the first 50 free, then unlock the full sheet for ₹20.",
+    includes: [
+      "All 450 classic DSA questions with pattern and original topic filters",
+      "Independent Todo, In progress, and Solved tracking",
+      "One-time access that never expires",
+      "Refund inside 5 days of the confirmed payment if it was not worth it",
+    ],
+    gate: ["dsa-450"],
     repeatable: false,
     sold: true,
   },
@@ -193,6 +211,7 @@ export function productById(id: string): CodexSheetProduct | undefined {
 export const gateLabels: Record<WorkspaceGate, string> = {
   "dsa-voice": "DSA Voice Practice with Priya and the JavaScript IDE on /learn/dsa/voice",
   "dsa-course": "the full JavaScript DSA course on /learn/dsa",
+  "dsa-450": "the full 450-question DSA pattern sheet on /dsa-450/practice",
   problems: "the 250-problem sheet on /problems",
   "interview-research": "Interview Questions Research on /interviews",
   roadmap: "the 12-week board on /roadmap",
