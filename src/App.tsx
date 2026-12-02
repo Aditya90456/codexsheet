@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import {
   SignInButton,
   SignUpButton,
@@ -70,42 +70,15 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { refreshRealtimeAuth, setClerkTokenGetter, supabase } from "./lib/supabase";
-import DsaIde from "./DsaIde";
-import ProblemStudyPanel from "./ProblemStudyPanel";
+// Page modules are loaded on demand below to keep the production entry bundle small.
 import DailyTaskRail from "./DailyTaskRail";
 import { expectedByDay, planDays, taskForDay } from "./dailyTasks";
 import { DashboardHub, ResumeTrack, resumeRows, type HubCounts } from "./DashboardHub";
-import DsaCoursePage from "./DsaCoursePage";
-import PersonalProfilePage from "./PersonalProfilePage";
-import DsaVoiceCourse from "./DsaVoiceCourse";
-import VibeCodingCourse from "./VibeCodingCourse";
-import ProgrammingBasicsCourse from "./ProgrammingBasicsArticles";
 import StudyPlanner from "./StudyPlanner";
-import DsaAiRoadmap from "./DsaAiRoadmap";
-import AiPracticeSheet from "./AiPracticeSheet";
-import Dsa450PracticePage from "./Dsa450PracticePage";
-import Dsa450ProductPage from "./Dsa450ProductPage";
-import TributePage from "./TributePage";
-import StudentNetwork from "./StudentNetwork";
 import { loadUnreadDms } from "./studentGraph";
-import MentorshipPayments from "./MentorshipPayments";
-import MenteeSpace from "./MenteeSpace";
-import Marketplace from "./Marketplace";
-import MentorStudio from "./MentorStudio";
-import InterviewExperiences from "./InterviewExperiences";
-import InterviewQuestionResearch from "./InterviewQuestionResearch";
-import InterviewRadar from "./InterviewRadar";
-import Leaderboard from "./Leaderboard";
-import Certificates, { VerifyPage } from "./Certificates";
-import PatternLibrary from "./PatternLibrary";
-import CompanyProblems from "./CompanyProblems";
 import { companyInterviewTracks, fetchCompanyInterviewTags, type CompanyInterviewTags, type CompanyInterviewTrack } from "./companyInterviewTags";
-import PatternTest from "./PatternTest";
 import StudentFooter from "./StudentFooter";
 import LanguagePicker from "./LanguagePicker";
-import ResumeBuilder from "./ResumeBuilder";
-import HumanVsAi from "./HumanVsAi";
-import TournamentPage from "./Tournament";
 import { articleDetails, type ArticleDetail } from "./articleDetails";
 import { uiLanguages, useT, type MessageKey } from "./i18n";
 import { mentorProfile, rupees } from "./mentorship";
@@ -127,6 +100,40 @@ import {
   topics,
   type Problem,
 } from "./dsaSheet";
+
+const ReactAsync = React as unknown as {
+  lazy<T>(loader: () => Promise<{ default: T }>): T;
+  Suspense: (props: { children?: ReactNode; fallback: ReactNode }) => ReactNode;
+};
+const DsaIde = ReactAsync.lazy(() => import("./DsaIde"));
+const ProblemStudyPanel = ReactAsync.lazy(() => import("./ProblemStudyPanel"));
+const DsaCoursePage = ReactAsync.lazy(() => import("./DsaCoursePage"));
+const PersonalProfilePage = ReactAsync.lazy(() => import("./PersonalProfilePage"));
+const DsaVoiceCourse = ReactAsync.lazy(() => import("./DsaVoiceCourse"));
+const VibeCodingCourse = ReactAsync.lazy(() => import("./VibeCodingCourse"));
+const ProgrammingBasicsCourse = ReactAsync.lazy(() => import("./ProgrammingBasicsArticles"));
+const DsaAiRoadmap = ReactAsync.lazy(() => import("./DsaAiRoadmap"));
+const AiPracticeSheet = ReactAsync.lazy(() => import("./AiPracticeSheet"));
+const Dsa450PracticePage = ReactAsync.lazy(() => import("./Dsa450PracticePage"));
+const Dsa450ProductPage = ReactAsync.lazy(() => import("./Dsa450ProductPage"));
+const TributePage = ReactAsync.lazy(() => import("./TributePage"));
+const StudentNetwork = ReactAsync.lazy(() => import("./StudentNetwork"));
+const MentorshipPayments = ReactAsync.lazy(() => import("./MentorshipPayments"));
+const MenteeSpace = ReactAsync.lazy(() => import("./MenteeSpace"));
+const Marketplace = ReactAsync.lazy(() => import("./Marketplace"));
+const MentorStudio = ReactAsync.lazy(() => import("./MentorStudio"));
+const InterviewExperiences = ReactAsync.lazy(() => import("./InterviewExperiences"));
+const InterviewQuestionResearch = ReactAsync.lazy(() => import("./InterviewQuestionResearch"));
+const InterviewRadar = ReactAsync.lazy(() => import("./InterviewRadar"));
+const Leaderboard = ReactAsync.lazy(() => import("./Leaderboard"));
+const Certificates = ReactAsync.lazy(() => import("./Certificates"));
+const VerifyPage = ReactAsync.lazy(() => import("./Certificates").then((module) => ({ default: module.VerifyPage })));
+const PatternLibrary = ReactAsync.lazy(() => import("./PatternLibrary"));
+const CompanyProblems = ReactAsync.lazy(() => import("./CompanyProblems"));
+const PatternTest = ReactAsync.lazy(() => import("./PatternTest"));
+const ResumeBuilder = ReactAsync.lazy(() => import("./ResumeBuilder"));
+const HumanVsAi = ReactAsync.lazy(() => import("./HumanVsAi"));
+const TournamentPage = ReactAsync.lazy(() => import("./Tournament"));
 
 type Status = "Todo" | "In progress" | "Solved";
 type ProgressMap = Record<number, { status: Status; notes: string }>;
@@ -1284,7 +1291,7 @@ function StudentRepoCard({ group, onImportGit }: {
   );
 }
 
-function App() {
+function AppContent() {
   const { getToken, isLoaded, isSignedIn, userId } = useAuth();
   const { user: clerkUser } = useUser();
   const user = isSignedIn && userId
@@ -3307,6 +3314,10 @@ function App() {
       </div>{/* /main-content */}
     </main>
   );
+}
+
+function App() {
+  return <ReactAsync.Suspense fallback={<main className="auth-gate"><div className="auth-gate-card auth-gate-loading"><img className="auth-gate-logo" src="/codexsheet-primary-reversed.svg" alt="CodexSheet" /><span>CODEXSHEET · DSA WORKSPACE</span><h1>Loading your workspace…</h1></div></main>}><AppContent /></ReactAsync.Suspense>;
 }
 
 export default App;
