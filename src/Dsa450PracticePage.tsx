@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { ArrowDownRight, ArrowRight, ArrowUpRight, BookOpen, Check, ExternalLink, Filter, MessageSquareText, Search, Sparkles } from "lucide-react";
 import { dsa450Patterns, dsa450Problems, dsa450Source, dsa450Topics } from "./dsa450Sheet";
+import { dsa450PatternGuides } from "./dsa450PatternGuides";
 import "./dsa450-sheet.css";
 
 type ProblemStatus = "Todo" | "In progress" | "Solved";
@@ -98,6 +99,16 @@ export default function Dsa450Sheet({ hasFullAccess, onPayNow }: { hasFullAccess
         <div className="dsa450-orbit dsa450-orbit-one" /><div className="dsa450-orbit dsa450-orbit-two" />
       </header>
 
+      <section className="dsa450-video-card" aria-labelledby="dsa450-video-title">
+        <div className="dsa450-video-copy">
+          <span className="dsa450-video-kicker"><span /> WATCH · 57 MIN</span>
+          <h2 id="dsa450-video-title">DSA basics,<br /><em>made clear.</em></h2>
+          <p>Build your foundation, then bring each idea into the pattern-wise practice below.</p>
+          <a href="https://www.youtube.com/watch?v=qe5wlU7oljI" target="_blank" rel="noreferrer">Open on YouTube <ExternalLink size={14} /></a>
+        </div>
+        <div className="dsa450-video-frame"><iframe src="https://www.youtube-nocookie.com/embed/qe5wlU7oljI?start=0&rel=0" title="DSA Basics — 57 minute lesson" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen /></div>
+      </section>
+
       <section className="dsa450-stat-row" aria-label="Sheet progress">
         <article><span className="dsa450-stat-mark">01</span><small>{hasFullAccess ? "FULL SHEET" : "FREE TRIAL"}</small><strong>{counts.available}<i> / 450</i></strong><span>{hasFullAccess ? "All questions unlocked" : "Try the first 50 questions"}</span></article>
         <article><span className="dsa450-stat-mark">02</span><small>FINISHED</small><strong>{counts.solved}<i> / {counts.available}</i></strong><span>Marked solved by you</span></article>
@@ -133,6 +144,12 @@ export default function Dsa450Sheet({ hasFullAccess, onPayNow }: { hasFullAccess
               <label className="dsa450-select"><select aria-label="Filter by progress" value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); setPage(0); }}><option>All status</option><option>Todo</option><option>In progress</option><option>Solved</option></select></label>
             </div>
             <div className="dsa450-results-head"><div><span className="dsa450-results-kicker">{pattern === "All patterns" ? "ALL STUDY PATTERNS" : pattern.toUpperCase()}</span><h3>{filtered.length} <em>questions</em></h3></div><span className="dsa450-key-hint"><Sparkles size={13} /> Pick a pattern to focus your practice</span></div>
+
+            {pattern !== "All patterns" && dsa450PatternGuides[pattern] && <aside className="dsa450-pattern-guide" aria-label={`${pattern} study guide`}>
+              <div className="dsa450-pattern-guide-title"><span><Sparkles size={14} /> PATTERN FIELD NOTE</span><strong>{pattern}</strong></div>
+              <div><small>CLUES TO NOTICE</small><p>{dsa450PatternGuides[pattern].signal}</p></div>
+              <div><small>FIRST MOVE</small><p>{dsa450PatternGuides[pattern].firstMove}</p></div>
+            </aside>}
 
             {pageRows.length ? <div className="dsa450-question-list">
               {pageRows.map((problem) => {
