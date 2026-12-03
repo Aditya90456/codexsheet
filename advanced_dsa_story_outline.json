@@ -1,0 +1,602 @@
+[
+  {
+    "slide": 1,
+    "start": "00:00",
+    "duration_seconds": 60,
+    "chapter": "01 · The midnight outage",
+    "topic": "Incident framing",
+    "title": "The city goes dark",
+    "on_slide": "Aarav and Bittu are on call when the night-route service starts timing out. Their mission: restore safe routes before sunrise.",
+    "presenter_story_prompt": "Three requests fail at once: shortest route, live traffic update, and a blocked bridge. Which shared model could explain all three?"
+  },
+  {
+    "slide": 2,
+    "start": "01:00",
+    "duration_seconds": 60,
+    "chapter": "01 · The midnight outage",
+    "topic": "Incident framing",
+    "title": "Translate the story",
+    "on_slide": "Represent intersections as vertices, roads as edges, and travel costs as weights. A bridge closure changes the graph itself.",
+    "presenter_story_prompt": "Aarav writes down the input, output, constraints, and whether weights can be negative before choosing an algorithm."
+  },
+  {
+    "slide": 3,
+    "start": "02:00",
+    "duration_seconds": 60,
+    "chapter": "01 · The midnight outage",
+    "topic": "Incident framing",
+    "title": "The complexity budget",
+    "on_slide": "At 200,000 intersections, an O(V²) scan is not a fallback. Sparse graphs call for adjacency lists and heap-based processing.",
+    "presenter_story_prompt": "Bittu estimates V, E, memory, and update frequency. They set a latency budget before touching code."
+  },
+  {
+    "slide": 4,
+    "start": "03:00",
+    "duration_seconds": 60,
+    "chapter": "01 · The midnight outage",
+    "topic": "Incident framing",
+    "title": "State the invariant",
+    "on_slide": "For every algorithm, name what is already known and why it stays correct after one step.",
+    "presenter_story_prompt": "They agree to defend each optimization with an invariant and a counterexample search."
+  },
+  {
+    "slide": 5,
+    "start": "04:00",
+    "duration_seconds": 60,
+    "chapter": "01 · The midnight outage",
+    "topic": "Incident framing",
+    "title": "The investigation map",
+    "on_slide": "Tonight’s toolkit: shortest paths, SCCs, trees, flows, DP, range queries, strings, and amortized analysis.",
+    "presenter_story_prompt": "Aarav assigns Bittu the data pipeline while he traces a failing route. They will compare proofs, not just runtimes."
+  },
+  {
+    "slide": 6,
+    "start": "05:00",
+    "duration_seconds": 60,
+    "chapter": "02 · Routes through live traffic",
+    "topic": "Shortest paths",
+    "title": "Nonnegative roads",
+    "on_slide": "Dijkstra settles the unsettled vertex with minimum tentative distance; nonnegative edges make settlement final.",
+    "presenter_story_prompt": "Bittu spots that every travel time is nonnegative, so Dijkstra fits this snapshot."
+  },
+  {
+    "slide": 7,
+    "start": "06:00",
+    "duration_seconds": 60,
+    "chapter": "02 · Routes through live traffic",
+    "topic": "Shortest paths",
+    "title": "Heap implementation",
+    "on_slide": "Use adjacency lists and a min-heap. Push improved labels; skip stale heap entries when popped.",
+    "presenter_story_prompt": "Aarav explains why decrease-key is optional: duplicate entries are safe with a stale-distance check."
+  },
+  {
+    "slide": 8,
+    "start": "07:00",
+    "duration_seconds": 60,
+    "chapter": "02 · Routes through live traffic",
+    "topic": "Shortest paths",
+    "title": "Complexity and limits",
+    "on_slide": "Binary heap: O((V+E) log V) time and O(V+E) space. Dense graphs may favor a different representation.",
+    "presenter_story_prompt": "They compare the bound against the service’s sparse road network and memory budget."
+  },
+  {
+    "slide": 9,
+    "start": "08:00",
+    "duration_seconds": 60,
+    "chapter": "02 · Routes through live traffic",
+    "topic": "Shortest paths",
+    "title": "A negative toll appears",
+    "on_slide": "Dijkstra is invalid with negative edges. Bellman–Ford handles them in O(VE) and detects reachable negative cycles.",
+    "presenter_story_prompt": "Aarav rejects the tempting patch of keeping Dijkstra; Bittu finds a promotional rebate edge below zero."
+  },
+  {
+    "slide": 10,
+    "start": "09:00",
+    "duration_seconds": 60,
+    "chapter": "02 · Routes through live traffic",
+    "topic": "Shortest paths",
+    "title": "Choose by workload",
+    "on_slide": "Use BFS for unit weights, 0–1 BFS for weights in {0,1}, Dijkstra for nonnegative weights, Bellman–Ford for negatives.",
+    "presenter_story_prompt": "They make the edge-weight domain an explicit contract in the route API."
+  },
+  {
+    "slide": 11,
+    "start": "10:00",
+    "duration_seconds": 60,
+    "chapter": "03 · A shortcut for every pair",
+    "topic": "Floyd–Warshall and Johnson",
+    "title": "All destinations matter",
+    "on_slide": "Floyd–Warshall updates dist[i][j] through each intermediate k: O(V³) time, O(V²) space.",
+    "presenter_story_prompt": "The control room needs every district-to-district cost for a small hub graph."
+  },
+  {
+    "slide": 12,
+    "start": "11:00",
+    "duration_seconds": 60,
+    "chapter": "03 · A shortcut for every pair",
+    "topic": "Floyd–Warshall and Johnson",
+    "title": "Loop order is the proof",
+    "on_slide": "For each k, dist[i][j] may improve through k. Keep k outermost to preserve the recurrence’s meaning.",
+    "presenter_story_prompt": "Bittu swaps the loops experimentally, then asks Aarav to explain which invariant the change breaks."
+  },
+  {
+    "slide": 13,
+    "start": "12:00",
+    "duration_seconds": 60,
+    "chapter": "03 · A shortcut for every pair",
+    "topic": "Floyd–Warshall and Johnson",
+    "title": "Sparse, many-source graph",
+    "on_slide": "Johnson reweights with Bellman–Ford potentials, then runs Dijkstra from each source.",
+    "presenter_story_prompt": "For a larger sparse map with occasional negative edges and no negative cycle, Johnson is the stronger option."
+  },
+  {
+    "slide": 14,
+    "start": "13:00",
+    "duration_seconds": 60,
+    "chapter": "03 · A shortcut for every pair",
+    "topic": "Floyd–Warshall and Johnson",
+    "title": "Recover the route",
+    "on_slide": "Store a predecessor or next-hop table alongside distances; update it whenever a relaxation succeeds.",
+    "presenter_story_prompt": "Aarav checks that the displayed route actually sums to the reported distance."
+  },
+  {
+    "slide": 15,
+    "start": "14:00",
+    "duration_seconds": 60,
+    "chapter": "03 · A shortcut for every pair",
+    "topic": "Floyd–Warshall and Johnson",
+    "title": "Prove the edge cases",
+    "on_slide": "Unreachable pairs stay infinite; negative cycles make shortest paths undefined for affected pairs.",
+    "presenter_story_prompt": "They add tests for disconnected districts, equal routes, and negative-cycle reporting."
+  },
+  {
+    "slide": 16,
+    "start": "15:00",
+    "duration_seconds": 60,
+    "chapter": "04 · The hidden one-way districts",
+    "topic": "Strongly connected components",
+    "title": "Reachability is asymmetric",
+    "on_slide": "In a directed graph, u reaching v does not imply v reaches u. SCCs group mutual reachability.",
+    "presenter_story_prompt": "Bittu notices one-way roads create districts that look connected on a map but cannot be traversed both ways."
+  },
+  {
+    "slide": 17,
+    "start": "16:00",
+    "duration_seconds": 60,
+    "chapter": "04 · The hidden one-way districts",
+    "topic": "Strongly connected components",
+    "title": "Kosaraju’s two passes",
+    "on_slide": "Run DFS finishing order, reverse every edge, then explore in decreasing finish time.",
+    "presenter_story_prompt": "Aarav sketches why the reverse graph exposes components in a safe order."
+  },
+  {
+    "slide": 18,
+    "start": "17:00",
+    "duration_seconds": 60,
+    "chapter": "04 · The hidden one-way districts",
+    "topic": "Strongly connected components",
+    "title": "Tarjan’s stack",
+    "on_slide": "One DFS uses discovery indices, low links, and a stack to emit SCCs in O(V+E).",
+    "presenter_story_prompt": "They choose Tarjan to avoid storing a second graph, while watching recursion depth."
+  },
+  {
+    "slide": 19,
+    "start": "18:00",
+    "duration_seconds": 60,
+    "chapter": "04 · The hidden one-way districts",
+    "topic": "Strongly connected components",
+    "title": "Collapse the graph",
+    "on_slide": "Contract each SCC to one node; the condensation graph is a DAG.",
+    "presenter_story_prompt": "The team can now reason about which one-way regions are reachable from the rescue depot."
+  },
+  {
+    "slide": 20,
+    "start": "19:00",
+    "duration_seconds": 60,
+    "chapter": "04 · The hidden one-way districts",
+    "topic": "Strongly connected components",
+    "title": "Engineering detail",
+    "on_slide": "Iterative DFS avoids stack overflow on deep graphs; distinguish tree edges from back edges carefully.",
+    "presenter_story_prompt": "Bittu reviews a chain with 200,000 vertices to catch recursion and low-link mistakes."
+  },
+  {
+    "slide": 21,
+    "start": "20:00",
+    "duration_seconds": 60,
+    "chapter": "05 · The rescue network",
+    "topic": "Minimum spanning trees",
+    "title": "Connect every shelter cheaply",
+    "on_slide": "A spanning tree connects all vertices with V−1 edges and no cycle.",
+    "presenter_story_prompt": "Aarav reframes emergency radio links as a minimum-cost connectivity problem."
+  },
+  {
+    "slide": 22,
+    "start": "21:00",
+    "duration_seconds": 60,
+    "chapter": "05 · The rescue network",
+    "topic": "Minimum spanning trees",
+    "title": "Kruskal’s greedy choice",
+    "on_slide": "Sort edges and add an edge only when its endpoints are in different DSU components.",
+    "presenter_story_prompt": "Bittu explains why skipping cycle-forming edges preserves the possibility of an optimum."
+  },
+  {
+    "slide": 23,
+    "start": "22:00",
+    "duration_seconds": 60,
+    "chapter": "05 · The rescue network",
+    "topic": "Minimum spanning trees",
+    "title": "Disjoint set union",
+    "on_slide": "Path compression plus union by size gives near-constant amortized operations: O(α(V)) each.",
+    "presenter_story_prompt": "They trace parent pointers and verify component sizes after each union."
+  },
+  {
+    "slide": 24,
+    "start": "23:00",
+    "duration_seconds": 60,
+    "chapter": "05 · The rescue network",
+    "topic": "Minimum spanning trees",
+    "title": "Prim’s alternative",
+    "on_slide": "Grow one tree by the cheapest crossing edge; a heap implementation suits adjacency-list graphs.",
+    "presenter_story_prompt": "The graph is now very dense, so they compare Prim’s practical behavior with Kruskal’s sort."
+  },
+  {
+    "slide": 25,
+    "start": "24:00",
+    "duration_seconds": 60,
+    "chapter": "05 · The rescue network",
+    "topic": "Minimum spanning trees",
+    "title": "What an MST does not say",
+    "on_slide": "An MST minimizes total connection cost, not every pair’s shortest-path distance.",
+    "presenter_story_prompt": "Aarav prevents the team from using the tree as a substitute route planner."
+  },
+  {
+    "slide": 26,
+    "start": "25:00",
+    "duration_seconds": 60,
+    "chapter": "06 · Capacity at the bridge",
+    "topic": "Maximum flow and cuts",
+    "title": "Model bottlenecks",
+    "on_slide": "Capacities bound how much rescue traffic each road can carry; flow conserves value at intermediate nodes.",
+    "presenter_story_prompt": "Bittu models the blocked bridge as a capacity bottleneck and asks how much traffic can still pass."
+  },
+  {
+    "slide": 27,
+    "start": "26:00",
+    "duration_seconds": 60,
+    "chapter": "06 · Capacity at the bridge",
+    "topic": "Maximum flow and cuts",
+    "title": "Residual graph",
+    "on_slide": "A residual edge records unused forward capacity and the ability to cancel prior flow backward.",
+    "presenter_story_prompt": "Aarav walks through a rerouting path that only exists because reverse residual edges exist."
+  },
+  {
+    "slide": 28,
+    "start": "27:00",
+    "duration_seconds": 60,
+    "chapter": "06 · Capacity at the bridge",
+    "topic": "Maximum flow and cuts",
+    "title": "Dinic’s algorithm",
+    "on_slide": "BFS builds a level graph; blocking-flow DFS pushes along increasing levels. Repeat until sink is unreachable.",
+    "presenter_story_prompt": "They use Dinic for the moderate network, while noting worst-case behavior depends on graph structure."
+  },
+  {
+    "slide": 29,
+    "start": "28:00",
+    "duration_seconds": 60,
+    "chapter": "06 · Capacity at the bridge",
+    "topic": "Maximum flow and cuts",
+    "title": "Max-flow min-cut",
+    "on_slide": "The maximum flow value equals the minimum separating cut capacity.",
+    "presenter_story_prompt": "When the algorithm stops, reachable vertices in the residual graph reveal the limiting cut."
+  },
+  {
+    "slide": 30,
+    "start": "29:00",
+    "duration_seconds": 60,
+    "chapter": "06 · Capacity at the bridge",
+    "topic": "Maximum flow and cuts",
+    "title": "Recover a certificate",
+    "on_slide": "Report both a feasible flow and a cut with equal value to make the answer independently checkable.",
+    "presenter_story_prompt": "Bittu gives operations a proof they can inspect instead of only a number."
+  },
+  {
+    "slide": 31,
+    "start": "30:00",
+    "duration_seconds": 60,
+    "chapter": "07 · Fuel for the evacuation",
+    "topic": "Dynamic programming",
+    "title": "Define the state first",
+    "on_slide": "Let dp[i][f] be the best value after i choices with fuel f; a precise state prevents accidental reuse.",
+    "presenter_story_prompt": "Aarav models limited supplies: each resource can be used once, so item order must not change the answer."
+  },
+  {
+    "slide": 32,
+    "start": "31:00",
+    "duration_seconds": 60,
+    "chapter": "07 · Fuel for the evacuation",
+    "topic": "Dynamic programming",
+    "title": "0/1 knapsack",
+    "on_slide": "For each item, update capacities downward so the current item cannot be selected twice.",
+    "presenter_story_prompt": "Bittu traces a one-item example and catches the classic ascending-loop bug."
+  },
+  {
+    "slide": 33,
+    "start": "32:00",
+    "duration_seconds": 60,
+    "chapter": "07 · Fuel for the evacuation",
+    "topic": "Dynamic programming",
+    "title": "Compress dimensions",
+    "on_slide": "A one-dimensional DP saves space when each row depends only on the previous row.",
+    "presenter_story_prompt": "They reduce O(nW) memory to O(W), then preserve the dependency order."
+  },
+  {
+    "slide": 34,
+    "start": "33:00",
+    "duration_seconds": 60,
+    "chapter": "07 · Fuel for the evacuation",
+    "topic": "Dynamic programming",
+    "title": "Reconstruct decisions",
+    "on_slide": "Store choices or recompute carefully to recover which supplies were selected.",
+    "presenter_story_prompt": "The dispatcher needs the actual packing list, not just the maximum value."
+  },
+  {
+    "slide": 35,
+    "start": "34:00",
+    "duration_seconds": 60,
+    "chapter": "07 · Fuel for the evacuation",
+    "topic": "Dynamic programming",
+    "title": "Bound the state space",
+    "on_slide": "Pseudo-polynomial O(nW) is only practical when W is modest; inspect numeric constraints.",
+    "presenter_story_prompt": "Aarav rejects an apparently polynomial solution when the capacity is 10^9."
+  },
+  {
+    "slide": 36,
+    "start": "35:00",
+    "duration_seconds": 60,
+    "chapter": "08 · Live updates in the control room",
+    "topic": "Segment trees and Fenwick trees",
+    "title": "The map changes every second",
+    "on_slide": "Point updates and range aggregates are a different workload from static prefix sums.",
+    "presenter_story_prompt": "Bittu needs the total delay over any road-id interval after individual delays change."
+  },
+  {
+    "slide": 37,
+    "start": "36:00",
+    "duration_seconds": 60,
+    "chapter": "08 · Live updates in the control room",
+    "topic": "Segment trees and Fenwick trees",
+    "title": "Fenwick tree",
+    "on_slide": "A Fenwick tree supports point add and prefix sum in O(log n), with compact O(n) storage.",
+    "presenter_story_prompt": "Aarav derives the lowbit jump and checks the one-based index convention."
+  },
+  {
+    "slide": 38,
+    "start": "37:00",
+    "duration_seconds": 60,
+    "chapter": "08 · Live updates in the control room",
+    "topic": "Segment trees and Fenwick trees",
+    "title": "Segment tree",
+    "on_slide": "A segment tree combines child summaries and supports point updates and range queries in O(log n).",
+    "presenter_story_prompt": "They choose a segment tree because the operation is a custom minimum-plus-count summary."
+  },
+  {
+    "slide": 39,
+    "start": "38:00",
+    "duration_seconds": 60,
+    "chapter": "08 · Live updates in the control room",
+    "topic": "Segment trees and Fenwick trees",
+    "title": "Lazy propagation",
+    "on_slide": "Store a pending range operation on a node and push it only when descending into its children.",
+    "presenter_story_prompt": "Bittu tests two overlapping range additions, then queries a subrange to verify the push logic."
+  },
+  {
+    "slide": 40,
+    "start": "39:00",
+    "duration_seconds": 60,
+    "chapter": "08 · Live updates in the control room",
+    "topic": "Segment trees and Fenwick trees",
+    "title": "Monoid viewpoint",
+    "on_slide": "Associativity and an identity element make summaries composable; order matters for noncommutative operations.",
+    "presenter_story_prompt": "Aarav checks that the query merge preserves left-to-right order for matrix products."
+  },
+  {
+    "slide": 41,
+    "start": "40:00",
+    "duration_seconds": 60,
+    "chapter": "09 · Predicting demand",
+    "topic": "Monotonic structures and binary search",
+    "title": "Next greater delay",
+    "on_slide": "A monotonic stack finds next-greater relationships in O(n), because each item is pushed and popped once.",
+    "presenter_story_prompt": "They identify the first future congestion reading that exceeds each current reading."
+  },
+  {
+    "slide": 42,
+    "start": "41:00",
+    "duration_seconds": 60,
+    "chapter": "09 · Predicting demand",
+    "topic": "Monotonic structures and binary search",
+    "title": "Sliding window maximum",
+    "on_slide": "A monotonic deque keeps candidate indices in decreasing value order and expires old indices.",
+    "presenter_story_prompt": "Bittu contrasts the deque with a heap whose stale entries need extra bookkeeping."
+  },
+  {
+    "slide": 43,
+    "start": "42:00",
+    "duration_seconds": 60,
+    "chapter": "09 · Predicting demand",
+    "topic": "Monotonic structures and binary search",
+    "title": "Search the answer",
+    "on_slide": "If feasibility is monotone in a candidate value, binary-search the boundary and prove the predicate direction.",
+    "presenter_story_prompt": "Aarav searches the minimum fleet size that can finish all deliveries by the deadline."
+  },
+  {
+    "slide": 44,
+    "start": "43:00",
+    "duration_seconds": 60,
+    "chapter": "09 · Predicting demand",
+    "topic": "Monotonic structures and binary search",
+    "title": "Parametric feasibility",
+    "on_slide": "A greedy checker can turn an optimization problem into repeated yes/no decisions.",
+    "presenter_story_prompt": "They verify that adding more vehicles never changes a feasible instance back to infeasible."
+  },
+  {
+    "slide": 45,
+    "start": "44:00",
+    "duration_seconds": 60,
+    "chapter": "09 · Predicting demand",
+    "topic": "Monotonic structures and binary search",
+    "title": "Off-by-one defense",
+    "on_slide": "Maintain a clear feasible/infeasible bracket and use overflow-safe midpoint arithmetic.",
+    "presenter_story_prompt": "Bittu writes down what lo and hi mean before coding the loop."
+  },
+  {
+    "slide": 46,
+    "start": "45:00",
+    "duration_seconds": 60,
+    "chapter": "10 · The dispatcher’s word index",
+    "topic": "Tries and string matching",
+    "title": "Prefix lookup",
+    "on_slide": "A trie shares common prefixes; memory depends on alphabet representation and node count.",
+    "presenter_story_prompt": "Aarav needs fast lookup of road names and command prefixes entered by operators."
+  },
+  {
+    "slide": 47,
+    "start": "46:00",
+    "duration_seconds": 60,
+    "chapter": "10 · The dispatcher’s word index",
+    "topic": "Tries and string matching",
+    "title": "Aho–Corasick",
+    "on_slide": "Failure links extend trie matching to many patterns in one text scan: O(text + matches) after construction.",
+    "presenter_story_prompt": "Bittu scans incoming radio logs for thousands of alert phrases at once."
+  },
+  {
+    "slide": 48,
+    "start": "47:00",
+    "duration_seconds": 60,
+    "chapter": "10 · The dispatcher’s word index",
+    "topic": "Tries and string matching",
+    "title": "KMP invariant",
+    "on_slide": "The prefix-function tracks the longest proper prefix that is also a suffix, avoiding rescanning text.",
+    "presenter_story_prompt": "They trace a repeated-prefix example to understand why fallback is safe."
+  },
+  {
+    "slide": 49,
+    "start": "48:00",
+    "duration_seconds": 60,
+    "chapter": "10 · The dispatcher’s word index",
+    "topic": "Tries and string matching",
+    "title": "Hashing caveat",
+    "on_slide": "Rolling hashes are fast but collisions are possible; verify matches when correctness must be deterministic.",
+    "presenter_story_prompt": "Aarav chooses KMP for exact alert detection and reserves hashes for probabilistic filtering."
+  },
+  {
+    "slide": 50,
+    "start": "49:00",
+    "duration_seconds": 60,
+    "chapter": "10 · The dispatcher’s word index",
+    "topic": "Tries and string matching",
+    "title": "Memory and alphabet",
+    "on_slide": "Compressed edges or sparse child maps can reduce trie memory when the alphabet is large.",
+    "presenter_story_prompt": "They estimate nodes before allocating the production index."
+  },
+  {
+    "slide": 51,
+    "start": "50:00",
+    "duration_seconds": 60,
+    "chapter": "11 · The stress test",
+    "topic": "Amortized analysis and adversarial cases",
+    "title": "Worst-case is a workload",
+    "on_slide": "Average-case assumptions are not guarantees; identify what an adversary can control.",
+    "presenter_story_prompt": "Aarav replays a burst of repeated updates designed to stress the service."
+  },
+  {
+    "slide": 52,
+    "start": "51:00",
+    "duration_seconds": 60,
+    "chapter": "11 · The stress test",
+    "topic": "Amortized analysis and adversarial cases",
+    "title": "Aggregate method",
+    "on_slide": "Sum total work across a sequence, then divide by the number of operations.",
+    "presenter_story_prompt": "Bittu counts stack pushes and pops: each element leaves once, so total pops are linear."
+  },
+  {
+    "slide": 53,
+    "start": "52:00",
+    "duration_seconds": 60,
+    "chapter": "11 · The stress test",
+    "topic": "Amortized analysis and adversarial cases",
+    "title": "Potential method",
+    "on_slide": "A potential function stores prepaid work; amortized cost equals actual cost plus potential change.",
+    "presenter_story_prompt": "They analyze dynamic-array resizing and show occasional expensive copies are paid for by prior cheap inserts."
+  },
+  {
+    "slide": 54,
+    "start": "53:00",
+    "duration_seconds": 60,
+    "chapter": "11 · The stress test",
+    "topic": "Amortized analysis and adversarial cases",
+    "title": "Hash table warning",
+    "on_slide": "Expected O(1) depends on hashing and load-factor assumptions; worst-case collisions can be linear.",
+    "presenter_story_prompt": "They set a load threshold and consider randomized hashing for untrusted input."
+  },
+  {
+    "slide": 55,
+    "start": "54:00",
+    "duration_seconds": 60,
+    "chapter": "11 · The stress test",
+    "topic": "Amortized analysis and adversarial cases",
+    "title": "Profile the real bottleneck",
+    "on_slide": "Big-O guides scale, but allocation, cache locality, and constants matter in measured workloads.",
+    "presenter_story_prompt": "Aarav compares adjacency lists and object-heavy edges under the same stress trace."
+  },
+  {
+    "slide": 56,
+    "start": "55:00",
+    "duration_seconds": 60,
+    "chapter": "12 · Sunrise and the proof",
+    "topic": "Synthesis and review",
+    "title": "The route is restored",
+    "on_slide": "Shortest paths answer cost; SCCs answer mutual reachability; spanning trees answer cheap connectivity.",
+    "presenter_story_prompt": "The team combines the right model for each request instead of forcing one algorithm everywhere."
+  },
+  {
+    "slide": 57,
+    "start": "56:00",
+    "duration_seconds": 60,
+    "chapter": "12 · Sunrise and the proof",
+    "topic": "Synthesis and review",
+    "title": "The live dashboard",
+    "on_slide": "Flow models capacity; DP models choices; range trees model updates and queries.",
+    "presenter_story_prompt": "Bittu explains how each data structure matches a specific operation pattern."
+  },
+  {
+    "slide": 58,
+    "start": "57:00",
+    "duration_seconds": 60,
+    "chapter": "12 · Sunrise and the proof",
+    "topic": "Synthesis and review",
+    "title": "A proof checklist",
+    "on_slide": "State assumptions, invariant, termination argument, complexity, and failure cases.",
+    "presenter_story_prompt": "Aarav asks the learner to justify one optimization before accepting the patch."
+  },
+  {
+    "slide": 59,
+    "start": "58:00",
+    "duration_seconds": 60,
+    "chapter": "12 · Sunrise and the proof",
+    "topic": "Synthesis and review",
+    "title": "Choose under constraints",
+    "on_slide": "Check input size, graph density, weight domain, update frequency, memory, and required output.",
+    "presenter_story_prompt": "They revisit each incident and explain why the chosen algorithm fits its constraints."
+  },
+  {
+    "slide": 60,
+    "start": "59:00",
+    "duration_seconds": 60,
+    "chapter": "12 · Sunrise and the proof",
+    "topic": "Synthesis and review",
+    "title": "Your next on-call",
+    "on_slide": "Model first. Prove the invariant. Test adversarial edges. Measure the implementation.",
+    "presenter_story_prompt": "Sunrise arrives. Aarav and Bittu leave a reviewable algorithm notebook for the next incident."
+  }
+]

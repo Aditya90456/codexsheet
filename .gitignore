@@ -11,6 +11,9 @@ __pycache__/
 *.pyc
 tsconfig.tsbuildinfo
 
+# Temporary FFmpeg package used for local lesson video rendering.
+.video-tools*/
+
 # Generated PPTX study packs and their SSR build, local only.
 .study-packs/
 .study-pack-ssr/
