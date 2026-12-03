@@ -1,0 +1,15 @@
+.venv/
+node_modules/
+dist/
+__pycache__/
+*.pyc
+tsconfig.tsbuildinfo
+
+# Generated source media and local video-rendering artifacts.
+/advanced_dsa_frames/
+/advanced_dsa_voice_hi/
+/The-DSA-Practice-Loop.mp4
+/advanced_dsa_story_1hr.mp4
+/advanced_dsa_story_1hr_hi_female_motion.mp4
+/javascript-dsa-maze.mp4
+/javascript-dsa-trailer.mp4
