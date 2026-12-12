@@ -17,12 +17,16 @@ import "./mentees.css";
 import "./marketplace.css";
 import "./articleReader.css";
 import "./home.css";
-import "./ui.css";
 import "./study-plan.css";
 import "./ai-practice-sheet.css";
 import "./dashboard-hub.css";
 import "./tribute-page.css";
 import "./dsa-ai-roadmap.css";
+import "./modern-theme.css";
+import "./ai-builder.css";
+import "./pattern-wise-sheet.css";
+import "./full-app-ui.css";
+import "./nav-redesign.css";
 
 const clerkPublishableKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 const hasClerkPublishableKey =

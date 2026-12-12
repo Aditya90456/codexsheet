@@ -1,0 +1,484 @@
+/* CodexSheet's shared visual system. Loaded after page styles so every rail feels
+   like one developer workspace while editors and visual stages keep their own UI. */
+:root[data-theme="red"] {
+  --ui-canvas: #0a0e12;
+  --ui-surface: #10171d;
+  --ui-elevate: #151e25;
+  --ui-line: #26343c;
+  --ui-hair: #1d2930;
+  --ui-ink: #e7eef1;
+  --ui-muted: #97a7ad;
+  --ui-faint: #6d7e85;
+  --ui-primary: #73e0bd;
+  --ui-primary-hover: #9af0d3;
+  --ui-primary-soft: #142922;
+  --ui-radius: 14px;
+  --ui-shadow: 0 18px 44px rgba(0, 0, 0, .2);
+  color-scheme: dark;
+  background: var(--ui-canvas);
+  color: var(--ui-ink);
+}
+
+:root[data-theme="red"] body,
+:root[data-theme="red"] #root {
+  min-height: 100vh;
+  background: var(--ui-canvas);
+  color: var(--ui-ink);
+}
+
+:root[data-theme="red"] ::selection { color: #06110d; background: #73e0bd; }
+
+:root[data-theme="red"] .ui-scope {
+  color: var(--ui-ink);
+  background-color: var(--ui-canvas);
+}
+
+/* Shared shell and page framing */
+:root[data-theme="red"] .app-shell.ui-scope,
+:root[data-theme="red"] .app-shell.ui-scope > .main-content {
+  background: var(--ui-canvas);
+}
+
+:root[data-theme="red"] .app-shell.ui-scope > .sidebar {
+  width: 248px;
+  border-right: 1px solid var(--ui-line);
+  background: #0d1318;
+  box-shadow: 12px 0 40px rgba(0, 0, 0, .14);
+}
+
+:root[data-theme="red"] .app-shell.ui-scope .sidebar-brand,
+:root[data-theme="red"] .app-shell.ui-scope .language-picker-sidebar,
+:root[data-theme="red"] .app-shell.ui-scope .sidebar-stats,
+:root[data-theme="red"] .app-shell.ui-scope .sidebar-account {
+  border-color: var(--ui-line);
+  background: #0d1318;
+}
+
+:root[data-theme="red"] .app-shell.ui-scope .sidebar-group { border-color: var(--ui-hair); }
+:root[data-theme="red"] .app-shell.ui-scope .sidebar-group-label { color: var(--ui-faint); }
+:root[data-theme="red"] .app-shell.ui-scope .sidebar-item { color: #aab8bd; }
+:root[data-theme="red"] .app-shell.ui-scope .sidebar-item:hover {
+  border-color: #2d4944;
+  color: var(--ui-primary-hover);
+  background: #14221f;
+}
+:root[data-theme="red"] .app-shell.ui-scope .sidebar-item.active {
+  border-color: #285448;
+  color: #a7efd8;
+  background: linear-gradient(100deg, #17342c, #12221f);
+  box-shadow: inset 2px 0 #73e0bd;
+}
+:root[data-theme="red"] .app-shell.ui-scope .sidebar-item.active > svg { color: var(--ui-primary); }
+:root[data-theme="red"] .app-shell.ui-scope .sidebar-stat,
+:root[data-theme="red"] .app-shell.ui-scope .sidebar-stat-row strong { color: var(--ui-primary); }
+:root[data-theme="red"] .app-shell.ui-scope .sidebar-stat-row small,
+:root[data-theme="red"] .app-shell.ui-scope .sidebar-stat small { color: var(--ui-muted); }
+:root[data-theme="red"] .app-shell.ui-scope .sidebar-stat-track { background: #253239; }
+:root[data-theme="red"] .app-shell.ui-scope .sidebar-stat-track b { background: linear-gradient(90deg, #47bf9a, #9af0d3); }
+:root[data-theme="red"] .app-shell.ui-scope > .main-content {
+  width: 100%;
+  margin: 0;
+}
+:root[data-theme="red"] .app-shell.ui-scope .ai-topnav {
+  min-height: 66px;
+  border-bottom: 1px solid var(--ui-hair);
+  background: rgba(10, 14, 18, .88);
+  backdrop-filter: blur(16px);
+}
+:root[data-theme="red"] .app-shell.ui-scope .workspace-header {
+  border-color: var(--ui-hair);
+  background: transparent;
+}
+:root[data-theme="red"] .app-shell.ui-scope .title-row h1,
+:root[data-theme="red"] .app-shell.ui-scope .workspace-header h1 {
+  color: #f0f5f5;
+  font-size: clamp(25px, 3vw, 36px);
+  font-weight: 720;
+  letter-spacing: -.045em;
+}
+:root[data-theme="red"] .app-shell.ui-scope .title-row p { color: var(--ui-muted); }
+:root[data-theme="red"] .app-shell.ui-scope .breadcrumb { color: var(--ui-faint); }
+
+/* Consistent panels across every learning rail */
+:root[data-theme="red"] .ui-scope :is(
+  [class*="-card"], [class*="-panel"], [class*="-tile"], [class*="-box"],
+  [class*="-modal"], [class*="-lobby"], [class*="-widget"]
+):not([class*="editor"]):not([class*="cm-"]):not([class*="stage"]):not([class*="canvas"]):not([class*="preview-window"]) {
+  border-color: var(--ui-line);
+  border-radius: var(--ui-radius);
+  background-color: var(--ui-surface);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .12);
+}
+
+:root[data-theme="red"] .ui-scope :is(h1, h2, h3, h4, h5) { color: #edf4f3; }
+:root[data-theme="red"] .ui-scope :is(p, small, label, .muted-copy) { color: var(--ui-muted); }
+:root[data-theme="red"] .ui-scope :is(h1, h2, h3) em { color: var(--ui-primary); }
+:root[data-theme="red"] .ui-scope :is([class*="-kicker"], [class*="-eyebrow"], [class*="-overline"]) { color: var(--ui-primary); }
+
+/* Controls */
+:root[data-theme="red"] .ui-scope :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea):not([class*="cm-"]) {
+  border-color: #33444b;
+  border-radius: 10px;
+  color: #e9f0ef;
+  background: #0b1115;
+}
+:root[data-theme="red"] .ui-scope :is(input, select, textarea)::placeholder { color: #71828a; }
+:root[data-theme="red"] .ui-scope :is(input, select, textarea):focus {
+  border-color: #55bd9b;
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(115, 224, 189, .15);
+}
+:root[data-theme="red"] .ui-scope :is(button, a)[class*="primary"] {
+  border-color: #73e0bd;
+  color: #07130f;
+  background: #73e0bd;
+  box-shadow: 0 8px 22px -12px rgba(115, 224, 189, .8);
+}
+:root[data-theme="red"] .ui-scope :is(button, a)[class*="primary"]:hover {
+  border-color: #9af0d3;
+  background: #9af0d3;
+}
+:root[data-theme="red"] .ui-scope button:not([class*="primary"]):not([class*="icon"]):not([class*="close"]):hover {
+  border-color: #3a5b52;
+  background-color: #17231f;
+}
+:root[data-theme="red"] .ui-scope :is(.progress, [class*="-progress"], [class*="-track"], [class*="-meter"]):not([class*="cm-"]) { background-color: #243137; }
+:root[data-theme="red"] .ui-scope :is(.progress-bar, [class*="-fill"], [class*="progress-bar"]) { background-color: var(--ui-primary); }
+:root[data-theme="red"] .ui-scope :is([class*="-empty"], [class*="-none"], [class*="-locked"]) { border-color: #33434a; color: var(--ui-muted); background: #0d1418; }
+:root[data-theme="red"] .ui-scope :is(th, td) { border-color: var(--ui-hair); }
+:root[data-theme="red"] .ui-scope th { color: #99aaa9; background: #111a1e; }
+
+/* Landing page follows the same visual language, with its existing layout retained. */
+:root[data-theme="red"] .home-simple {
+  color: #e8efed;
+  background: #0a0e12;
+}
+:root[data-theme="red"] .home-simple :is(.home-hero, .home-tiers) { background-color: #0a0e12; }
+:root[data-theme="red"] .home-simple :is(.home-copy h1, .home-section-heading h2, .home-builder-copy h2) { color: #eff5f2; }
+:root[data-theme="red"] .home-simple :is(.home-copy h1 em, .home-section-heading h2 em, .home-builder-copy h2 em, .home-link, .home-path-patterns) { color: var(--ui-primary); }
+:root[data-theme="red"] .home-simple :is(.home-plan, .home-tier, .home-builder-project, .ai-preview-window, .ai-preview-prompt, .ai-preview-steps > div, .ai-preview-code) {
+  border-color: var(--ui-line);
+  background-color: var(--ui-surface);
+}
+:root[data-theme="red"] .home-simple :is(.home-plan-head, .home-plan-foot, .home-path-list, .home-path-row > button, .home-builder-stats, .home-tiers, .home-builder) { border-color: var(--ui-hair); }
+:root[data-theme="red"] .home-simple :is(.home-plan-rows strong, .home-path-name strong, .home-tier-body strong, .home-builder-stats strong, .home-builder-project strong) { color: #eaf1ee; }
+:root[data-theme="red"] .home-simple .home-vibe-offer { border-color: #326455; background: linear-gradient(145deg, #14251f, #10171b); }
+:root[data-theme="red"] .home-simple .home-vibe-offer > span,
+:root[data-theme="red"] .home-simple .home-vibe-offer b { color: var(--ui-primary); }
+:root[data-theme="red"] .home-simple .home-tier button { border-color: var(--ui-primary); color: #07130f; background: var(--ui-primary); }
+
+@media (max-width: 900px) {
+  :root[data-theme="red"] .app-shell.ui-scope > .main-content { width: 100%; margin-left: 0; }
+  :root[data-theme="red"] .app-shell.ui-scope .mobile-topbar { border-color: var(--ui-line); background: rgba(10, 14, 18, .96); }
+  :root[data-theme="red"] .app-shell.ui-scope .navbar-toggler { border-color: var(--ui-line); color: var(--ui-ink); background: var(--ui-surface); }
+}
+
+/* Final neutralization: old component styles may still carry pink hardcoded
+   colors. Keep primary actions, focus rings, and status accents blue instead. */
+:root[data-theme="red"] .ui-scope :is(
+  button,
+  a,
+  [role="button"]
+)[class*="primary"],
+:root[data-theme="red"] .ui-scope :is(
+  button,
+  a,
+  [role="button"]
+)[class*="cta"],
+:root[data-theme="red"] .ui-scope :is(
+  button,
+  a,
+  [role="button"]
+)[class*="submit"],
+:root[data-theme="red"] .ui-scope :is(
+  button,
+  a,
+  [role="button"]
+)[class*="run"],
+:root[data-theme="red"] .ui-scope :is(
+  button,
+  a,
+  [role="button"]
+)[class*="next"],
+:root[data-theme="red"] .ui-scope :is(
+  button,
+  a,
+  [role="button"]
+)[class*="go"] {
+  border-color: #2f7cff !important;
+  color: #ffffff !important;
+  background: #2f7cff !important;
+}
+:root[data-theme="red"] .ui-scope :is(
+  button,
+  a,
+  [role="button"]
+)[class*="primary"]:hover,
+:root[data-theme="red"] .ui-scope :is(
+  button,
+  a,
+  [role="button"]
+)[class*="cta"]:hover,
+:root[data-theme="red"] .ui-scope :is(
+  button,
+  a,
+  [role="button"]
+)[class*="submit"]:hover,
+:root[data-theme="red"] .ui-scope :is(
+  button,
+  a,
+  [role="button"]
+)[class*="run"]:hover,
+:root[data-theme="red"] .ui-scope :is(
+  button,
+  a,
+  [role="button"]
+)[class*="next"]:hover,
+:root[data-theme="red"] .ui-scope :is(
+  button,
+  a,
+  [role="button"]
+)[class*="go"]:hover {
+  border-color: #63a5ff !important;
+  background: #1f68e8 !important;
+}
+:root[data-theme="red"] .ui-scope :is(
+  [class*="-accent"],
+  [class*="-active"],
+  [class*="-selected"]
+) {
+  --ui-primary: #2f7cff;
+  --ui-primary-hover: #63a5ff;
+}
+:root[data-theme="red"] .ui-scope :is(
+  [class*="-link"],
+  [class*="-kicker"],
+  [class*="-eyebrow"],
+  [class*="-overline"],
+  [class*="-accent"]
+) {
+  color: #75a7ff !important;
+}
+:root[data-theme="red"] .ui-scope :is(
+  [class*="-dot"],
+  [class*="-indicator"],
+  [class*="-progress-fill"],
+  [class*="-fill"]
+) {
+  background-color: #2f7cff !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-theme="red"] .ui-scope :is(button, a, [role="button"]) { transition-duration: .18s; }
+}
+
+/* Mentorship and checkout: make the offer, payment steps, and receipt form one
+   clear purchase flow. */
+:root[data-theme="red"] .mentorship {
+  --ms-surface: #10171d;
+  --ms-canvas: #0a0e12;
+  --ms-ink: #e7eef1;
+  --ms-muted: #97a7ad;
+  --ms-line: #26343c;
+  --ms-accent: #73e0bd;
+  --ms-accent-ink: #07130f;
+  --ms-paytm: #20a978;
+  --ms-flag: #e4ad65;
+  --ms-good: #73d5a8;
+  --ms-warn: #f0b26a;
+  position: relative;
+  isolation: isolate;
+  padding: 38px clamp(16px, 4vw, 52px) 64px;
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(48, 118, 94, .13), transparent 34rem),
+    var(--ms-canvas);
+}
+
+:root[data-theme="red"] .mentorship-head {
+  max-width: 1080px;
+  margin: 0 auto 30px;
+  padding: 8px 0 23px;
+  border-bottom: 1px solid var(--ms-line);
+}
+:root[data-theme="red"] .mentorship-kicker {
+  color: var(--ms-accent);
+  font-size: 10px;
+  letter-spacing: .18em;
+}
+:root[data-theme="red"] .mentorship-head h1 {
+  max-width: 850px;
+  margin: 14px 0 10px;
+  color: #eff6f4;
+  font-size: clamp(32px, 5vw, 54px);
+  font-weight: 730;
+  letter-spacing: -.055em;
+  line-height: 1.04;
+}
+:root[data-theme="red"] .mentorship-head h1 em { color: var(--ms-accent); }
+:root[data-theme="red"] .mentorship-head p {
+  max-width: 720px;
+  color: #9eafb3;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+:root[data-theme="red"] .mentorship-shelf,
+:root[data-theme="red"] .mentorship-plans,
+:root[data-theme="red"] .mentorship-flow,
+:root[data-theme="red"] .mentorship-split,
+:root[data-theme="red"] .mentorship-ledger,
+:root[data-theme="red"] .mentorship-syllabus,
+:root[data-theme="red"] .mentorship-mentor,
+:root[data-theme="red"] .mentorship-faq {
+  max-width: 1080px;
+}
+:root[data-theme="red"] .mentorship-shelf { gap: 10px; margin-bottom: 14px; }
+:root[data-theme="red"] .mentorship-shelf-card {
+  min-height: 150px;
+  padding: 17px;
+  border-color: #26363d;
+  border-radius: 13px;
+  background: linear-gradient(150deg, #131d23, #10171d 72%);
+  transition: transform .18s ease, border-color .18s ease, background .18s ease;
+}
+:root[data-theme="red"] .mentorship-shelf-card:hover { transform: translateY(-2px); border-color: #4b7d6d; }
+:root[data-theme="red"] .mentorship-shelf-card.selected {
+  border-color: #4b9c7f;
+  background: linear-gradient(150deg, #172a24, #101a1c 75%);
+  box-shadow: inset 0 0 0 1px rgba(115, 224, 189, .17);
+}
+:root[data-theme="red"] .mentorship-shelf-tag { color: #7d9294; }
+:root[data-theme="red"] .mentorship-shelf-price { color: #eff7f3; font-size: 26px; }
+:root[data-theme="red"] .mentorship-shelf-card strong { color: #dce8e5; }
+:root[data-theme="red"] .mentorship-shelf-line { color: #8fa1a4; }
+:root[data-theme="red"] .mentorship-plans { margin-bottom: 16px; }
+:root[data-theme="red"] .mentorship-plan {
+  position: relative;
+  overflow: hidden;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 19px 22px;
+  border-color: #315347;
+  border-radius: 14px;
+  background: linear-gradient(105deg, #13231e, #10171d 66%);
+  box-shadow: none;
+}
+:root[data-theme="red"] .mentorship-includes-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+:root[data-theme="red"] .mentorship-includes-head strong { color: #eaf3ef; font-size: 14px; }
+:root[data-theme="red"] .mentorship-plan-cadence { padding: 5px 9px; border: 1px solid #315347; border-radius: 999px; color: #9aefd0; background: #14251f; }
+:root[data-theme="red"] .mentorship-amount-note,
+:root[data-theme="red"] .mentorship-plan ul { grid-column: auto; }
+:root[data-theme="red"] .mentorship-plan ul { margin-top: 10px; padding-top: 11px; border-top: 1px solid #293a3a; }
+:root[data-theme="red"] .mentorship-plan li { color: #aab9b8; }
+
+:root[data-theme="red"] .mentorship-flow { gap: 9px; margin-bottom: 14px; }
+:root[data-theme="red"] .mentorship-flow article {
+  min-height: 86px;
+  padding: 15px;
+  border-color: var(--ms-line);
+  border-radius: 12px;
+  background: #10171d;
+}
+:root[data-theme="red"] .mentorship-flow-index { background: #1c3b31; color: #9aefd0; }
+:root[data-theme="red"] .mentorship-flow article strong { color: #dce8e5; }
+:root[data-theme="red"] .mentorship-flow article p { color: #8fa0a4; }
+:root[data-theme="red"] .mentorship-split { grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); gap: 14px; }
+:root[data-theme="red"] .mentorship-pay,
+:root[data-theme="red"] .mentorship-claim {
+  gap: 14px;
+  padding: clamp(17px, 2vw, 24px);
+  border-color: var(--ms-line);
+  border-radius: 15px;
+  background: #10171d;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, .14);
+}
+:root[data-theme="red"] .mentorship-pay h2,
+:root[data-theme="red"] .mentorship-claim h2 { color: #edf4f2; font-size: 17px; letter-spacing: -.02em; }
+:root[data-theme="red"] .mentorship-step { background: #1c3b31; color: #9aefd0; }
+:root[data-theme="red"] .mentorship-pay-note,
+:root[data-theme="red"] .mentorship-small { color: #9babad; line-height: 1.65; }
+:root[data-theme="red"] .mentorship-qr {
+  align-items: center;
+  border-style: solid;
+  border-color: #2a3c40;
+  border-radius: 13px;
+  background: #0d1418;
+}
+:root[data-theme="red"] .mentorship-qr-label { color: #9aefd0; }
+:root[data-theme="red"] .mentorship-ref { border-color: #2b3d40; background: #0c1317; }
+:root[data-theme="red"] .mentorship-ref strong { color: #e8f2ee; }
+:root[data-theme="red"] .mentorship-refund { border-style: solid; border-color: #2d5145; background: #13231e; }
+:root[data-theme="red"] .mentorship-refund strong { color: #d8ede4; }
+:root[data-theme="red"] .mentorship-form { gap: 12px; }
+:root[data-theme="red"] .mentorship-form label { color: #aab9b8; }
+:root[data-theme="red"] .mentorship-form input,
+:root[data-theme="red"] .mentorship-form textarea,
+:root[data-theme="red"] .mentorship-lookup input {
+  min-height: 43px;
+  padding: 11px 12px;
+  border-color: #304249;
+  border-radius: 9px;
+  color: #e7efec;
+  background: #0b1216;
+}
+:root[data-theme="red"] .mentorship-form textarea { min-height: 92px; }
+:root[data-theme="red"] .mentorship-primary {
+  min-height: 45px;
+  border-radius: 9px;
+  color: #07130f;
+  background: #73e0bd;
+  font-weight: 750;
+}
+:root[data-theme="red"] .mentorship-primary:hover { background: #9af0d3; }
+:root[data-theme="red"] .mentorship-secondary,
+:root[data-theme="red"] .mentorship-icon-button {
+  border-color: #304249;
+  color: #c1cfcc;
+  background: #151f24;
+}
+:root[data-theme="red"] .mentorship-account-note,
+:root[data-theme="red"] .mentorship-account-next,
+:root[data-theme="red"] .mentorship-due {
+  border-color: #304641;
+  background: #13201d;
+}
+:root[data-theme="red"] .mentorship-lookup { border-color: #26383c; }
+:root[data-theme="red"] .mentorship-lookup h3 { color: #dbe7e4; }
+:root[data-theme="red"] .mentorship-ledger,
+:root[data-theme="red"] .mentorship-mentor,
+:root[data-theme="red"] .mentorship-faq article,
+:root[data-theme="red"] .mentorship-week {
+  border-color: var(--ms-line);
+  border-radius: 14px;
+  background-color: var(--ms-surface);
+}
+:root[data-theme="red"] .mentorship-ledger-list li { border-color: #293a40; background: #0d1418; }
+:root[data-theme="red"] .mentorship-ledger-list strong,
+:root[data-theme="red"] .mentorship-faq strong,
+:root[data-theme="red"] .mentorship-mentor h2,
+:root[data-theme="red"] .mentorship-week h3 { color: #e4eeeb; }
+:root[data-theme="red"] .mentorship-mentor img { border-color: #4b9c7f; }
+:root[data-theme="red"] .mentorship-mentor-stats { border-color: #293a40; }
+:root[data-theme="red"] .mentorship-topmate {
+  border-color: #386854;
+  border-radius: 16px;
+  background: radial-gradient(ellipse at 82% 20%, rgba(115, 224, 189, .11), transparent 24rem), #101a1b;
+  box-shadow: none;
+}
+:root[data-theme="red"] .mentorship-topmate-cta { border-radius: 9px; color: #07130f; background: #73e0bd; }
+:root[data-theme="red"] .mentorship-topmate-cta:hover { background: #9af0d3; }
+
+@media (max-width: 900px) {
+  :root[data-theme="red"] .mentorship { padding: 28px 18px 48px; }
+  :root[data-theme="red"] .mentorship-split { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  :root[data-theme="red"] .mentorship { padding: 24px 14px 40px; }
+  :root[data-theme="red"] .mentorship-plan { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 16px; }
+  :root[data-theme="red"] .mentorship-includes-head { align-items: flex-start; flex-direction: column-reverse; }
+  :root[data-theme="red"] .mentorship-plan ul { grid-template-columns: minmax(0, 1fr); }
+  :root[data-theme="red"] .mentorship-qr { flex-direction: column; align-items: stretch; }
+  :root[data-theme="red"] .mentorship-qr img { width: min(248px, 100%); margin-inline: auto; }
+  :root[data-theme="red"] .mentorship-ref { flex-wrap: wrap; }
+  :root[data-theme="red"] .mentorship-ref strong { min-width: 120px; }
+  :root[data-theme="red"] .mentorship-flow { grid-template-columns: minmax(0, 1fr); }
+}

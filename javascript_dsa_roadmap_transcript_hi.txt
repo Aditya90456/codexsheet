@@ -1,0 +1,179 @@
+00:00 — एक घंटे का नक्शा
+इस वीडियो में हम JavaScript के साथ DSA सीखने का एक व्यावहारिक रास्ता बनाएँगे। लक्ष्य हर सवाल रटना नहीं है। लक्ष्य है सवाल को समझना, उपयोगी पैटर्न पहचानना और सही समाधान खुद लिख पाना। इसे एक ही बार में खत्म करने के बजाय chapters के साथ सीखें और हर pause में छोटा अभ्यास करें।
+
+01:00 — सवाल पढ़ने का लूप
+हर सवाल पर एक ही सीखने वाला लूप अपनाएँ। पहले prompt अपने शब्दों में समझाएँ। फिर छोटा input लेकर हाथ से उत्तर निकालें। सबसे सीधा तरीका लिखें, उसमें दोहराया जा रहा काम पहचानें, फिर बेहतर pattern चुनें। अंत में correctness, complexity और edge cases समझाएँ। यही प्रक्रिया interview में आपकी सोच साफ़ दिखाती है।
+
+02:00 — JavaScript अभ्यास सेटअप
+अभ्यास के लिए Node.js या browser console पर्याप्त है। एक function लिखें, input दें और console.log से output जाँचें। हर समस्या के लिए दो या तीन छोटे tests रखें: सामान्य मामला, खाली या न्यूनतम input, और boundary वाला मामला। Online judge का function signature ध्यान से पढ़ें; अपना मनपसंद input-output format मानकर न चलें।
+
+03:00 — पहला लक्ष्य: नियमितता
+शुरुआत में रोज़ बहुत सारे सवाल करना ज़रूरी नहीं। एक pattern सीखें, एक आसान और एक मध्यम सवाल खुद हल करें, फिर गलती लिखें। अगर समाधान नहीं बनता, संकेत लेने के बाद editor बंद करके दोबारा लिखें। सात दिन बाद वही सवाल बिना देखे हल करना आपकी असली प्रगति का बेहतर माप है।
+
+04:00 — Array, string और object
+JavaScript में array index zero से शुरू होता है। Strings immutable हैं, इसलिए किसी character को सीधे बदलना संभव नहीं; नया string बनाना पड़ता है। Object साधारण key-value डेटा के लिए उपयोगी है। पहले ही दिन indexing, length, slice और mutation का व्यवहार छोटे console उदाहरणों से जाँचें।
+
+05:00 — Map और Set
+Map तब चुनें जब किसी key से count, index या दूसरी जानकारी जोड़नी हो। Set तब उपयोगी है जब membership पूछनी हो या duplicate हटाने हों। Object की तुलना में Map arbitrary key types और सीधा size देता है। सवाल के constraints और codebase style देखकर चुनाव करें; हर जगह एक ही structure न थोपें।
+
+06:00 — Big O का अर्थ
+Big O बड़े input पर काम के बढ़ने का तरीका बताता है। एक pass अक्सर O(n), nested passes O(n²), और हर कदम पर आधा search space O(log n) होता है। Constants और छोटी terms हटाकर मुख्य वृद्धि देखते हैं। इसका उपयोग समाधान को समझने में करें, केवल complexity label बोलने में नहीं।
+
+07:00 — समय, जगह और JavaScript सावधानियाँ
+Complexity में extra memory भी गिनें: Map, copied array और recursive call stack सब जगह लेते हैं। JavaScript Number सुरक्षित integer सीमा से बाहर सटीक नहीं रहता; बहुत बड़े integer के लिए constraints पढ़ें और ज़रूरत पर BigInt का नियम समझें। पहले correctness, फिर memory budget और runtime पर विचार करें।
+
+08:00 — एक pass में क्या संभव है?
+Array पर एक pass में minimum, maximum, sum या condition पूरी करने वाले elements की गिनती निकाली जा सकती है। पहले accumulator की शुरुआती value तय करें और फिर हर element के साथ उसे update करें। Empty array पर क्या लौटाना है, यह prompt से तय करें। छोटे array पर dry run से initialization जाँचें।
+
+09:00 — In-place बदलाव
+जब सवाल in-place बदलाव माँगे, तो नई array बनाए बिना indices से काम करें। Reverse करने में left और right से values swap करें और दोनों को अंदर बढ़ाएँ। ध्यान रखें कि input बदलने की अनुमति है या नहीं। Odd length में बीच का element अपनी जगह रहता है; दो उदाहरणों से इसे verify करें।
+
+10:00 — Prefix sum
+Prefix sum से बार-बार पूछे जाने वाले range sum तेज़ होते हैं। prefix array में prefix[i] को पहले i elements का कुल रखें; फिर inclusive range l से r का sum prefix[r + 1] minus prefix[l] है। Off-by-one की गलती से बचने के लिए खाली prefix value zero रखें और छोटा trace बनाएँ।
+
+11:00 — String पर अभ्यास
+String समस्या में पहले तय करें कि case, spaces और punctuation मायने रखते हैं या नहीं। फिर character scan करें या जरूरत के अनुसार normalized रूप बनाएँ। String जोड़ने की लागत भी बड़े input में मायने रख सकती है। Palindrome और character counting जैसे सवालों पर वही स्पष्ट नियम लागू करें जो prompt में दिए हैं।
+
+12:00 — Frequency Map
+जब सवाल पूछे कि कोई value कितनी बार आई, या पहले यह value देखी थी या नहीं, Map या Set का संकेत मिलता है। हर element पर count बढ़ाएँ या index store करें। Average lookup अक्सर constant time माना जाता है, पर space में stored unique values को गिनें।
+
+13:00 — Two Sum: चुनाव समझें
+Two Sum में तरीका input पर निर्भर करता है। Unsorted array और original indices चाहिए तो चलते समय complement को Map में खोजें, फिर current value store करें। Sorted array में दोनों सिरों से sum देखकर pointer खिसकाएँ। Search को store से पहले करने पर एक ही element को दो बार इस्तेमाल करने की गलती नहीं होगी।
+
+14:00 — Two pointers का invariant
+Sorted pair sum में अगर दोनों सिरों का sum target से छोटा है, तो बायाँ छोटा value हटाना सुरक्षित है; उसी बाएँ value के साथ कोई और दायाँ value भी sum को बड़ा नहीं करेगा। इसी तर्क से दूसरा pointer चुनते हैं। यह proof समझे बिना pointer update याद न करें।
+
+15:00 — Duplicate और anagram
+Duplicate detection के लिए Set में हर value जोड़ें; पहले से मौजूद हो तो duplicate मिल गया। Anagram में दोनों strings की लंबाई जाँचकर character counts बढ़ाएँ और घटाएँ। यदि केवल अंग्रेज़ी lowercase letters की गारंटी नहीं है, तो fixed-size alphabet array की धारणा सही नहीं होगी; prompt की character range पढ़ें।
+
+16:00 — Fixed-size window
+आकार k की हर लगातार window का sum निकालने के लिए पहली window जोड़ें। आगे बढ़ते समय बाहर जाने वाला element घटाएँ और नया element जोड़ें। हर बार पूरी window दोबारा जोड़ना O(nk) हो सकता है; incremental update इसे O(n) करता है। k की वैधता और n से तुलना पहले जाँचें।
+
+17:00 — Variable window
+Variable sliding window में right बढ़ाकर window में data जोड़ते हैं। जब condition पूरी हो, answer update करके left बढ़ाते हैं ताकि सबसे छोटी या बेहतर valid window मिले। यह तकनीक तभी सीधे काम करती है जब condition का monotonic व्यवहार सही हो। Positive numbers का sum इसका आम उदाहरण है।
+
+18:00 — Negative numbers का जाल
+अगर array में negative values हों, तो left बढ़ाने से sum हमेशा कम नहीं होता। इसलिए positive-number वाला shrink-while-valid तरीका विफल हो सकता है। पहले monotonicity जाँचें। सामान्य subarray sum बराबर k के लिए prefix sum और frequency Map का उपयोग किया जा सकता है।
+
+19:00 — Longest unique substring
+सबसे लंबी substring जिसमें character दोहराए नहीं, उसके लिए sliding window में Map आखिरी index रख सकता है। Duplicate मिलने पर left को max of current left और last index plus one पर ले जाएँ। max जरूरी है ताकि left कभी पीछे न जाए। हर character को सीमित बार process करने से कुल समय linear रहता है।
+
+20:00 — Sort करने से पहले
+Sorting कई समस्याओं को आसान बनाती है, लेकिन input का क्रम बदल देती है। तय करें कि original array बदलना ठीक है या copy चाहिए, और क्या original indices लौटाने हैं। Numbers के लिए JavaScript comparator स्पष्ट लिखें: a minus b। Default sort lexicographic हो सकता है।
+
+21:00 — Binary search का boundary अर्थ
+Binary search में सबसे आम bug loop का नहीं, boundary की परिभाषा का होता है। पहले तय करें कि search interval inclusive है या half-open, और कौन-सा हिस्सा अभी candidate है। फिर mid निकालें, condition के आधार पर interval घटाएँ, और duplicate values वाले test से first या last occurrence जाँचें।
+
+22:00 — Answer पर binary search
+कभी उत्तर की जगह candidate क्षमता पर binary search कर सकते हैं। पहले feasible function बनाएँ और साबित करें कि यदि x feasible है तो कौन-सी दिशा में values भी feasible रहेंगी। फिर सही bounds चुनें। Monotonicity का proof न हो, तो binary search सिर्फ अनुमान बन जाएगी।
+
+23:00 — Intervals merge करना
+Intervals को merge करने के लिए start time पर sort करें। फिर पिछले merged interval से तुलना करें: overlap हो तो end को बड़ा करें, नहीं तो नया interval जोड़ें। Boundary पर touching intervals merge होंगे या नहीं, यह सवाल की शर्त है। Empty list और nested intervals के tests जोड़ें।
+
+24:00 — Recursion के तीन हिस्से
+हर recursive function के लिए base case, छोटा subproblem और return value बोलकर स्पष्ट करें। Base case न हो तो recursion रुकती नहीं। हर call में input सचमुच छोटा होना चाहिए। Call stack भी memory है, इसलिए बहुत गहरी recursion पर JavaScript stack सीमा का जोखिम जाँचें।
+
+25:00 — Subsets
+Subsets बनाने में हर position पर दो विकल्प हैं: element लें या छोड़ें। Recursion tree में depth n और संभावित उत्तर 2 की power n होते हैं। इसलिए output ही exponential है। छोटी array पर tree बनाकर देखें कि empty subset और पूरी array दोनों शामिल हैं या नहीं।
+
+26:00 — Permutations और visited state
+Permutations में हर step पर unused choice चुनें, आगे recurse करें, फिर choice undo करें। इस undo को backtracking कहते हैं। Mutable path इस्तेमाल करते समय उत्तर में copy रखें, नहीं तो बाद के बदलाव पुराने result को भी बदल सकते हैं। Duplicate values हों तो duplicate permutations रोकने की शर्त जोड़ें।
+
+27:00 — Pruning और complexity
+Pruning का अर्थ है ऐसी branch रोक देना जो उत्तर तक पहुँच ही नहीं सकती। यह runtime घटा सकती है, मगर pruning condition का proof ज़रूरी है। Worst case फिर भी exponential हो सकता है। Constraints, result count और recursion depth के आधार पर तय करें कि backtracking व्यावहारिक है या नहीं।
+
+28:00 — Linked list pointers
+Linked list में index से तेज़ access नहीं मिलता; आप node से node चलते हैं। Reverse करते समय previous, current और next तीन references संभालें। हर iteration में next पहले save करें, फिर link पलटें। Empty list, single node और दो nodes वाले cases से pointer logic जाँचें।
+
+29:00 — Fast और slow pointers
+Fast और slow pointers अलग गति से चलाकर linked list का middle या cycle खोज सकते हैं। Cycle में fast pointer हर कदम पर slow से दूरी बदलता है और अंततः मिलता है। Null check का क्रम सुरक्षित रखें: fast और fast.next उपलब्ध हों तभी दो कदम बढ़ाएँ।
+
+30:00 — Stack: आखिरी आया, पहले निकला
+Stack का नियम है आखिरी आया, पहले निकलेगा। Bracket matching में opening bracket push करें और closing bracket पर सही pair pop करें। Empty stack या गलत प्रकार का bracket मिलना तुरंत failure है। JavaScript array के push और pop इस pattern के लिए सरल विकल्प हैं।
+
+31:00 — Queue और deque
+Queue पहले आए item को पहले निकालती है, इसलिए BFS में काम आती है। JavaScript array से बार-बार shift करना बड़े input पर महँगा हो सकता है; head index आगे बढ़ाएँ या उपयुक्त deque structure लें। Queue खाली होने की शर्त और level traversal में size snapshot का अर्थ समझें।
+
+32:00 — Tree traversal
+Tree में DFS recursive या explicit stack से और level order queue से किया जा सकता है। Preorder में node पहले, inorder में बीच में, postorder में अंत में process होता है। Binary Search Tree का inorder traversal sorted values देता है, बशर्ते BST property बनी हो।
+
+33:00 — Recursive tree सोच
+Tree recursion में पूछें: इस node से क्या जानकारी चाहिए, और left तथा right child से क्या लौटेगा? Height के लिए बच्चों की heights लें और एक जोड़ें। Null node का base result तय करें। यही छोटा contract कई tree समस्याओं को साफ़ बनाता है।
+
+34:00 — BST और boundary cases
+BST validation में केवल parent से तुलना काफी नहीं; हर node को पूरी ancestor range के भीतर होना चाहिए। Lower और upper bounds पास करें। Duplicate values कहाँ जाएँगी, यह implementation के नियम पर निर्भर है। Empty tree और एक node वाले tree का व्यवहार भी लिखें।
+
+35:00 — Heap और priority queue
+Heap तब उपयोगी है जब बार-बार सबसे छोटा या बड़ा element चाहिए। JavaScript में built-in priority queue हर वातावरण में नहीं होती, इसलिए interview में छोटा binary heap लागू करना पड़ सकता है। Push और pop के sift-up तथा sift-down steps का अभ्यास करें; सामान्यतः दोनों O(log n) हैं।
+
+36:00 — Graph representation
+Graph में vertices और edges होते हैं। Sparse graph के लिए adjacency list memory बचाती है; matrix में edge lookup सरल पर space O(V²) होता है। हर edge जोड़ते समय तय करें graph directed है या undirected, और weight की जरूरत है या नहीं।
+
+37:00 — BFS और DFS
+BFS queue से layer by layer चलता है और unweighted graph में shortest edge-count path देता है। DFS stack या recursion से reachability और components खोजता है। Visited mark करने का समय अहम है; node को queue में डालते समय mark करने से duplicate enqueue घटता है।
+
+38:00 — Cycle और topological order
+Dependency ordering के लिए topological sort तभी संभव है जब graph directed acyclic graph हो। Kahn algorithm में zero-indegree nodes queue में रखें और outgoing edges हटाएँ। Process हुए nodes की संख्या V से कम हो तो cycle है। यह course prerequisites और build tasks जैसे कामों में उपयोगी है।
+
+39:00 — Weighted path की शुरुआत
+Weighted shortest path में algorithm चुनने से पहले weights देखें। Nonnegative weights पर Dijkstra उपयोगी है; हर बार सबसे कम tentative distance वाला node निकालें और पड़ोसियों को relax करें। Heap में पुरानी distance entry आ सकती है, इसलिए pop पर current best से तुलना करके stale entry छोड़ें।
+
+40:00 — DP कब पहचानें?
+Dynamic programming तब उपयोगी होती है जब समस्या के subproblems बार-बार आते हैं और उनका उत्तर reuse किया जा सकता है। पहले state को एक वाक्य में परिभाषित करें। फिर recurrence, base case और evaluation order तय करें। केवल recursion दिखने से समस्या DP नहीं बन जाती।
+
+41:00 — Memoization बनाम tabulation
+Memoization recursive solution के साथ computed states cache करती है। Tabulation छोटे states से बड़े states की ओर table भरती है। जिस state की जरूरत ही न पड़े, top-down उसे छोड़ सकता है; bottom-up में iteration order अधिक स्पष्ट हो सकता है। दोनों में state count और प्रति-state काम से complexity निकालें।
+
+42:00 — Grid और one-dimensional DP
+Grid paths में dp[row][col] तक पहुँचने के तरीकों की संख्या ऊपर और बाएँ से आ सकती है। शुरुआत, obstacles और boundaries के base cases स्पष्ट करें। यदि हर row केवल पिछली row पर निर्भर हो, memory कम की जा सकती है। Update order बदलने से dependency न टूटे।
+
+43:00 — Knapsack और LIS की दिशा
+0/1 knapsack में item एक बार लिया जाता है, इसलिए compressed capacity को नीचे की ओर iterate करें। Unbounded version में दिशा अलग हो सकती है। LIS के O(n log n) तरीके में tails array वास्तविक subsequence नहीं, बल्कि न्यूनतम tail values रखता है। पहले सही variant पहचानें।
+
+44:00 — Greedy कब सही है?
+Greedy में हर कदम पर local best choice लेते हैं, लेकिन यह अपने आप global optimum नहीं देता। Exchange argument, cut property या problem का स्पष्ट proof चाहिए। Interval scheduling में finish time के अनुसार जल्दी खत्म होने वाली activity चुनने का कारण समझें।
+
+45:00 — Monotonic stack और deque
+Next greater element के लिए decreasing monotonic stack रखें। छोटा नया element पुराने candidates को resolve कर सकता है। Sliding window maximum के लिए deque से छोटे candidates हटाएँ और बाहर निकल चुके indices निकालें। हर index सीमित बार जुड़ता और हटता है, इसलिए कुल काम linear है।
+
+46:00 — Union-Find
+Disjoint Set Union अलग connected components को track करता है। Find representative देता है, union दो sets मिलाता है। Path compression और union by size साथ रखें। Kruskal MST में edge तभी लें जब endpoints के representatives अलग हों; इससे cycle नहीं बनेगी।
+
+47:00 — Trie और bit basics
+Trie common prefixes साझा करके prefix search और word dictionary में मदद करता है, पर memory खर्च गिनें। Bit manipulation में AND, OR, XOR और shift का अभ्यास करें। JavaScript के bitwise operators 32-bit conversion करते हैं; बड़े integer या अलग constraints में यह सीमा महत्वपूर्ण है।
+
+48:00 — पहले clarification
+Interview में code लिखने से पहले constraints, duplicates, empty input और output format पर clarification लें। बताएँ कि input mutate होगा या नहीं और कौन-सी assumptions हैं। फिर छोटा उदाहरण चलाएँ। इससे गलत algorithm पर जल्दी code लिखने के बजाय समस्या की सही परिभाषा मिलती है।
+
+49:00 — Approach बोलकर दिखाएँ
+अपना brute-force तरीका पहले संक्षेप में बताइए, फिर उसकी complexity और bottleneck पहचानिए। उसके बाद बेहतर pattern प्रस्तावित करें और invariant समझाएँ। Interviewer को आपकी reasoning दिखाई देनी चाहिए। अगर hint मिले, तो नई दिशा को अपने शब्दों में दोहराकर पुष्टि करें।
+
+50:00 — Implementation और tests
+Code लिखते समय variable names से भूमिका स्पष्ट रखें। Loop के बाद empty case, duplicates, smallest input और boundary conditions जाँचें। JavaScript में undefined access, off-by-one और numeric comparator जैसी आम गलतियाँ देखें। पहले चलने वाला सरल solution लिखें, फिर आवश्यकता पर optimize करें।
+
+51:00 — Complexity और trade-off
+अंत में time और space complexity को input variables के संदर्भ में समझाएँ। बताइए कि memory किस structure में रखी है और कौन-सी assumption average-case है। अगर बेहतर asymptotic समाधान नहीं है, तो यह भी साफ़ कहें। ईमानदार trade-off, बिना proof के complexity claim से बेहतर है।
+
+52:00 — सप्ताह 1: बुनियाद
+पहले सप्ताह में JavaScript syntax, arrays, strings, Map, Set और Big O पर ध्यान दें। हर दिन एक pattern पढ़ें और दो सवाल करें। गलतियों की छोटी log रखें: समस्या समझने में गलती, boundary bug, या complexity की गलत धारणा। सप्ताह के अंत में बिना notes के दो पुराने सवाल हल करें।
+
+53:00 — सप्ताह 2: pointers और search
+दूसरे सप्ताह में two pointers, fixed और variable windows, prefix sums और binary search करें। हर pattern के लिए यह भी लिखें कि वह किन शर्तों पर लागू नहीं होता। उदाहरण के लिए negative values window की monotonicity तोड़ सकती हैं। हर दूसरे दिन पुराने सवालों का timed revision करें।
+
+54:00 — सप्ताह 3: structures
+तीसरे सप्ताह में recursion, linked lists, stack, queue, trees और graph traversal जोड़ें। एक traversal खुद implement करें और state को कागज पर trace करें। केवल solution देखने के बजाय पहले 20 मिनट प्रयास करें, फिर hint लें, और अंत में code बंद करके दोबारा लिखें।
+
+55:00 — सप्ताह 4: DP और interviews
+चौथे सप्ताह में DP, greedy और mixed-pattern practice करें। तीन mock interviews रिकॉर्ड या मित्र के साथ करें। हर mock के बाद अपनी communication, edge cases और complexity explanation पर feedback लें। आखिरी दिनों में नए कठिन विषय शुरू करने के बजाय गलत हुए सवालों और core templates को revise करें।
+
+56:00 — सवालों की संख्या नहीं, सीख
+कितने सवाल हल किए, यह उपयोगी metric है लेकिन पूरी कहानी नहीं। क्या आप pattern पहचान सकते हैं? क्या अपना approach समझा सकते हैं? क्या एक सप्ताह बाद सवाल दोबारा हल कर सकते हैं? इन्हीं checks से तैयारी मजबूत होती है। हर गलती को अगली बार के लिए स्पष्ट नियम में बदलें।
+
+57:00 — अपनी DSA sheet बनाएँ
+एक साधारण sheet रखें: topic, pattern, समस्या का नाम, अपनी गलती और अगली revision date। हर सवाल के पूरे code की जगह मुख्य insight लिखें। Revision पर पहले insight छिपाएँ और खुद हल करें। इस तरह आपकी personal sheet random question bank नहीं, सीखने का नक्शा बन जाएगी।
+
+58:00 — अगले अभ्यास की चुनौती
+अभी अभ्यास के लिए दो सवाल चुनें: Two Sum और longest substring without repeating characters। पहले बिना timer के reasoning लिखें, फिर JavaScript में implement करें। Map या sliding window क्यों चुना, यह बताइए। Complexity और empty input भी शामिल करें। उत्तर देखने से पहले कम से कम एक ठोस प्रयास करें।
+
+59:00 — अंतिम checklist
+आपका roadmap तैयार है। हर समस्या पर input समझें, सरल model बनाएँ, pattern चुनें, correctness का कारण दें, code और tests लिखें, फिर complexity बताएँ। अटकना सीखने का हिस्सा है; बिना सोचे समाधान याद करना नहीं। नियमित अभ्यास करें, अपनी गलतियों पर लौटें, और JavaScript में DSA को छोटे कदमों से मजबूत बनाएँ।

@@ -87,7 +87,7 @@ export const refundWindow = {
 
 /** Only promises the product actually keeps — no invented résumé. */
 export const mentorCraft: string[] = [
-  "He reads your solution line by line, on the real judged submission in the Deva editor — not a paragraph of advice.",
+  "He reads your solution line by line, on the real judged submission in the Cody editor — not a paragraph of advice.",
   "Confirmed students get a private chat lane; he publishes 1:1 Google Meet slots and you pick the hour.",
   "Stuck at 2am on a sliding window? Message him; there is no per-question charge.",
   "Product access opens as soon as the claim is recorded, and he reconciles the UTR against his own Paytm statement afterwards.",

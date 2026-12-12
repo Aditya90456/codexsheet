@@ -55,7 +55,7 @@ export function hubGroups(counts: HubCounts): HubGroup[] {
       cards: [
         { view: "problems", icon: Target, name: "AI practice sheet", note: "A plan shaped around your goal.", count: `${counts.solved}/${counts.total}` },
         { view: "patterns", icon: Layers, name: "Pattern library", note: "Each pattern filmed on live data.", count: `${counts.patterns} patterns` },
-        { view: "dsa-ide", icon: CodeXml, name: "Deva editor", note: "JavaScript practice with hidden tests.", count: "JavaScript only" },
+        { view: "dsa-ide", icon: CodeXml, name: "Cody editor", note: "Monaco-powered JavaScript practice.", count: "JavaScript only" },
         { view: "calendar", icon: CalendarDays, name: "Practice calendar", note: "The days you actually showed up.", count: `${counts.activeDays} active` },
         { view: "notes", icon: NotebookPen, name: "Personal notes", note: "Private notes that sync with your account.", count: "" },
       ],
@@ -66,6 +66,7 @@ export function hubGroups(counts: HubCounts): HubGroup[] {
         { view: "dsa-course", icon: BookOpen, name: "DSA course · JavaScript practice", note: "Learn every core topic with step animations and your own code editor.", count: "28 topics" },
         { view: "articles", icon: Rows3, name: "Field notes", note: "Approach, worked steps, trade-offs, FAQ.", count: "deep dives" },
         { view: "roadmap", icon: MapIcon, name: "Roadmap", note: "A plan around your season, not a list.", count: `${roadmapStages.length} stages` },
+        { view: "dsa-roadmap", icon: MapIcon, name: "Personal DSA roadmap", note: "Build milestones from your LinkedIn link, DSA stage, and weekly study time.", count: "LinkedIn URL" },
         { view: "interviews", icon: BookOpen, name: "Interview Questions Research", note: "Original practice prompts with official company guides.", count: `${interviewPracticeQuestions.length} practice prompts` },
         { view: "radar", icon: Radar, name: "2027 Interview Radar", note: "Reported interview trends and source notes.", count: `${radarQuestions.length} research notes` },
       ],

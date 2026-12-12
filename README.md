@@ -116,6 +116,10 @@ The Battle area also includes a **Student Tournament**: pick a character and pla
 
 The 250-question sheet sourced from the [NeetCode LeetCode index](https://github.com/neetcode-gh/leetcode) is free. Filter by topic, pattern, difficulty, progress status, or community-reported company tags. Company tags are community signals, not official hiring guarantees; see the [tag dataset](https://github.com/snehasishroy/leetcode-companywise-interview-questions). Update Todo / In progress / Solved, save personal notes, and continue a selected question in the JavaScript code editor. Existing progress and notes remain attached to each problem.
 
+### Personal DSA roadmap
+
+Add a LinkedIn profile URL, choose your DSA starting point and weekly study time, and generate a student roadmap with adjusted milestones. The LinkedIn URL is a reference link only: CodexSheet does not fetch or analyze LinkedIn profile data, and the URL and diagnostic answers are not saved. Roadmap milestone progress is saved locally in the browser.
+
 ### Interview Questions Research
 
 CodexSheet's Interview Questions Research page groups sourced interview question themes and round formats, labels first-party material separately from candidate reports, and links to the source behind each item. Candidate reports are not guarantees of future interview questions; confirm current role-specific details with the recruiter. Interview research costs ₹100; the DSA library remains free.

@@ -1,0 +1,8 @@
+ffconcat version 1.0
+file 'scene_01_1.png'
+duration 20
+file 'scene_01_2.png'
+duration 20
+file 'scene_01_3.png'
+duration 20
+file 'scene_01_3.png'

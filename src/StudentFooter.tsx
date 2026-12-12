@@ -6,7 +6,7 @@
 import { useState, type FormEvent } from "react";
 import { Mail, MessageSquareText, Send } from "lucide-react";
 import { supabasePublic } from "./lib/supabase";
-import { mentorEmail } from "./mentorship";
+import { mentorEmail, topmateSessionUrl } from "./mentorship";
 import { useT } from "./i18n";
 import LanguagePicker from "./LanguagePicker";
 
@@ -69,6 +69,21 @@ export default function StudentFooter({ compact = false }: { compact?: boolean }
     setEmail("");
     setMessage("");
     setState("sent");
+  }
+
+  if (compact) {
+    return (
+      <footer className="site-footer compact">
+        <div className="site-footer-about">
+          <strong>About Aditya</strong>
+          <p>Software developer, competitive programmer and founder of CodexSheet.</p>
+          <div className="site-footer-about-actions">
+            <a href={topmateSessionUrl} target="_blank" rel="noreferrer">Book on Topmate</a>
+            <a href={`mailto:${mentorEmail}`}>Email Aditya</a>
+          </div>
+        </div>
+      </footer>
+    );
   }
 
   return (

@@ -1,11 +1,7 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { ArrowRight, BookOpen, Check, ChevronLeft, ChevronRight, Code2, ExternalLink, LayoutDashboard, LoaderCircle, Pause, Play, RotateCcw, Save, Search, Send, Sparkles, TriangleAlert, X } from "lucide-react";
-import CodeMirror from "@uiw/react-codemirror";
-import { javascript } from "@codemirror/lang-javascript";
-import { EditorView, keymap, type ViewUpdate } from "@codemirror/view";
-import type { Extension } from "@codemirror/state";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { ArrowRight, Bot, Bug, BookOpen, Check, ChevronLeft, ChevronRight, Code2, ExternalLink, FileCode2, FolderTree, LayoutDashboard, LoaderCircle, Pause, Play, RotateCcw, Save, Search, Send, Sparkles, TriangleAlert, X } from "lucide-react";
+import Editor, { type OnMount } from "@monaco-editor/react";
 import DsaCourseStudio from "./DsaCourseStudio";
-import ShivaTandavPreloader from "./ShivaTandavPreloader";
 import { devaTestCaseCount, devaTestCases } from "./deva-test-cases";
 import { parseTestLiteral, splitTestArguments } from "./deva-judge";
 import { starterFor, starters } from "./deva-starters";
@@ -18,26 +14,16 @@ type FlowStep = { line: number | null; source: string; title: string; detail: st
 type TreeNode = { id: number; value: number; depth: number; x: number; left: number | null; right: number | null };
 type InvokeError = { message: string; context?: Response };
 type SubmissionResult = { passed: number; total: number; details: string[]; error?: string; verdict?: string; time?: number; memory?: number };
-const codeMirrorLanguage: Record<Language, () => Extension> = { JavaScript: () => javascript() };
-// oneDark supplies the syntax palette; this layer only restyles the surfaces so
-// the editor keeps the workspace's warm #101010 chrome instead of oneDark's grey.
-const devaEditorTheme = EditorView.theme({
-  "&": { backgroundColor: "#101010", color: "#e9e3dc", fontSize: "12px", height: "100%" },
-  ".cm-scroller": { fontFamily: "'DM Mono', Consolas, monospace", lineHeight: "1.8", overflow: "auto" },
-  ".cm-content": { padding: "17px 0", caretColor: "#f0a36d" },
-  ".cm-cursor, .cm-dropCursor": { borderLeftColor: "#f0a36d" },
-  ".cm-gutters": { minWidth: "44px", borderRight: "1px solid #241f1c", backgroundColor: "#101010", color: "#6b5d51" },
-  ".cm-lineNumbers .cm-gutterElement": { padding: "0 11px 0 13px" },
-  ".cm-activeLine, .cm-activeLineGutter": { backgroundColor: "#ffffff0a", color: "#d8c9bb" },
-  ".cm-selectionBackground, &.cm-focused .cm-selectionBackground, ::selection": { backgroundColor: "#805336aa" },
-  ".cm-matchingBracket, .cm-nonmatchingBracket": { backgroundColor: "transparent", outline: "none" },
-  ".cm-matchingBracket": { backgroundColor: "#4d3a26" },
-  ".cm-tooltip, .cm-tooltip-autocomplete": { border: "1px solid #493a31", backgroundColor: "#1b1917", color: "#e9e3dc", fontFamily: "'DM Mono', Consolas, monospace", fontSize: "12px" },
-  ".cm-tooltip-autocomplete ul li[aria-selected]": { backgroundColor: "#95542f", color: "#fff" },
-  ".cm-panels, .cm-panel.cm-search": { backgroundColor: "#1b1917", color: "#d1c2b7", fontSize: "11px" },
-  ".cm-textfield": { border: "1px solid #493a31", backgroundColor: "#101010", color: "#e9e3dc" },
-  ".cm-button": { border: "1px solid #493a31", backgroundColor: "#211e1b", color: "#d1c2b7", backgroundImage: "none" },
-}, { dark: true });
+
+async function readJsonResponse<T>(response: Response): Promise<T> {
+  const text = await response.text();
+  if (!text.trim()) throw new Error(`The server returned an empty ${response.status || "unexpected"} response.`);
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    throw new Error("The server returned a non-JSON response. Start the local API runner and try again.");
+  }
+}
 
 function runJavaScriptInBrowser(source: string, stdin: string): Promise<{ status: string; stdout: string; stderr?: string }> {
   return new Promise((resolve, reject) => {
@@ -325,18 +311,12 @@ export default function DsaCodingWorkspace({ problems, userId, focusProblem, voi
   const [aiReply, setAiReply] = useState("");
   const [aiError, setAiError] = useState("");
   const [aiBusy, setAiBusy] = useState(false);
+  const [codyPanel, setCodyPanel] = useState<"explorer" | "search" | "problems" | "ai">("explorer");
   const challenges = problems;
   const trace = useMemo(() => traceCode(code), [code]);
   const sourceFlow = useMemo(() => buildSourceFlow(code), [code]);
   const playbackLength = trace.steps.length || sourceFlow.length;
   const problem = challenges.find((item) => item.number === problemNumber) ?? challenges[0];
-  const runCodeRef = useRef<() => Promise<void>>(runCode);
-  runCodeRef.current = runCode;
-  const editorExtensions = useMemo<Extension[]>(() => [
-    codeMirrorLanguage[language](),
-    keymap.of([{ key: "Mod-Enter", run: () => { void runCodeRef.current(); return true; } }]),
-    devaEditorTheme,
-  ], [language]);
 
   async function runCode() {
     setSubmission(null);
@@ -352,7 +332,7 @@ export default function DsaCodingWorkspace({ problems, userId, focusProblem, voi
           body: JSON.stringify({ code: solution.code, fn: solution.fn, cases }),
           signal: AbortSignal.timeout(30_000),
         });
-        const result = await response.json() as SubmissionResult;
+        const result = await readJsonResponse<SubmissionResult>(response);
         if (!response.ok) throw new Error(result.error ?? "The sample cases could not be run.");
         setSubmission(result);
         return;
@@ -393,7 +373,7 @@ export default function DsaCodingWorkspace({ problems, userId, focusProblem, voi
         body: JSON.stringify({ model: "gemini-3.6-flash", messages: [{ role: "user", content: context }] }),
         signal: AbortSignal.timeout(45_000),
       });
-      const data = await response.json() as { answer?: string; error?: string };
+      const data = await readJsonResponse<{ answer?: string; error?: string }>(response);
       if (!response.ok) throw new Error(data.error ?? "Gemini could not respond. Try again.");
       setAiReply(data.answer ?? "No response returned."); setAiQuestion("");
     } catch (error) {
@@ -436,7 +416,7 @@ export default function DsaCodingWorkspace({ problems, userId, focusProblem, voi
         body: JSON.stringify({ code: solution.code, fn: solution.fn, cases }),
         signal: AbortSignal.timeout(30_000),
       });
-      const result = await response.json() as SubmissionResult;
+      const result = await readJsonResponse<SubmissionResult>(response);
       if (!response.ok) throw new Error(result.error ?? "The submission could not be checked.");
       setSubmission(result);
       if (result.total > 0 && result.passed === result.total && !result.error && !solvedProblems.includes(problemNumber)) toggleSolved();
@@ -500,9 +480,39 @@ export default function DsaCodingWorkspace({ problems, userId, focusProblem, voi
   const currentProblemIndex = Math.max(0, challenges.findIndex((item) => item.number === problem?.number));
   const twoSum = problem?.title === "Two Sum";
 
+  const handleEditorMount: OnMount = (editor, monaco) => {
+    monaco.editor.defineTheme("cody-dark", {
+      base: "vs-dark",
+      inherit: true,
+      rules: [
+        { token: "comment", foreground: "8A9A8D", fontStyle: "italic" },
+        { token: "keyword", foreground: "FF7595" },
+        { token: "string", foreground: "E8C07D" },
+        { token: "number", foreground: "A7C985" },
+      ],
+      colors: {
+        "editor.background": "#130e0e",
+        "editor.foreground": "#e6d9dc",
+        "editorLineNumber.foreground": "#685b60",
+        "editorLineNumber.activeForeground": "#d7a2b0",
+        "editorCursor.foreground": "#ff7595",
+        "editor.selectionBackground": "#663d47",
+        "editor.lineHighlightBackground": "#ffffff08",
+        "editorIndentGuide.background1": "#34282c",
+        "editorIndentGuide.activeBackground1": "#73535d",
+      },
+    });
+    monaco.editor.setTheme("cody-dark");
+    editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => {
+      void runCode();
+    });
+    editor.onDidChangeCursorPosition((event) => {
+      setCursor({ line: event.position.lineNumber, column: event.position.column });
+    });
+  };
+
   return <main className={`dsa-live-page${voicePractice ? " dsa-live-voice-practice" : ""}`}>
-    <ShivaTandavPreloader />
-    <header className="dsa-live-header deva-topbar"><div className="dsa-live-title"><span><Code2 size={14}/> {voicePractice ? "PRIYA · JAVASCRIPT IDE" : "DEVA · DSA CODE LAB"}</span><h1>{voicePractice ? <>Write code, <em>talk it through.</em></> : <>Practice, run, <em>understand.</em></>}</h1><p>{voicePractice ? "Practice in JavaScript while Priya coaches you by voice." : "A focused coding workspace with a live trace and multi-language runner."}</p></div>
+    <header className="dsa-live-header deva-topbar"><div className="dsa-live-title"><span><Code2 size={14}/> {voicePractice ? "PRIYA · CODY WORKSPACE" : "CODY · DSA CODE LAB"}</span><h1>{voicePractice ? <>Write code, <em>talk it through.</em></> : <>Practice, run, <em>understand.</em></>}</h1><p>{voicePractice ? "Practice in JavaScript while Priya coaches you by voice." : "A VS Code-style coding workspace with a live trace and hidden test judging."}</p></div>
       <div className="dsa-live-problem"><label htmlFor="dsa-live-problem">CHOOSE A CHALLENGE · {challenges.length} UNIQUE PROBLEMS</label><div className="deva-problem-picker"><button type="button" aria-label="Previous problem" title="Previous problem" onClick={() => setProblemNumber(challenges[(currentProblemIndex - 1 + challenges.length) % challenges.length]?.number ?? 1)}><ChevronLeft size={16}/></button><select id="dsa-live-problem" value={problemNumber} onChange={(event) => setProblemNumber(Number(event.target.value))}>{challenges.map((item) => <option key={item.number} value={item.number}>{String(item.number).padStart(3, "0")} · {item.title}</option>)}</select><button type="button" aria-label="Next problem" title="Next problem" onClick={() => setProblemNumber(challenges[(currentProblemIndex + 1) % challenges.length]?.number ?? 1)}><ChevronRight size={16}/></button></div><small>{problem?.pattern} <i/> {problem?.difficulty}</small></div>
     </header>
     {!voicePractice && <div className="deva-commandbar"><button type="button" className={libraryOpen ? "active" : ""} onClick={() => { setLibraryOpen((open) => !open); setPage("workspace"); }}><BookOpen size={15}/> Problem library</button><button type="button" className={page === "dashboard" ? "active" : ""} onClick={() => { setPage("dashboard"); setLibraryOpen(false); }}><LayoutDashboard size={15}/> Dashboard <span>{solvedProblems.length}/{challenges.length}</span></button><div className="deva-command-spacer"/><span>{attemptedProblems.length} attempted</span></div>}
@@ -548,21 +558,47 @@ export default function DsaCodingWorkspace({ problems, userId, focusProblem, voi
       </section>
       <div className="deva-workspace-pane"><div className="deva-problem-toolbar"><span><i className={`difficulty ${(problem?.difficulty ?? "Easy").toLowerCase()}`}/>{problem?.difficulty} <b>·</b> {problem?.pattern}</span><button type="button" className={solvedProblems.includes(problemNumber) ? "solved" : ""} onClick={toggleSolved}>{solvedProblems.includes(problemNumber) ? <Check size={14}/> : <Check size={14}/>} {solvedProblems.includes(problemNumber) ? "Solved" : "Mark solved"}</button></div><section className="dsa-live-workspace">
       <div className="dsa-live-editor">
-        <div className="pattern-editor-shell deva-pattern-editor"><div className="pattern-editor-toolbar"><span><i/><i/><i/></span><strong>solution.js</strong><label className="deva-pattern-language"><span>JavaScript</span></label><span className="deva-pattern-saved"><i/> {saveMessage}</span><button type="button" onClick={() => setAiOpen((open) => !open)}><Sparkles size={12}/> AI help</button><button type="button" onClick={() => void saveCurrentCode()}><Save size={12}/> Save</button><button type="button" onClick={() => { editCode(starterFor(language, problem)); setCursor({ line: 1, column: 1 }); }}><RotateCcw size={12}/> Reset</button></div>{aiOpen && <section className="deva-ai-panel" aria-label="Gemini editor help"><header><div><strong><Sparkles size={14}/> Ask Gemini 3.6 Flash</strong><small>Get a hint, explain your approach, or debug the current code.</small></div><button type="button" aria-label="Close AI help" onClick={() => setAiOpen(false)}><X size={15}/></button></header>{aiReply && <p className="deva-ai-reply">{aiReply}</p>}{aiError && <p className="deva-ai-error" role="alert">{aiError}</p>}<form onSubmit={(event) => { event.preventDefault(); void askDevaAi(aiQuestion); }}><input value={aiQuestion} onChange={(event) => setAiQuestion(event.target.value)} placeholder="e.g. Give me a hint for this problem" maxLength={300} disabled={aiBusy}/><button type="submit" disabled={aiBusy || !aiQuestion.trim()}>{aiBusy ? <LoaderCircle className="deva-spinner" size={14}/> : <Send size={14}/>} {aiBusy ? "Thinking…" : "Ask"}</button></form></section>}<CodeMirror
-          className="deva-source-editor deva-codemirror"
+        <div className="cody-workbench">
+          <aside className="cody-activity-bar" aria-label="Cody activity bar">
+            <button type="button" className={codyPanel === "explorer" ? "active" : ""} aria-label="Explorer" title="Explorer" onClick={() => setCodyPanel("explorer")}><FolderTree size={18}/></button>
+            <button type="button" className={codyPanel === "search" ? "active" : ""} aria-label="Search" title="Search" onClick={() => setCodyPanel("search")}><Search size={18}/></button>
+            <button type="button" className={codyPanel === "problems" ? "active" : ""} aria-label="Problems" title="Problems" onClick={() => setCodyPanel("problems")}><Bug size={18}/></button>
+            <button type="button" className={codyPanel === "ai" ? "active" : ""} aria-label="Cody AI" title="Cody AI" onClick={() => { setCodyPanel("ai"); setAiOpen(true); }}><Bot size={18}/></button>
+          </aside>
+          <aside className="cody-side-panel" aria-label={`${codyPanel} panel`}>
+            {codyPanel === "explorer" && <><div className="cody-side-heading"><span>EXPLORER</span><strong>CODEXSHEET</strong></div><div className="cody-file-tree"><button type="button" className="open"><ChevronLeft size={12}/> <FolderTree size={14}/> CODY WORKSPACE</button><button type="button" className="active"><ChevronRight size={12}/> <FileCode2 size={14}/> solution.js <i/></button><button type="button"><ChevronRight size={12}/> <BookOpen size={14}/> problem.md</button></div></>}
+            {codyPanel === "search" && <><div className="cody-side-heading"><span>SEARCH</span></div><label className="cody-search"><Search size={14}/><input value={librarySearch} onChange={(event) => setLibrarySearch(event.target.value)} placeholder="Search problems"/></label><div className="cody-search-results">{challenges.filter((item) => `${item.title} ${item.pattern}`.toLowerCase().includes(librarySearch.toLowerCase())).slice(0, 12).map((item) => <button type="button" key={item.number} onClick={() => setProblemNumber(item.number)}><span>{String(item.number).padStart(2, "0")}</span><strong>{item.title}</strong></button>)}</div></>}
+            {codyPanel === "problems" && <><div className="cody-side-heading"><span>PROBLEMS</span><strong>{submission?.error || submission && submission.passed < submission.total ? "1" : "0"} ITEMS</strong></div><div className="cody-problems">{submission?.error ? <div><TriangleAlert size={14}/><span><strong>Submission issue</strong><small>{submission.error}</small></span></div> : submission && submission.passed < submission.total ? <div><TriangleAlert size={14}/><span><strong>{submission.total - submission.passed} test cases failed</strong><small>{submission.details[0] ?? "Review the failed test."}</small></span></div> : <p><Check size={14}/> No problems detected</p>}</div></>}
+            {codyPanel === "ai" && <><div className="cody-side-heading"><span>CODY AI</span><strong>GEMINI</strong></div><p className="cody-ai-copy">Ask about this problem, explain the current approach, or request a debugging hint.</p></>}
+          </aside>
+          <div className="cody-editor-column">
+        <div className="pattern-editor-shell deva-pattern-editor"><div className="pattern-editor-toolbar"><span><i/><i/><i/></span><strong>solution.js</strong><label className="deva-pattern-language"><span>JavaScript</span></label><span className="deva-pattern-saved"><i/> {saveMessage}</span><button type="button" onClick={() => setAiOpen((open) => !open)}><Sparkles size={12}/> AI help</button><button type="button" onClick={() => void saveCurrentCode()}><Save size={12}/> Save</button><button type="button" onClick={() => { editCode(starterFor(language, problem)); setCursor({ line: 1, column: 1 }); }}><RotateCcw size={12}/> Reset</button></div>{aiOpen && <section className="deva-ai-panel" aria-label="Cody AI help"><header><div><strong><Sparkles size={14}/> Ask Gemini 3.6 Flash</strong><small>Get a hint, explain your approach, or debug the current code.</small></div><button type="button" aria-label="Close AI help" onClick={() => setAiOpen(false)}><X size={15}/></button></header>{aiReply && <p className="deva-ai-reply">{aiReply}</p>}{aiError && <p className="deva-ai-error" role="alert">{aiError}</p>}<form onSubmit={(event) => { event.preventDefault(); void askDevaAi(aiQuestion); }}><input value={aiQuestion} onChange={(event) => setAiQuestion(event.target.value)} placeholder="e.g. Give me a hint for this problem" maxLength={300} disabled={aiBusy}/><button type="submit" disabled={aiBusy || !aiQuestion.trim()}>{aiBusy ? <LoaderCircle className="deva-spinner" size={14}/> : <Send size={14}/>} {aiBusy ? "Thinking…" : "Ask"}</button></form></section>}<div className="deva-source-editor deva-codemirror"><Editor
+          height="100%"
+          language="javascript"
           value={code}
-          theme="dark"
-          extensions={editorExtensions}
-          placeholder="Write your solution"
-          basicSetup={{ tabSize: 2, lineNumbers: true, foldGutter: true, autocompletion: true, bracketMatching: true, closeBrackets: true, highlightActiveLine: true, highlightSelectionMatches: true, searchKeymap: true, history: true }}
-          onChange={(value: string) => editCode(value)}
-          onUpdate={(update: ViewUpdate) => {
-            if (!update.selectionSet && !update.docChanged) return;
-            const head = update.state.selection.main.head;
-            const line = update.state.doc.lineAt(head);
-            setCursor({ line: line.number, column: head - line.from + 1 });
+          theme="cody-dark"
+          onMount={handleEditorMount}
+          onChange={(value = "") => editCode(value)}
+          options={{
+            automaticLayout: true,
+            minimap: { enabled: false },
+            fontFamily: "'DM Mono', Consolas, monospace",
+            fontSize: 12,
+            lineHeight: 21,
+            tabSize: 2,
+            insertSpaces: true,
+            lineNumbers: "on",
+            folding: true,
+            bracketPairColorization: { enabled: true },
+            guides: { bracketPairs: true, indentation: true },
+            renderLineHighlight: "all",
+            scrollBeyondLastLine: false,
+            wordWrap: "on",
+            padding: { top: 16, bottom: 16 },
+            suggestOnTriggerCharacters: true,
+            quickSuggestions: true,
           }}
-        /></div>
+        /></div></div>
         <div className="dsa-live-editor-status"><span><i/> {trace.message ? "TRACE READY · ADD A LOOP" : "READY"}</span><span>Ln {cursor.line}, Col {cursor.column}</span><span>{language}</span><span>UTF-8</span><span>Ctrl/⌘ Enter · Run</span></div>
         <section className="deva-run-panel" aria-label="Run code">
           <div className="deva-run-input"><label htmlFor="deva-stdin">STANDARD INPUT</label><textarea id="deva-stdin" value={stdin} onChange={(event) => setStdin(event.target.value)} placeholder="Optional input for your program" rows={2}/></div>
@@ -581,6 +617,8 @@ export default function DsaCodingWorkspace({ problems, userId, focusProblem, voi
             {!runOutput.error && !runOutput.compile_output && !runOutput.stdout && !runOutput.stderr && <pre>(no output)</pre>}
           </div>}
         </section>
+          </div>
+        </div>
       </div>
       <section className="dsa-live-visual"><header className="dsa-live-visual-head"><div><span>LIVE VISUALIZER <i/></span><h2>{trace.steps.length ? "Algorithm logic" : trace.values.length ? "Data structure view" : sourceFlow.length ? "Code flow preview" : "Waiting for code"}</h2><small>{trace.steps.length ? "Follow your current value, pointer movement, and working memory." : "Choose a structure. The diagram updates directly from your code."}</small></div><div className="dsa-live-visual-buttons"><button title="Restart trace" onClick={() => { setStep(0); setPlaying(true); }}><RotateCcw size={14}/></button><button onClick={() => { if (step >= playbackLength - 1) setStep(0); setPlaying((value) => !value); }} disabled={playbackLength < 2}>{playing ? <Pause size={14}/> : <Play size={14}/>}{playing ? "Pause" : "Play"}</button></div></header>
         {trace.values.length > 0 && <><div className="dsa-live-structure-tabs" role="tablist" aria-label="Data structure visualization">{([ ["array", "Array"], ["linked-list", "Linked list"], ["stack", "Stack"], ["queue", "Queue"], ["hash-map", "Hash map"], ["bst", "BST"], ["graph", "Graph"] ] as const).map(([key, label]) => <button type="button" role="tab" aria-selected={structure === key} className={structure === key ? "active" : ""} key={key} onClick={() => setStructure(key)}>{label}</button>)}</div>{structure === "array" && <div className="dsa-live-array" style={{ "--array-length": trace.values.length } as CSSProperties & { "--array-length": number }}><div className="dsa-live-cursor" style={{ left: `${(((trace.steps[step]?.index ?? 0) + .5) / trace.values.length) * 100}%` }}><span>{trace.steps[step]?.variable ?? "array"}</span><i/></div>{trace.values.map((value, index) => <div className={`dsa-live-cell${index === trace.steps[step]?.index ? " active" : index < (trace.steps[step]?.index ?? -1) ? " visited" : ""}`} key={`${index}-${value}`}><small>{trace.steps[step]?.arrayName ?? "data"}[{index}]</small><strong>{value}</strong></div>)}</div>}{structure === "linked-list" && <div className="dsa-live-list-wrap"><div className="dsa-live-list">{trace.values.map((value, index) => <div className="dsa-live-list-item" key={`${index}-${value}`}><div className={`dsa-live-list-node${index === trace.steps[step]?.index ? " active" : index < (trace.steps[step]?.index ?? -1) ? " visited" : ""}`}><small>{index}</small><strong>{value}</strong></div>{index < trace.values.length - 1 && <div className="dsa-live-list-link"><span/><ArrowRight size={16}/></div>}</div>)}<div className="dsa-live-null">NULL</div></div></div>}{structure === "stack" && <div className="dsa-live-stack-wrap"><span className="dsa-live-structure-label">TOP ↓</span>{[...trace.values].reverse().map((value, offset) => { const index = trace.values.length - offset - 1; return <div className={`dsa-live-stack-cell${index === trace.steps[step]?.index ? " active" : ""}`} key={`${index}-${value}`}>{value}<small>index {index}</small></div>; })}<span className="dsa-live-structure-label">BOTTOM</span></div>}{structure === "queue" && <div className="dsa-live-queue-wrap"><span className="dsa-live-structure-label">FRONT</span><div className="dsa-live-array" style={{ "--array-length": trace.values.length } as CSSProperties & { "--array-length": number }}>{trace.values.map((value, index) => <div className={`dsa-live-cell${index === trace.steps[step]?.index ? " active" : ""}`} key={`${index}-${value}`}><small>{index}</small><strong>{value}</strong></div>)}</div><span className="dsa-live-structure-label">REAR</span></div>}{structure === "hash-map" && <div className="dsa-live-hash-wrap">{trace.values.map((value, index) => <div className={`dsa-live-hash-row${index === trace.steps[step]?.index ? " active" : ""}`} key={`${index}-${value}`}><span>key</span><strong>{value}</strong><i>→</i><span>value</span><strong>{index}</strong></div>)}</div>}{structure === "bst" && <div className="dsa-live-tree-wrap"><svg className="dsa-live-tree" viewBox={`0 0 1000 ${Math.max(170, treeHeight * 92)}`} role="img" aria-label="Binary search tree built from the values in your code">{bstNodes.map((node) => [node.left, node.right].filter((child): child is number => child !== null).map((child) => { const target = bstNodes.find((item) => item.id === child)!; return <line key={`${node.id}-${child}`} x1={node.x} y1={42 + node.depth * 92} x2={target.x} y2={42 + target.depth * 92}/>; }))}{bstNodes.map((node) => <g key={`${node.id}-${node.value}`} className={node.id === trace.steps[step]?.index ? "active" : node.id < (trace.steps[step]?.index ?? -1) ? "visited" : ""}><circle cx={node.x} cy={42 + node.depth * 92} r="25"/><text x={node.x} y={42 + node.depth * 92 + 5}>{node.value}</text><text className="dsa-live-tree-index" x={node.x} y={42 + node.depth * 92 + 43}>#{node.id}</text></g>)}</svg></div>}{structure === "graph" && <div className="dsa-live-graph-wrap"><svg className="dsa-live-graph" viewBox="0 0 500 250" role="img" aria-label="Graph view of the code values">{trace.values.map((_, index) => index < trace.values.length - 1 ? <line key={`e${index}`} x1={70 + index * (360 / Math.max(1, trace.values.length - 1))} y1={125} x2={70 + (index + 1) * (360 / Math.max(1, trace.values.length - 1))} y2={125}/> : null)}{trace.values.map((value, index) => { const angle = (index / trace.values.length) * Math.PI * 2 - Math.PI / 2; const x = 250 + Math.cos(angle) * 90; const y = 125 + Math.sin(angle) * 80; return <g key={`${index}-${value}`} className={index === trace.steps[step]?.index ? "active" : ""}><circle cx={x} cy={y} r="24"/><text x={x} y={y + 5}>{value}</text><text className="dsa-live-tree-index" x={x} y={y + 40}>node {index}</text></g>; })}</svg><small>Edges connect adjacent values. Replace with your graph’s edge list in code to trace custom connections.</small></div>}{trace.steps[step] && <div className="dsa-live-variable-strip"><span>LIVE VARIABLES · STEP {step + 1}</span><div>{trace.steps[step].memory.map((value, index) => <code key={`${value}-${index}`}>{value}</code>)}</div></div>}</>}

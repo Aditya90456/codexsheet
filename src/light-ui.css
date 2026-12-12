@@ -1,0 +1,385 @@
+/* Shared light UI system inspired by the supplied learning-platform reference. */
+:root[data-theme="red"] {
+  color-scheme: light;
+  --ui-canvas: #ffffff;
+  --ui-surface: #ffffff;
+  --ui-elevate: #f8fbff;
+  --ui-line: #dce6ef;
+  --ui-hair: #e8eef4;
+  --ui-ink: #14283d;
+  --ui-muted: #62758a;
+  --ui-faint: #8798aa;
+  --ui-primary: #0795d3;
+  --ui-primary-hover: #087ab2;
+  --ui-primary-soft: #e9f7fd;
+  --ui-radius: 14px;
+  --ui-shadow: 0 8px 24px rgba(21, 46, 75, .06);
+  background: #fff;
+  color: var(--ui-ink);
+}
+
+:root[data-theme="red"],
+:root[data-theme="red"] body,
+:root[data-theme="red"] #root {
+  min-height: 100vh;
+  background: #fff;
+  color: var(--ui-ink);
+}
+:root[data-theme="red"] ::selection { color: #073553; background: #bcecff; }
+:root[data-theme="red"] .ui-scope { color: var(--ui-ink); background-color: #fff; }
+:root[data-theme="red"] .app-shell.ui-scope,
+:root[data-theme="red"] .app-shell.ui-scope > .main-content { background: #fff; }
+:root[data-theme="red"] .app-shell.ui-scope { background: #fff; }
+
+/* Page chrome and shared surfaces */
+:root[data-theme="red"] .ui-scope :is(
+  [class*="-card"], [class*="-panel"], [class*="-tile"], [class*="-box"],
+  [class*="-widget"], [class*="-lobby"], [class*="-modal"]
+):not([class*="editor"]):not([class*="cm-"]):not([class*="stage"]):not([class*="canvas"]):not([class*="preview-window"]) {
+  border-color: var(--ui-line);
+  border-radius: var(--ui-radius);
+  background-color: #fff;
+  box-shadow: 0 8px 24px rgba(21, 46, 75, .055);
+}
+:root[data-theme="red"] .ui-scope :is(h1, h2, h3, h4, h5, h6) { color: #14283d; }
+:root[data-theme="red"] .ui-scope :is(p, small, label, .muted-copy) { color: var(--ui-muted); }
+:root[data-theme="red"] .ui-scope :is(h1, h2, h3) em { color: #078cc4; }
+:root[data-theme="red"] .ui-scope :is([class*="-kicker"], [class*="-eyebrow"], [class*="-overline"]) { color: #078cc4; }
+:root[data-theme="red"] .app-shell.ui-scope .workspace-header { background: transparent; box-shadow: none; }
+:root[data-theme="red"] .app-shell.ui-scope .title-row h1 { color: #12283c; }
+:root[data-theme="red"] .app-shell.ui-scope .title-row p,
+:root[data-theme="red"] .app-shell.ui-scope .breadcrumb { color: #71849a; }
+
+/* White top navigation with the blue accent and compact menu rhythm. */
+:root[data-theme="red"] .ai-topnav {
+  border-bottom: 1px solid #e4ebf2;
+  color: #152b42;
+  background: rgba(255, 255, 255, .96);
+  box-shadow: 0 4px 18px rgba(28, 61, 92, .045);
+}
+:root[data-theme="red"] .ai-topnav-link { color: #52677e; }
+:root[data-theme="red"] .ai-topnav-cta,
+:root[data-theme="red"] .ai-topnav-mentorship {
+  border-color: #d5dee8;
+  color: #1f2937;
+  background: #fff;
+}
+:root[data-theme="red"] .ai-topnav-cta:hover,
+:root[data-theme="red"] .ai-topnav-cta.active,
+:root[data-theme="red"] .ai-topnav-mentorship:hover,
+:root[data-theme="red"] .ai-topnav-mentorship.active {
+  border-color: #bdc8d5;
+  color: #111827;
+  background: #f3f5f7;
+}
+:root[data-theme="red"] .ai-topnav-cta b {
+  color: #fff;
+  background: #1f2937;
+}
+:root[data-theme="red"] .ai-topnav-link:hover,
+:root[data-theme="red"] .ai-topnav-link.active,
+:root[data-theme="red"] .ai-topnav-group.active > .ai-topnav-link,
+:root[data-theme="red"] .ai-topnav-group[open] > .ai-topnav-link {
+  border-color: #cbe9f6;
+  color: #087eb5;
+  background: #edf8fc;
+}
+:root[data-theme="red"] .ai-topnav-dropdown {
+  border-color: #e0e9f0;
+  background: #fff;
+  box-shadow: 0 22px 54px rgba(19, 49, 78, .14);
+}
+:root[data-theme="red"] .ai-topnav-links { background-color: #fff; }
+:root[data-theme="red"] .ai-topnav-menu-item { color: #53687e; }
+:root[data-theme="red"] .ai-topnav-menu-item > svg { color: #879bad; }
+:root[data-theme="red"] .ai-topnav-menu-item:hover,
+:root[data-theme="red"] .ai-topnav-menu-item.active { border-color: #d3edf8; color: #14516e; background: #edf8fc; }
+:root[data-theme="red"] .ai-topnav-menu-item.active > svg { color: #078cc4; }
+:root[data-theme="red"] .ai-topnav-menu-item em { color: #fff; background: #078cc4; }
+:root[data-theme="red"] .ai-topnav-account > button { border-color: #078cc4; color: #fff; background: #078cc4; }
+:root[data-theme="red"] .ai-topnav-account > button:hover { border-color: #087ab2; background: #087ab2; }
+:root[data-theme="red"] .language-picker-navbar select { border-color: #dce6ef; color: #51677d; background: #fff; }
+:root[data-theme="red"] .ai-topnav-toggle { border-color: #dce6ef; color: #284158; background: #fff; }
+:root[data-theme="red"] .ai-topnav-dropdown { scrollbar-color: #cbd7e2 transparent; }
+:root[data-theme="red"] .ai-topnav-links .ai-topnav-group[open] .ai-topnav-dropdown { background: #f8fbfd; }
+
+/* Inputs and common controls */
+:root[data-theme="red"] .ui-scope :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea):not([class*="cm-"]) {
+  border-color: #cfdae5;
+  border-radius: 9px;
+  color: #183047;
+  background: #fff;
+}
+:root[data-theme="red"] .ui-scope :is(input, select, textarea)::placeholder { color: #92a0ad; }
+:root[data-theme="red"] .ui-scope :is(input, select, textarea):focus { border-color: #1598d0; outline: 0; box-shadow: 0 0 0 3px rgba(15, 153, 207, .14); }
+:root[data-theme="red"] .ui-scope :is(button, a)[class*="primary"] { border-color: #078cc4; color: #fff; background: #078cc4; box-shadow: 0 7px 18px -10px rgba(7, 140, 196, .6); }
+:root[data-theme="red"] .ui-scope :is(button, a)[class*="primary"]:hover { border-color: #087ab2; background: #087ab2; }
+:root[data-theme="red"] .ui-scope button:not([class*="primary"]):not([class*="icon"]):not([class*="close"]):hover { border-color: #b5ddec; background-color: #f0f9fd; }
+:root[data-theme="red"] .ui-scope :is([class*="-empty"], [class*="-none"], [class*="-locked"]) { border-color: #d3e1ec; color: #687e92; background: #fbfdff; }
+:root[data-theme="red"] .ui-scope :is(th, td) { border-color: #e4ebf2; }
+:root[data-theme="red"] .ui-scope th { color: #536b82; background: #f4f8fb; }
+:root[data-theme="red"] .ui-scope :is(.progress, [class*="-progress"], [class*="-track"], [class*="-meter"]):not([class*="cm-"]) { background-color: #e8eef4; }
+:root[data-theme="red"] .ui-scope :is(.progress-bar, [class*="-fill"], [class*="progress-bar"]) { background-color: #078cc4; }
+
+/* Landing page: same curriculum layout on a bright, quiet canvas. */
+:root[data-theme="red"] .home-public,
+:root[data-theme="red"] .home-simple,
+:root[data-theme="red"] .home-simple :is(.home-hero, .home-path, .home-tiers, .home-builder, .home-footer) { color: #182f45; background: #fff; }
+:root[data-theme="red"] .home-simple :is(.home-hero, .home-tiers, .home-builder) { border-color: #e3ebf2; }
+:root[data-theme="red"] .home-simple :is(.home-copy h1, .home-section-heading h2, .home-builder-copy h2) { color: #14283d; }
+:root[data-theme="red"] .home-simple :is(.home-copy h1 em, .home-section-heading h2 em, .home-builder-copy h2 em, .home-link, .home-path-patterns, .home-plan-foot button) { color: #078cc4; }
+:root[data-theme="red"] .home-simple :is(.home-copy > p, .home-section-heading > p, .home-builder-role, .home-plan-rows span, .home-path-name small, .home-tier-body p, .home-builder-project span) { color: #657a8e; }
+:root[data-theme="red"] .home-simple :is(.home-plan, .home-tier, .home-builder-project, .ai-preview-window, .ai-preview-prompt, .ai-preview-steps > div, .ai-preview-code, .ai-audience-card) { border-color: #dfe8ef; color: #183047; background: #fff; box-shadow: 0 9px 24px rgba(31, 62, 92, .055); }
+:root[data-theme="red"] .home-simple :is(.home-plan-head, .home-plan-foot, .home-path-list, .home-path-row > button, .home-builder-stats, .home-tiers, .home-builder) { border-color: #e2eaf0; }
+:root[data-theme="red"] .home-simple :is(.home-plan-rows strong, .home-path-name strong, .home-tier-body strong, .home-builder-stats strong, .home-builder-project strong) { color: #172d42; }
+:root[data-theme="red"] .home-simple .home-vibe-offer { border-color: #b8e1ee; background: linear-gradient(145deg, #f0fbff, #fff); }
+:root[data-theme="red"] .home-simple .home-vibe-offer > span,
+:root[data-theme="red"] .home-simple .home-vibe-offer b { color: #078cc4; }
+:root[data-theme="red"] .home-simple .home-vibe-offer strong { color: #14283d; }
+:root[data-theme="red"] .home-simple .home-tier button { border-color: #078cc4; color: #fff; background: #078cc4; }
+:root[data-theme="red"] .home-simple .ai-preview-top { border-color: #e5edf3; background: #f4f8fb; }
+:root[data-theme="red"] .home-simple .ai-preview-top > span:first-child { background: #45b6e4; }
+:root[data-theme="red"] .home-simple .ai-preview-top b { color: #74899c; }
+:root[data-theme="red"] .home-simple .ai-preview-prompt span { color: #078cc4; }
+:root[data-theme="red"] .home-simple .ai-preview-prompt strong,
+:root[data-theme="red"] .home-simple .ai-preview-steps b { color: #183047; }
+:root[data-theme="red"] .home-simple .ai-preview-steps small { color: #72869a; }
+:root[data-theme="red"] .home-simple .ai-preview-code { color: #117bab; }
+:root[data-theme="red"] .home-simple .ai-preview-code code { color: #244964; }
+
+/* Mentorship checkout and booking follow the same white-panel system. */
+:root[data-theme="red"] .mentorship {
+  --ms-surface: #fff;
+  --ms-canvas: #f5f8fc;
+  --ms-ink: #14283d;
+  --ms-muted: #667b8f;
+  --ms-line: #dce6ef;
+  --ms-accent: #078cc4;
+  --ms-accent-ink: #fff;
+  --ms-paytm: #078cc4;
+  --ms-flag: #ae7c2b;
+  --ms-good: #288254;
+  --ms-warn: #ad6728;
+  color: #14283d;
+  background: #fff;
+}
+:root[data-theme="red"] .mentorship-public {
+  background: #f5f8fc !important;
+}
+:root[data-theme="red"] .mentorship-public .mentorship {
+  --ms-canvas: #f5f8fc;
+  --ms-ink: #14283d;
+  --ms-muted: #667b8f;
+  --ms-line: #dce6ef;
+  --ms-accent: #078cc4;
+  --ms-accent-ink: #fff;
+  --ms-paytm: #078cc4;
+  --ms-flag: #ae7c2b;
+  --ms-good: #288254;
+  --ms-warn: #ad6728;
+  color: #14283d !important;
+  background: #f5f8fc !important;
+}
+:root[data-theme="red"] .mentorship-head { border-color: #dfe8ef; }
+:root[data-theme="red"] .mentorship-head h1,
+:root[data-theme="red"] .mentorship-plan > strong,
+:root[data-theme="red"] .mentorship-includes-head strong,
+:root[data-theme="red"] .mentorship-pay h2,
+:root[data-theme="red"] .mentorship-claim h2,
+:root[data-theme="red"] .mentorship-faq strong,
+:root[data-theme="red"] .mentorship-ledger h2,
+:root[data-theme="red"] .mentorship-mentor h2 { color: #14283d; }
+:root[data-theme="red"] .mentorship-head p { color: #667b8f; }
+:root[data-theme="red"] .mentorship-shelf-card,
+:root[data-theme="red"] .mentorship-plan,
+:root[data-theme="red"] .mentorship-pay,
+:root[data-theme="red"] .mentorship-claim,
+:root[data-theme="red"] .mentorship-ledger,
+:root[data-theme="red"] .mentorship-mentor,
+:root[data-theme="red"] .mentorship-faq article { border-color: #dce6ef; background: #fff; box-shadow: 0 8px 24px rgba(21, 46, 75, .055); }
+:root[data-theme="red"] .mentorship-shelf-card.selected,
+:root[data-theme="red"] .mentorship-plan { border-color: #b8dfef; background: #f8fcfe; }
+:root[data-theme="red"] .mentorship-shelf-price,
+:root[data-theme="red"] .mentorship-shelf-card strong,
+:root[data-theme="red"] .mentorship-plan li,
+:root[data-theme="red"] .mentorship-summary strong,
+:root[data-theme="red"] .mentorship-ref strong { color: #183047; }
+:root[data-theme="red"] .mentorship-shelf-line,
+:root[data-theme="red"] .mentorship-plan-subtitle,
+:root[data-theme="red"] .mentorship-amount-note,
+:root[data-theme="red"] .mentorship-pay-note,
+:root[data-theme="red"] .mentorship-small { color: #667b8f; }
+:root[data-theme="red"] .mentorship-plan ul { border-color: #e3ebf2; }
+:root[data-theme="red"] .mentorship-plan-cadence { border-color: #cbe8f3; color: #087eae; background: #eff9fd; }
+:root[data-theme="red"] .mentorship-flow article,
+:root[data-theme="red"] .mentorship-ledger-list li,
+:root[data-theme="red"] .mentorship-qr,
+:root[data-theme="red"] .mentorship-ref,
+:root[data-theme="red"] .mentorship-due,
+:root[data-theme="red"] .mentorship-form input,
+:root[data-theme="red"] .mentorship-form textarea,
+:root[data-theme="red"] .mentorship-lookup input { border-color: #dce6ef; color: #183047; background: #f8fbfd; }
+:root[data-theme="red"] .mentorship-flow article strong,
+:root[data-theme="red"] .mentorship-ledger-list strong { color: #183047; }
+:root[data-theme="red"] .mentorship-flow article p,
+:root[data-theme="red"] .mentorship-ledger-list li span:not(.mentorship-badge) { color: #667b8f; }
+:root[data-theme="red"] .mentorship-flow-index { color: #fff; background: #078cc4; }
+:root[data-theme="red"] .mentorship-step { color: #fff; background: #078cc4; }
+:root[data-theme="red"] .mentorship-refund { border-color: #cfe7d8; background: #f1faf4; }
+:root[data-theme="red"] .mentorship-refund strong { color: #214634; }
+:root[data-theme="red"] .mentorship-account-note,
+:root[data-theme="red"] .mentorship-account-next { border-color: #cbe5f0; background: #f0f9fd; }
+:root[data-theme="red"] .mentorship-lookup { border-color: #e3ebf2; }
+:root[data-theme="red"] .mentorship-lookup h3 { color: #25435b; }
+:root[data-theme="red"] .mentorship-secondary,
+:root[data-theme="red"] .mentorship-icon-button { border-color: #d3dfe9; color: #37546c; background: #fff; }
+:root[data-theme="red"] .mentorship-topmate { border-color: #c2e3ef; background: linear-gradient(115deg, #f1fbff, #fff 65%); box-shadow: 0 10px 28px rgba(29, 90, 122, .07); }
+:root[data-theme="red"] .mentorship-topmate-copy h2 { color: #14283d; }
+:root[data-theme="red"] .mentorship-topmate-copy > p,
+:root[data-theme="red"] .mentorship-topmate-list li { color: #667b8f; }
+:root[data-theme="red"] .mentorship-topmate-cta { color: #fff; background: #078cc4; }
+:root[data-theme="red"] .mentorship-mentor-stats { border-color: #e1eaf1; }
+
+/* Full dark mentorship theme: neutral charcoal surfaces with white text. */
+:root[data-theme="red"] .mentorship-public {
+  background: #0b0f13 !important;
+}
+:root[data-theme="red"] .mentorship-public .mentorship {
+  --ms-surface: #151c23;
+  --ms-canvas: #0b0f13;
+  --ms-ink: #ffffff;
+  --ms-muted: #aeb8c3;
+  --ms-line: #303b46;
+  --ms-accent: #2f7cff;
+  --ms-accent-ink: #ffffff;
+  --ms-paytm: #2f7cff;
+  --ms-flag: #f4b860;
+  --ms-good: #55d58a;
+  --ms-warn: #ff8a8a;
+  color: #ffffff !important;
+  background: #0b0f13 !important;
+}
+:root[data-theme="red"] .mentorship-public .mentorship :is(
+  .mentorship-shelf-card,
+  .mentorship-plan,
+  .mentorship-pay,
+  .mentorship-claim,
+  .mentorship-ledger,
+  .mentorship-mentor,
+  .mentorship-faq article,
+  .mentorship-flow article,
+  .mentorship-week
+) {
+  border-color: #303b46 !important;
+  color: #ffffff !important;
+  background: #151c23 !important;
+  box-shadow: none !important;
+}
+:root[data-theme="red"] .mentorship-public .mentorship :is(
+  h1,
+  h2,
+  h3,
+  strong,
+  .mentorship-head h1,
+  .mentorship-plan > strong,
+  .mentorship-shelf-card strong,
+  .mentorship-shelf-price,
+  .mentorship-summary strong,
+  .mentorship-ref strong,
+  .mentorship-flow article strong,
+  .mentorship-ledger-list strong,
+  .mentorship-mentor-stats strong
+) {
+  color: #ffffff !important;
+}
+:root[data-theme="red"] .mentorship-public .mentorship :is(
+  p,
+  small,
+  .mentorship-kicker,
+  .mentorship-head p,
+  .mentorship-plan-subtitle,
+  .mentorship-plan li,
+  .mentorship-shelf-line,
+  .mentorship-amount-note,
+  .mentorship-pay-note,
+  .mentorship-small,
+  .mentorship-flow article p,
+  .mentorship-ledger-list li span:not(.mentorship-badge),
+  .mentorship-faq p,
+  .mentorship-mentor li,
+  .mentorship-mentor-stack,
+  .mentorship-week > p
+) {
+  color: #aeb8c3 !important;
+}
+:root[data-theme="red"] .mentorship-public .mentorship :is(
+  .mentorship-form input,
+  .mentorship-form textarea,
+  .mentorship-lookup input,
+  .mentorship-qr,
+  .mentorship-ref,
+  .mentorship-due,
+  .mentorship-ledger-list li,
+  .mentorship-account-note,
+  .mentorship-account-next,
+  .mentorship-refund
+) {
+  border-color: #303b46 !important;
+  color: #ffffff !important;
+  background: #0b0f13 !important;
+}
+:root[data-theme="red"] .mentorship-public .mentorship :is(
+  .mentorship-form input,
+  .mentorship-form textarea,
+  .mentorship-lookup input
+)::placeholder {
+  color: #7f8b97 !important;
+}
+:root[data-theme="red"] .mentorship-public .mentorship :is(
+  .mentorship-primary,
+  .mentorship-topmate-cta,
+  .mentorship-step,
+  .mentorship-flow-index
+) {
+  border-color: #2f7cff !important;
+  color: #ffffff !important;
+  background: #2f7cff !important;
+}
+:root[data-theme="red"] .mentorship-public .mentorship :is(
+  .mentorship-secondary,
+  .mentorship-icon-button,
+  .mentorship-handle,
+  .mentorship-account-cta
+) {
+  border-color: #303b46 !important;
+  color: #ffffff !important;
+  background: #151c23 !important;
+}
+:root[data-theme="red"] .mentorship-public .mentorship :is(
+  .mentorship-head h1 em,
+  .mentorship-plan-cadence,
+  .mentorship-syllabus-kicker,
+  .mentorship-week-label,
+  .mentorship-mentor-role,
+  .mentorship-confirm a,
+  .mentorship-qr-label
+) {
+  color: #75a7ff !important;
+}
+:root[data-theme="red"] .mentorship-public .mentorship :is(
+  .mentorship-shelf-card.selected,
+  .mentorship-plan.selected
+) {
+  border-color: #2f7cff !important;
+  background: #172536 !important;
+}
+:root[data-theme="red"] .mentorship-public .mentorship .mentorship-topmate {
+  border-color: #303b46 !important;
+  background: #151c23 !important;
+  box-shadow: none !important;
+}
+
+/* Keep the code workbench, terminal, and algorithm canvases purposefully dark. */
+:root[data-theme="red"] .ui-scope :is([class*="editor"], [class*="terminal"], [class*="stage"], [class*="canvas"], [class*="visualization"]) {
+  color-scheme: dark;
+}

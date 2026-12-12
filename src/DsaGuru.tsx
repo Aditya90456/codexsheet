@@ -147,7 +147,7 @@ export default function DsaGuru({ onOpenMentorship }: { onOpenMentorship: () => 
       if (!response.ok || !result.answer) throw new Error(result.error ?? "Guru could not answer.");
       const cued = parseMoodCue(result.answer);
       deliver(turn, cued.text, cued.mood ?? detectMood(cued.text, text, repeats + 1));
-      if (cued.text.includes("```")) setNotice("Guru wrote code — the Deva editor can run it.");
+      if (cued.text.includes("```")) setNotice("Guru wrote code — the Cody editor can run it.");
     } catch {
       const offlineMood: MentorMood = repeats >= 2 ? "angry" : turn.intent === "stuck" ? "think" : "calm";
       setNotice(tr("guru.offline"));

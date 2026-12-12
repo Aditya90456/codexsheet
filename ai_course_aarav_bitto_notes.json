@@ -1,0 +1,51 @@
+[
+  {
+    "slide": 1,
+    "title": "Meet your AI helper",
+    "narration": "Welcome to AI Basics with Aarav and Bitto. Artificial intelligence is software that learns patterns from examples and uses those patterns to make a response. It can be useful, but it can also make mistakes.",
+    "duration_seconds": 9,
+    "presenter_note": ""
+  },
+  {
+    "slide": 2,
+    "title": "AI is a tool, not a mind",
+    "narration": "Aarav asks Bitto how a chatbot replies. Bitto explains: the model predicts a likely next word from patterns it learned. It does not understand the world the way a person does, so a confident answer can still be wrong.",
+    "duration_seconds": 9,
+    "presenter_note": ""
+  },
+  {
+    "slide": 3,
+    "title": "Give a clear prompt",
+    "narration": "Aarav wants a study plan. Instead of saying, make it better, he gives Bitto a goal, useful context, and a format: make a three-step plan to revise fractions in fifteen minutes. Clear instructions make a more useful starting point.",
+    "duration_seconds": 9,
+    "presenter_note": ""
+  },
+  {
+    "slide": 4,
+    "title": "Check before you trust",
+    "narration": "Bitto suggests an answer. Aarav checks the calculation and compares the fact with his textbook. For anything important, ask where the information came from and confirm it with a reliable source. AI can help you think; it should not replace checking.",
+    "duration_seconds": 9,
+    "presenter_note": ""
+  },
+  {
+    "slide": 5,
+    "title": "Keep private details private",
+    "narration": "A safe rule from Aarav and Bitto: never paste passwords, home addresses, private photos, or someone else’s personal details into an AI tool. If a prompt feels too personal, leave that information out and ask a trusted adult.",
+    "duration_seconds": 9,
+    "presenter_note": ""
+  },
+  {
+    "slide": 6,
+    "title": "Try it: explain a rainbow",
+    "narration": "Your turn. Ask an AI assistant to explain how a rainbow forms in two sentences for a curious ten-year-old. Read the answer together, then check one science fact in a trusted book or learning site. What did the AI explain clearly, and what needed checking?",
+    "duration_seconds": 9,
+    "presenter_note": "Pause after the question and let the learner name one thing to check."
+  },
+  {
+    "slide": 7,
+    "title": "You are the decision maker",
+    "narration": "Nice work. You learned what AI does, how a clear prompt helps, why answers need checking, and how to protect private information. Aarav and Bitto’s rule is simple: ask clearly, check carefully, and use AI responsibly.",
+    "duration_seconds": 9,
+    "presenter_note": ""
+  }
+]

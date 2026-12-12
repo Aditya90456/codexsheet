@@ -1,6 +1,5 @@
-import { useState, type FormEvent } from "react";
-import { ArrowDown, ArrowRight, Check, Code2, Download, Eye, Lightbulb, LoaderCircle, Monitor, Play, RotateCcw, Smartphone, Sparkles, Wrench } from "lucide-react";
-import { topmateSessionUrl } from "./mentorship";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { ArrowDown, ArrowRight, Check, Code2, Copy, Download, Eye, Lightbulb, LoaderCircle, Monitor, Play, RotateCcw, Share2, Smartphone, Sparkles, Wrench } from "lucide-react";
 import "./vibe-coding-course.css";
 
 const lessons = [
@@ -25,7 +24,27 @@ const builderStarters = [
 type GeneratedFile = { path: string; content: string };
 type GeneratedProject = { files: GeneratedFile[]; preview_html: string; zip_base64: string };
 
-function VibeBuilder() {
+function encodePreview(html: string): string {
+  const bytes = new TextEncoder().encode(html);
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+
+function decodePreview(): string | null {
+  const encoded = new URLSearchParams(window.location.hash.slice(1)).get("preview");
+  if (!encoded) return null;
+  try {
+    const base64 = encoded.replace(/-/g, "+").replace(/_/g, "/");
+    const binary = atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, "="));
+    const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+    return new TextDecoder().decode(bytes);
+  } catch {
+    return null;
+  }
+}
+
+export function VibeBuilder() {
   const [prompt, setPrompt] = useState("");
   const [revision, setRevision] = useState("");
   const [project, setProject] = useState<GeneratedProject | null>(null);
@@ -34,6 +53,7 @@ function VibeBuilder() {
   const [error, setError] = useState("");
   const [tab, setTab] = useState<"preview" | "code">("preview");
   const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
+  const [shareMessage, setShareMessage] = useState("");
 
   async function build(event?: FormEvent, starter?: string) {
     event?.preventDefault();
@@ -83,6 +103,18 @@ function VibeBuilder() {
     URL.revokeObjectURL(url);
   }
 
+  async function sharePreview() {
+    if (!project?.preview_html) return;
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error("Clipboard access is unavailable in this browser.");
+      const link = `${window.location.origin}/learn/vibe-coding#preview=${encodePreview(project.preview_html)}`;
+      await navigator.clipboard.writeText(link);
+      setShareMessage("Shareable preview link copied.");
+    } catch (err) {
+      setShareMessage(err instanceof Error ? err.message : "Could not copy the preview link.");
+    }
+  }
+
   return <section className="vibe-builder" aria-labelledby="vibe-builder-title">
     <aside className="vibe-builder-sidebar">
       <div className="vibe-builder-copy">
@@ -97,7 +129,9 @@ function VibeBuilder() {
       </form>
       {!project && <div className="vibe-builder-starters"><span>START WITH AN IDEA</span>{builderStarters.map((item) => <button type="button" key={item} onClick={() => { setPrompt(item); void build(undefined, item); }} disabled={busy}>{item}<ArrowRight size={13}/></button>)}</div>}
       {!!project && <>
-        <div className="vibe-project-ready"><span><Check size={13}/></span><div><strong>First version ready</strong><small>{project.files.length} project files · MERN stack</small></div><button type="button" onClick={download} aria-label="Download project ZIP"><Download size={15}/></button></div>
+        <div className="vibe-project-ready"><span><Check size={13}/></span><div><strong>First version ready</strong><small>{project.files.length} project files · React + Express</small></div><button type="button" onClick={download} aria-label="Download project ZIP"><Download size={15}/></button></div>
+        <button type="button" className="vibe-share-preview" onClick={() => void sharePreview()}><Share2 size={14}/><span>Copy shareable preview link</span><Copy size={13}/></button>
+        {shareMessage && <p className="vibe-share-message" role="status">{shareMessage}</p>}
         <form className="vibe-builder-refine" onSubmit={(event) => void build(event)}><span className="vibe-refine-sparkle"><Sparkles size={16}/></span><label className="vibe-chat-sr" htmlFor="vibe-builder-revision">What should change?</label><input id="vibe-builder-revision" value={revision} onChange={(event) => setRevision(event.target.value)} placeholder="Ask for a change…" maxLength={1200} disabled={busy}/><button type="submit" disabled={busy || !revision.trim()} aria-label="Refine app">{busy ? <LoaderCircle size={15}/> : <ArrowRight size={15}/>}</button></form>
       </>}
       {error && <p className="vibe-builder-error" role="alert">{error}</p>}
@@ -116,7 +150,28 @@ function VibeBuilder() {
   </section>;
 }
 
-export default function VibeCodingCourse() {
+export default function VibeCodingCourse({ bookingSlot }: { bookingSlot: ReactNode }) {
+  const [sharedPreview, setSharedPreview] = useState<string | null>(null);
+
+  useEffect(() => {
+    const updatePreview = () => setSharedPreview(decodePreview());
+    updatePreview();
+    window.addEventListener("hashchange", updatePreview);
+    return () => window.removeEventListener("hashchange", updatePreview);
+  }, []);
+
+  if (sharedPreview) {
+    return (
+      <main className="vibe-course vibe-shared-preview">
+        <div className="vibe-shared-preview-heading">
+          <div><span className="vibe-section-kicker">MADE WITH CODEXSHEET AI</span><h1>A project built with AI.</h1><p>This is a shareable visual preview. The full source project can be downloaded from the builder.</p></div>
+          <button type="button" className="vibe-secondary-cta" onClick={() => { window.location.hash = ""; setSharedPreview(null); }}>Build your own <ArrowRight size={14}/></button>
+        </div>
+        <iframe title="Shared AI-generated project preview" sandbox="allow-scripts" srcDoc={sharedPreview}/>
+      </main>
+    );
+  }
+
   return (
     <main className="vibe-course">
       <section className="vibe-hero">
@@ -125,7 +180,7 @@ export default function VibeCodingCourse() {
           <h1>From “what if…”<br /><em>to a working app.</em></h1>
           <p className="vibe-hero-lede">You build a real first version while AI handles the repetitive coding and Aditya coaches you through the choices. No coding background needed.</p>
           <div className="vibe-hero-actions">
-            <a className="vibe-primary-cta" href={topmateSessionUrl} target="_blank" rel="noopener noreferrer">Book your ₹100 session <ArrowRight size={16} /></a>
+            <a className="vibe-primary-cta" href="#vibe-booking">Book your ₹199 session <ArrowRight size={16} /></a>
             <a className="vibe-secondary-cta" href="#vibe-session">See what we’ll build <ArrowDown size={15} /></a>
           </div>
           <div className="vibe-proof-row"><span><Check size={14} /> Beginner friendly</span><i /><span><Check size={14} /> Your idea, your app</span><i /><span><Check size={14} /> 1:1 with Aditya</span></div>
@@ -175,11 +230,20 @@ export default function VibeCodingCourse() {
         <div className="vibe-lesson-grid">{lessons.map(({ step, icon: Icon, title, body, topics }) => <article className="vibe-lesson" key={step}><span className="vibe-lesson-step">{step}</span><span className="vibe-lesson-icon"><Icon size={18}/></span><h3>{title}</h3><p>{body}</p><ul>{topics.map((topic) => <li key={topic}><Check size={12}/><span>{topic}</span></li>)}</ul></article>)}</div>
       </section>
 
-      <section className="vibe-bottom-cta">
-        <div><span className="vibe-section-kicker">START WITH YOUR IDEA</span><h2>Let’s build something <em>useful.</em></h2><p>Choose a slot on Topmate. Bring a laptop and a small idea you’d like to try.</p></div>
-        <a className="vibe-primary-cta" href={topmateSessionUrl} target="_blank" rel="noopener noreferrer">Book 1:1 · ₹100 <ArrowRight size={16}/></a>
+      <section className="vibe-booking" id="vibe-booking" aria-labelledby="vibe-booking-heading">
+        <div className="vibe-section-heading">
+          <span className="vibe-section-kicker">₹199 · 60 MINUTES · GOOGLE MEET</span>
+          <h2 id="vibe-booking-heading">Bring your idea. <em>Request a time.</em></h2>
+          <p>Pay with the existing Paytm QR and submit your UTR. Your preferred IST time is a request; Aditya will confirm the slot and email the Google Meet invite.</p>
+        </div>
+        {bookingSlot}
       </section>
-      <p className="vibe-booking-note">One-to-one session with Aditya Bakshi. Booking and payment are handled by Topmate.</p>
+
+      <section className="vibe-bottom-cta">
+        <div><span className="vibe-section-kicker">START WITH YOUR IDEA</span><h2>Let’s build something <em>useful.</em></h2><p>Request a time in the form above and bring a small idea you’d like to try.</p></div>
+        <a className="vibe-primary-cta" href="#vibe-booking">Book 1:1 · ₹199 <ArrowRight size={16}/></a>
+      </section>
+      <p className="vibe-booking-note">One-to-one Vibe Coding session with Aditya Bakshi. Your requested time is not confirmed until Aditya replies.</p>
     </main>
   );
 }

@@ -1,0 +1,602 @@
+[
+  {
+    "slide": 1,
+    "start": "00:00",
+    "duration_seconds": 60,
+    "chapter": "01 · शुरुआत और सही तरीका",
+    "topic": "ROADMAP",
+    "title": "एक घंटे का नक्शा",
+    "on_slide": "बुनियाद → पैटर्न → डेटा स्ट्रक्चर → इंटरव्यू अभ्यास",
+    "narration_hi": "इस वीडियो में हम JavaScript के साथ DSA सीखने का एक व्यावहारिक रास्ता बनाएँगे। लक्ष्य हर सवाल रटना नहीं है। लक्ष्य है सवाल को समझना, उपयोगी पैटर्न पहचानना और सही समाधान खुद लिख पाना। इसे एक ही बार में खत्म करने के बजाय chapters के साथ सीखें और हर pause में छोटा अभ्यास करें।"
+  },
+  {
+    "slide": 2,
+    "start": "01:00",
+    "duration_seconds": 60,
+    "chapter": "01 · शुरुआत और सही तरीका",
+    "topic": "ROADMAP",
+    "title": "सवाल पढ़ने का लूप",
+    "on_slide": "समस्या → छोटा उदाहरण → सीधा तरीका → बेहतर तरीका → प्रमाण → टेस्ट",
+    "narration_hi": "हर सवाल पर एक ही सीखने वाला लूप अपनाएँ। पहले prompt अपने शब्दों में समझाएँ। फिर छोटा input लेकर हाथ से उत्तर निकालें। सबसे सीधा तरीका लिखें, उसमें दोहराया जा रहा काम पहचानें, फिर बेहतर pattern चुनें। अंत में correctness, complexity और edge cases समझाएँ। यही प्रक्रिया interview में आपकी सोच साफ़ दिखाती है।"
+  },
+  {
+    "slide": 3,
+    "start": "02:00",
+    "duration_seconds": 60,
+    "chapter": "01 · शुरुआत और सही तरीका",
+    "topic": "ROADMAP",
+    "title": "JavaScript अभ्यास सेटअप",
+    "on_slide": "Node.js · console.log · functions · arrays · strings",
+    "narration_hi": "अभ्यास के लिए Node.js या browser console पर्याप्त है। एक function लिखें, input दें और console.log से output जाँचें। हर समस्या के लिए दो या तीन छोटे tests रखें: सामान्य मामला, खाली या न्यूनतम input, और boundary वाला मामला। Online judge का function signature ध्यान से पढ़ें; अपना मनपसंद input-output format मानकर न चलें।"
+  },
+  {
+    "slide": 4,
+    "start": "03:00",
+    "duration_seconds": 60,
+    "chapter": "01 · शुरुआत और सही तरीका",
+    "topic": "ROADMAP",
+    "title": "पहला लक्ष्य: नियमितता",
+    "on_slide": "रोज़ 60–90 मिनट · एक pattern · दो अच्छे सवाल · गलती नोट करें",
+    "narration_hi": "शुरुआत में रोज़ बहुत सारे सवाल करना ज़रूरी नहीं। एक pattern सीखें, एक आसान और एक मध्यम सवाल खुद हल करें, फिर गलती लिखें। अगर समाधान नहीं बनता, संकेत लेने के बाद editor बंद करके दोबारा लिखें। सात दिन बाद वही सवाल बिना देखे हल करना आपकी असली प्रगति का बेहतर माप है।"
+  },
+  {
+    "slide": 5,
+    "start": "04:00",
+    "duration_seconds": 60,
+    "chapter": "02 · JavaScript और complexity",
+    "topic": "FOUNDATIONS",
+    "title": "Array, string और object",
+    "on_slide": "Index आधारित access · immutable strings · object keys",
+    "narration_hi": "JavaScript में array index zero से शुरू होता है। Strings immutable हैं, इसलिए किसी character को सीधे बदलना संभव नहीं; नया string बनाना पड़ता है। Object साधारण key-value डेटा के लिए उपयोगी है। पहले ही दिन indexing, length, slice और mutation का व्यवहार छोटे console उदाहरणों से जाँचें।"
+  },
+  {
+    "slide": 6,
+    "start": "05:00",
+    "duration_seconds": 60,
+    "chapter": "02 · JavaScript और complexity",
+    "topic": "FOUNDATIONS",
+    "title": "Map और Set",
+    "on_slide": "Map: key → value · Set: unique values",
+    "narration_hi": "Map तब चुनें जब किसी key से count, index या दूसरी जानकारी जोड़नी हो। Set तब उपयोगी है जब membership पूछनी हो या duplicate हटाने हों। Object की तुलना में Map arbitrary key types और सीधा size देता है। सवाल के constraints और codebase style देखकर चुनाव करें; हर जगह एक ही structure न थोपें।"
+  },
+  {
+    "slide": 7,
+    "start": "06:00",
+    "duration_seconds": 60,
+    "chapter": "02 · JavaScript और complexity",
+    "topic": "FOUNDATIONS",
+    "title": "Big O का अर्थ",
+    "on_slide": "O(n) बनाम O(n²) · input दोगुना हो तो काम कितना बढ़ेगा?",
+    "narration_hi": "Big O बड़े input पर काम के बढ़ने का तरीका बताता है। एक pass अक्सर O(n), nested passes O(n²), और हर कदम पर आधा search space O(log n) होता है। Constants और छोटी terms हटाकर मुख्य वृद्धि देखते हैं। इसका उपयोग समाधान को समझने में करें, केवल complexity label बोलने में नहीं।"
+  },
+  {
+    "slide": 8,
+    "start": "07:00",
+    "duration_seconds": 60,
+    "chapter": "02 · JavaScript और complexity",
+    "topic": "FOUNDATIONS",
+    "title": "समय, जगह और JavaScript सावधानियाँ",
+    "on_slide": "Call stack · नई arrays · recursion depth · numeric precision",
+    "narration_hi": "Complexity में extra memory भी गिनें: Map, copied array और recursive call stack सब जगह लेते हैं। JavaScript Number सुरक्षित integer सीमा से बाहर सटीक नहीं रहता; बहुत बड़े integer के लिए constraints पढ़ें और ज़रूरत पर BigInt का नियम समझें। पहले correctness, फिर memory budget और runtime पर विचार करें।"
+  },
+  {
+    "slide": 9,
+    "start": "08:00",
+    "duration_seconds": 60,
+    "chapter": "03 · Arrays और strings",
+    "topic": "ARRAYS",
+    "title": "एक pass में क्या संभव है?",
+    "on_slide": "Minimum, maximum, sum, count और first match",
+    "narration_hi": "Array पर एक pass में minimum, maximum, sum या condition पूरी करने वाले elements की गिनती निकाली जा सकती है। पहले accumulator की शुरुआती value तय करें और फिर हर element के साथ उसे update करें। Empty array पर क्या लौटाना है, यह prompt से तय करें। छोटे array पर dry run से initialization जाँचें।"
+  },
+  {
+    "slide": 10,
+    "start": "09:00",
+    "duration_seconds": 60,
+    "chapter": "03 · Arrays और strings",
+    "topic": "ARRAYS",
+    "title": "In-place बदलाव",
+    "on_slide": "Swap · reverse · overwrite · अतिरिक्त array से बचें",
+    "narration_hi": "जब सवाल in-place बदलाव माँगे, तो नई array बनाए बिना indices से काम करें। Reverse करने में left और right से values swap करें और दोनों को अंदर बढ़ाएँ। ध्यान रखें कि input बदलने की अनुमति है या नहीं। Odd length में बीच का element अपनी जगह रहता है; दो उदाहरणों से इसे verify करें।"
+  },
+  {
+    "slide": 11,
+    "start": "10:00",
+    "duration_seconds": 60,
+    "chapter": "03 · Arrays और strings",
+    "topic": "ARRAYS",
+    "title": "Prefix sum",
+    "on_slide": "prefix[i] = पहले i elements का कुल",
+    "narration_hi": "Prefix sum से बार-बार पूछे जाने वाले range sum तेज़ होते हैं। prefix array में prefix[i] को पहले i elements का कुल रखें; फिर inclusive range l से r का sum prefix[r + 1] minus prefix[l] है। Off-by-one की गलती से बचने के लिए खाली prefix value zero रखें और छोटा trace बनाएँ।"
+  },
+  {
+    "slide": 12,
+    "start": "11:00",
+    "duration_seconds": 60,
+    "chapter": "03 · Arrays और strings",
+    "topic": "ARRAYS",
+    "title": "String पर अभ्यास",
+    "on_slide": "Character scan · normalize नियम · नया string बनाना",
+    "narration_hi": "String समस्या में पहले तय करें कि case, spaces और punctuation मायने रखते हैं या नहीं। फिर character scan करें या जरूरत के अनुसार normalized रूप बनाएँ। String जोड़ने की लागत भी बड़े input में मायने रख सकती है। Palindrome और character counting जैसे सवालों पर वही स्पष्ट नियम लागू करें जो prompt में दिए हैं।"
+  },
+  {
+    "slide": 13,
+    "start": "12:00",
+    "duration_seconds": 60,
+    "chapter": "04 · Hashing और two pointers",
+    "topic": "PATTERNS",
+    "title": "Frequency Map",
+    "on_slide": "कितनी बार? आखिरी index कहाँ? क्या पहले देखा है?",
+    "narration_hi": "जब सवाल पूछे कि कोई value कितनी बार आई, या पहले यह value देखी थी या नहीं, Map या Set का संकेत मिलता है। हर element पर count बढ़ाएँ या index store करें। Average lookup अक्सर constant time माना जाता है, पर space में stored unique values को गिनें।"
+  },
+  {
+    "slide": 14,
+    "start": "13:00",
+    "duration_seconds": 60,
+    "chapter": "04 · Hashing और two pointers",
+    "topic": "PATTERNS",
+    "title": "Two Sum: चुनाव समझें",
+    "on_slide": "Unsorted + original indices → Map · sorted → two pointers",
+    "narration_hi": "Two Sum में तरीका input पर निर्भर करता है। Unsorted array और original indices चाहिए तो चलते समय complement को Map में खोजें, फिर current value store करें। Sorted array में दोनों सिरों से sum देखकर pointer खिसकाएँ। Search को store से पहले करने पर एक ही element को दो बार इस्तेमाल करने की गलती नहीं होगी।"
+  },
+  {
+    "slide": 15,
+    "start": "14:00",
+    "duration_seconds": 60,
+    "chapter": "04 · Hashing और two pointers",
+    "topic": "PATTERNS",
+    "title": "Two pointers का invariant",
+    "on_slide": "Sorted क्रम से सुरक्षित रूप से candidate हटाएँ",
+    "narration_hi": "Sorted pair sum में अगर दोनों सिरों का sum target से छोटा है, तो बायाँ छोटा value हटाना सुरक्षित है; उसी बाएँ value के साथ कोई और दायाँ value भी sum को बड़ा नहीं करेगा। इसी तर्क से दूसरा pointer चुनते हैं। यह proof समझे बिना pointer update याद न करें।"
+  },
+  {
+    "slide": 16,
+    "start": "15:00",
+    "duration_seconds": 60,
+    "chapter": "04 · Hashing और two pointers",
+    "topic": "PATTERNS",
+    "title": "Duplicate और anagram",
+    "on_slide": "Set membership · character count · order की जरूरत जाँचें",
+    "narration_hi": "Duplicate detection के लिए Set में हर value जोड़ें; पहले से मौजूद हो तो duplicate मिल गया। Anagram में दोनों strings की लंबाई जाँचकर character counts बढ़ाएँ और घटाएँ। यदि केवल अंग्रेज़ी lowercase letters की गारंटी नहीं है, तो fixed-size alphabet array की धारणा सही नहीं होगी; prompt की character range पढ़ें।"
+  },
+  {
+    "slide": 17,
+    "start": "16:00",
+    "duration_seconds": 60,
+    "chapter": "05 · Sliding window और prefix patterns",
+    "topic": "WINDOWS",
+    "title": "Fixed-size window",
+    "on_slide": "पुराना हटाएँ, नया जोड़ें — O(n)",
+    "narration_hi": "आकार k की हर लगातार window का sum निकालने के लिए पहली window जोड़ें। आगे बढ़ते समय बाहर जाने वाला element घटाएँ और नया element जोड़ें। हर बार पूरी window दोबारा जोड़ना O(nk) हो सकता है; incremental update इसे O(n) करता है। k की वैधता और n से तुलना पहले जाँचें।"
+  },
+  {
+    "slide": 18,
+    "start": "17:00",
+    "duration_seconds": 60,
+    "chapter": "05 · Sliding window और prefix patterns",
+    "topic": "WINDOWS",
+    "title": "Variable window",
+    "on_slide": "Right बढ़ाओ · condition सही हो तो left छोटा करो",
+    "narration_hi": "Variable sliding window में right बढ़ाकर window में data जोड़ते हैं। जब condition पूरी हो, answer update करके left बढ़ाते हैं ताकि सबसे छोटी या बेहतर valid window मिले। यह तकनीक तभी सीधे काम करती है जब condition का monotonic व्यवहार सही हो। Positive numbers का sum इसका आम उदाहरण है।"
+  },
+  {
+    "slide": 19,
+    "start": "18:00",
+    "duration_seconds": 60,
+    "chapter": "05 · Sliding window और prefix patterns",
+    "topic": "WINDOWS",
+    "title": "Negative numbers का जाल",
+    "on_slide": "Window sum अब monotonic नहीं — prefix sum सोचें",
+    "narration_hi": "अगर array में negative values हों, तो left बढ़ाने से sum हमेशा कम नहीं होता। इसलिए positive-number वाला shrink-while-valid तरीका विफल हो सकता है। पहले monotonicity जाँचें। सामान्य subarray sum बराबर k के लिए prefix sum और frequency Map का उपयोग किया जा सकता है।"
+  },
+  {
+    "slide": 20,
+    "start": "19:00",
+    "duration_seconds": 60,
+    "chapter": "05 · Sliding window और prefix patterns",
+    "topic": "WINDOWS",
+    "title": "Longest unique substring",
+    "on_slide": "Set/Map से duplicate हटाएँ · left पीछे न जाए",
+    "narration_hi": "सबसे लंबी substring जिसमें character दोहराए नहीं, उसके लिए sliding window में Map आखिरी index रख सकता है। Duplicate मिलने पर left को max of current left और last index plus one पर ले जाएँ। max जरूरी है ताकि left कभी पीछे न जाए। हर character को सीमित बार process करने से कुल समय linear रहता है।"
+  },
+  {
+    "slide": 21,
+    "start": "20:00",
+    "duration_seconds": 60,
+    "chapter": "06 · Sorting, binary search और intervals",
+    "topic": "SEARCH",
+    "title": "Sort करने से पहले",
+    "on_slide": "क्या output order मायने रखता है? क्या original index चाहिए?",
+    "narration_hi": "Sorting कई समस्याओं को आसान बनाती है, लेकिन input का क्रम बदल देती है। तय करें कि original array बदलना ठीक है या copy चाहिए, और क्या original indices लौटाने हैं। Numbers के लिए JavaScript comparator स्पष्ट लिखें: a minus b। Default sort lexicographic हो सकता है।"
+  },
+  {
+    "slide": 22,
+    "start": "21:00",
+    "duration_seconds": 60,
+    "chapter": "06 · Sorting, binary search और intervals",
+    "topic": "SEARCH",
+    "title": "Binary search का boundary अर्थ",
+    "on_slide": "एक invariant चुनें · inclusive या half-open interval",
+    "narration_hi": "Binary search में सबसे आम bug loop का नहीं, boundary की परिभाषा का होता है। पहले तय करें कि search interval inclusive है या half-open, और कौन-सा हिस्सा अभी candidate है। फिर mid निकालें, condition के आधार पर interval घटाएँ, और duplicate values वाले test से first या last occurrence जाँचें।"
+  },
+  {
+    "slide": 23,
+    "start": "22:00",
+    "duration_seconds": 60,
+    "chapter": "06 · Sorting, binary search और intervals",
+    "topic": "SEARCH",
+    "title": "Answer पर binary search",
+    "on_slide": "Feasible(x) monotonic होना ज़रूरी है",
+    "narration_hi": "कभी उत्तर की जगह candidate क्षमता पर binary search कर सकते हैं। पहले feasible function बनाएँ और साबित करें कि यदि x feasible है तो कौन-सी दिशा में values भी feasible रहेंगी। फिर सही bounds चुनें। Monotonicity का proof न हो, तो binary search सिर्फ अनुमान बन जाएगी।"
+  },
+  {
+    "slide": 24,
+    "start": "23:00",
+    "duration_seconds": 60,
+    "chapter": "06 · Sorting, binary search और intervals",
+    "topic": "SEARCH",
+    "title": "Intervals merge करना",
+    "on_slide": "Sort by start · overlap पर end बढ़ाएँ",
+    "narration_hi": "Intervals को merge करने के लिए start time पर sort करें। फिर पिछले merged interval से तुलना करें: overlap हो तो end को बड़ा करें, नहीं तो नया interval जोड़ें। Boundary पर touching intervals merge होंगे या नहीं, यह सवाल की शर्त है। Empty list और nested intervals के tests जोड़ें।"
+  },
+  {
+    "slide": 25,
+    "start": "24:00",
+    "duration_seconds": 60,
+    "chapter": "07 · Recursion और backtracking",
+    "topic": "RECURSION",
+    "title": "Recursion के तीन हिस्से",
+    "on_slide": "Base case · छोटा subproblem · return value",
+    "narration_hi": "हर recursive function के लिए base case, छोटा subproblem और return value बोलकर स्पष्ट करें। Base case न हो तो recursion रुकती नहीं। हर call में input सचमुच छोटा होना चाहिए। Call stack भी memory है, इसलिए बहुत गहरी recursion पर JavaScript stack सीमा का जोखिम जाँचें।"
+  },
+  {
+    "slide": 26,
+    "start": "25:00",
+    "duration_seconds": 60,
+    "chapter": "07 · Recursion और backtracking",
+    "topic": "RECURSION",
+    "title": "Subsets",
+    "on_slide": "हर item पर शामिल करें या छोड़ें",
+    "narration_hi": "Subsets बनाने में हर position पर दो विकल्प हैं: element लें या छोड़ें। Recursion tree में depth n और संभावित उत्तर 2 की power n होते हैं। इसलिए output ही exponential है। छोटी array पर tree बनाकर देखें कि empty subset और पूरी array दोनों शामिल हैं या नहीं।"
+  },
+  {
+    "slide": 27,
+    "start": "26:00",
+    "duration_seconds": 60,
+    "chapter": "07 · Recursion और backtracking",
+    "topic": "RECURSION",
+    "title": "Permutations और visited state",
+    "on_slide": "चुनो · recurse करो · undo करो",
+    "narration_hi": "Permutations में हर step पर unused choice चुनें, आगे recurse करें, फिर choice undo करें। इस undo को backtracking कहते हैं। Mutable path इस्तेमाल करते समय उत्तर में copy रखें, नहीं तो बाद के बदलाव पुराने result को भी बदल सकते हैं। Duplicate values हों तो duplicate permutations रोकने की शर्त जोड़ें।"
+  },
+  {
+    "slide": 28,
+    "start": "27:00",
+    "duration_seconds": 60,
+    "chapter": "07 · Recursion और backtracking",
+    "topic": "RECURSION",
+    "title": "Pruning और complexity",
+    "on_slide": "शर्त टूटते ही शाखा रोकें · correctness बनाए रखें",
+    "narration_hi": "Pruning का अर्थ है ऐसी branch रोक देना जो उत्तर तक पहुँच ही नहीं सकती। यह runtime घटा सकती है, मगर pruning condition का proof ज़रूरी है। Worst case फिर भी exponential हो सकता है। Constraints, result count और recursion depth के आधार पर तय करें कि backtracking व्यावहारिक है या नहीं।"
+  },
+  {
+    "slide": 29,
+    "start": "28:00",
+    "duration_seconds": 60,
+    "chapter": "08 · Linked list, stack और queue",
+    "topic": "LINEAR STRUCTURES",
+    "title": "Linked list pointers",
+    "on_slide": "head · current · next · null",
+    "narration_hi": "Linked list में index से तेज़ access नहीं मिलता; आप node से node चलते हैं। Reverse करते समय previous, current और next तीन references संभालें। हर iteration में next पहले save करें, फिर link पलटें। Empty list, single node और दो nodes वाले cases से pointer logic जाँचें।"
+  },
+  {
+    "slide": 30,
+    "start": "29:00",
+    "duration_seconds": 60,
+    "chapter": "08 · Linked list, stack और queue",
+    "topic": "LINEAR STRUCTURES",
+    "title": "Fast और slow pointers",
+    "on_slide": "Cycle detection · middle node · सुरक्षित movement",
+    "narration_hi": "Fast और slow pointers अलग गति से चलाकर linked list का middle या cycle खोज सकते हैं। Cycle में fast pointer हर कदम पर slow से दूरी बदलता है और अंततः मिलता है। Null check का क्रम सुरक्षित रखें: fast और fast.next उपलब्ध हों तभी दो कदम बढ़ाएँ।"
+  },
+  {
+    "slide": 31,
+    "start": "30:00",
+    "duration_seconds": 60,
+    "chapter": "08 · Linked list, stack और queue",
+    "topic": "LINEAR STRUCTURES",
+    "title": "Stack: आखिरी आया, पहले निकला",
+    "on_slide": "括号 matching · undo · monotonic stack",
+    "narration_hi": "Stack का नियम है आखिरी आया, पहले निकलेगा। Bracket matching में opening bracket push करें और closing bracket पर सही pair pop करें। Empty stack या गलत प्रकार का bracket मिलना तुरंत failure है। JavaScript array के push और pop इस pattern के लिए सरल विकल्प हैं।"
+  },
+  {
+    "slide": 32,
+    "start": "31:00",
+    "duration_seconds": 60,
+    "chapter": "08 · Linked list, stack और queue",
+    "topic": "LINEAR STRUCTURES",
+    "title": "Queue और deque",
+    "on_slide": "BFS · FIFO · front हटाने की लागत समझें",
+    "narration_hi": "Queue पहले आए item को पहले निकालती है, इसलिए BFS में काम आती है। JavaScript array से बार-बार shift करना बड़े input पर महँगा हो सकता है; head index आगे बढ़ाएँ या उपयुक्त deque structure लें। Queue खाली होने की शर्त और level traversal में size snapshot का अर्थ समझें।"
+  },
+  {
+    "slide": 33,
+    "start": "32:00",
+    "duration_seconds": 60,
+    "chapter": "09 · Trees और heaps",
+    "topic": "TREES",
+    "title": "Tree traversal",
+    "on_slide": "DFS: preorder/inorder/postorder · BFS: level order",
+    "narration_hi": "Tree में DFS recursive या explicit stack से और level order queue से किया जा सकता है। Preorder में node पहले, inorder में बीच में, postorder में अंत में process होता है। Binary Search Tree का inorder traversal sorted values देता है, बशर्ते BST property बनी हो।"
+  },
+  {
+    "slide": 34,
+    "start": "33:00",
+    "duration_seconds": 60,
+    "chapter": "09 · Trees और heaps",
+    "topic": "TREES",
+    "title": "Recursive tree सोच",
+    "on_slide": "हर node का उत्तर उसके बच्चों के उत्तर से बनाएँ",
+    "narration_hi": "Tree recursion में पूछें: इस node से क्या जानकारी चाहिए, और left तथा right child से क्या लौटेगा? Height के लिए बच्चों की heights लें और एक जोड़ें। Null node का base result तय करें। यही छोटा contract कई tree समस्याओं को साफ़ बनाता है।"
+  },
+  {
+    "slide": 35,
+    "start": "34:00",
+    "duration_seconds": 60,
+    "chapter": "09 · Trees और heaps",
+    "topic": "TREES",
+    "title": "BST और boundary cases",
+    "on_slide": "Left < node < right · duplicates का नियम तय करें",
+    "narration_hi": "BST validation में केवल parent से तुलना काफी नहीं; हर node को पूरी ancestor range के भीतर होना चाहिए। Lower और upper bounds पास करें। Duplicate values कहाँ जाएँगी, यह implementation के नियम पर निर्भर है। Empty tree और एक node वाले tree का व्यवहार भी लिखें।"
+  },
+  {
+    "slide": 36,
+    "start": "35:00",
+    "duration_seconds": 60,
+    "chapter": "09 · Trees और heaps",
+    "topic": "TREES",
+    "title": "Heap और priority queue",
+    "on_slide": "Min/max का सबसे अच्छा element जल्दी निकालें",
+    "narration_hi": "Heap तब उपयोगी है जब बार-बार सबसे छोटा या बड़ा element चाहिए। JavaScript में built-in priority queue हर वातावरण में नहीं होती, इसलिए interview में छोटा binary heap लागू करना पड़ सकता है। Push और pop के sift-up तथा sift-down steps का अभ्यास करें; सामान्यतः दोनों O(log n) हैं।"
+  },
+  {
+    "slide": 37,
+    "start": "36:00",
+    "duration_seconds": 60,
+    "chapter": "10 · Graphs और traversal",
+    "topic": "GRAPHS",
+    "title": "Graph representation",
+    "on_slide": "Adjacency list · directed/undirected · weighted/unweighted",
+    "narration_hi": "Graph में vertices और edges होते हैं। Sparse graph के लिए adjacency list memory बचाती है; matrix में edge lookup सरल पर space O(V²) होता है। हर edge जोड़ते समय तय करें graph directed है या undirected, और weight की जरूरत है या नहीं।"
+  },
+  {
+    "slide": 38,
+    "start": "37:00",
+    "duration_seconds": 60,
+    "chapter": "10 · Graphs और traversal",
+    "topic": "GRAPHS",
+    "title": "BFS और DFS",
+    "on_slide": "Visited set · connected components · shortest unweighted path",
+    "narration_hi": "BFS queue से layer by layer चलता है और unweighted graph में shortest edge-count path देता है। DFS stack या recursion से reachability और components खोजता है। Visited mark करने का समय अहम है; node को queue में डालते समय mark करने से duplicate enqueue घटता है।"
+  },
+  {
+    "slide": 39,
+    "start": "38:00",
+    "duration_seconds": 60,
+    "chapter": "10 · Graphs और traversal",
+    "topic": "GRAPHS",
+    "title": "Cycle और topological order",
+    "on_slide": "Directed cycle · indegree · DAG",
+    "narration_hi": "Dependency ordering के लिए topological sort तभी संभव है जब graph directed acyclic graph हो। Kahn algorithm में zero-indegree nodes queue में रखें और outgoing edges हटाएँ। Process हुए nodes की संख्या V से कम हो तो cycle है। यह course prerequisites और build tasks जैसे कामों में उपयोगी है।"
+  },
+  {
+    "slide": 40,
+    "start": "39:00",
+    "duration_seconds": 60,
+    "chapter": "10 · Graphs और traversal",
+    "topic": "GRAPHS",
+    "title": "Weighted path की शुरुआत",
+    "on_slide": "Nonnegative weights → Dijkstra · stale heap entries छोड़ें",
+    "narration_hi": "Weighted shortest path में algorithm चुनने से पहले weights देखें। Nonnegative weights पर Dijkstra उपयोगी है; हर बार सबसे कम tentative distance वाला node निकालें और पड़ोसियों को relax करें। Heap में पुरानी distance entry आ सकती है, इसलिए pop पर current best से तुलना करके stale entry छोड़ें।"
+  },
+  {
+    "slide": 41,
+    "start": "40:00",
+    "duration_seconds": 60,
+    "chapter": "11 · Dynamic programming",
+    "topic": "DP",
+    "title": "DP कब पहचानें?",
+    "on_slide": "Overlapping subproblems + reusable state",
+    "narration_hi": "Dynamic programming तब उपयोगी होती है जब समस्या के subproblems बार-बार आते हैं और उनका उत्तर reuse किया जा सकता है। पहले state को एक वाक्य में परिभाषित करें। फिर recurrence, base case और evaluation order तय करें। केवल recursion दिखने से समस्या DP नहीं बन जाती।"
+  },
+  {
+    "slide": 42,
+    "start": "41:00",
+    "duration_seconds": 60,
+    "chapter": "11 · Dynamic programming",
+    "topic": "DP",
+    "title": "Memoization बनाम tabulation",
+    "on_slide": "Top-down cache · bottom-up table",
+    "narration_hi": "Memoization recursive solution के साथ computed states cache करती है। Tabulation छोटे states से बड़े states की ओर table भरती है। जिस state की जरूरत ही न पड़े, top-down उसे छोड़ सकता है; bottom-up में iteration order अधिक स्पष्ट हो सकता है। दोनों में state count और प्रति-state काम से complexity निकालें।"
+  },
+  {
+    "slide": 43,
+    "start": "42:00",
+    "duration_seconds": 60,
+    "chapter": "11 · Dynamic programming",
+    "topic": "DP",
+    "title": "Grid और one-dimensional DP",
+    "on_slide": "dp[i] किसका उत्तर है? किन states पर निर्भर है?",
+    "narration_hi": "Grid paths में dp[row][col] तक पहुँचने के तरीकों की संख्या ऊपर और बाएँ से आ सकती है। शुरुआत, obstacles और boundaries के base cases स्पष्ट करें। यदि हर row केवल पिछली row पर निर्भर हो, memory कम की जा सकती है। Update order बदलने से dependency न टूटे।"
+  },
+  {
+    "slide": 44,
+    "start": "43:00",
+    "duration_seconds": 60,
+    "chapter": "11 · Dynamic programming",
+    "topic": "DP",
+    "title": "Knapsack और LIS की दिशा",
+    "on_slide": "एक बार चुनना बनाम कई बार चुनना · constraints पढ़ें",
+    "narration_hi": "0/1 knapsack में item एक बार लिया जाता है, इसलिए compressed capacity को नीचे की ओर iterate करें। Unbounded version में दिशा अलग हो सकती है। LIS के O(n log n) तरीके में tails array वास्तविक subsequence नहीं, बल्कि न्यूनतम tail values रखता है। पहले सही variant पहचानें।"
+  },
+  {
+    "slide": 45,
+    "start": "44:00",
+    "duration_seconds": 60,
+    "chapter": "12 · Greedy और advanced patterns",
+    "topic": "ADVANCED",
+    "title": "Greedy कब सही है?",
+    "on_slide": "Local choice के साथ correctness argument चाहिए",
+    "narration_hi": "Greedy में हर कदम पर local best choice लेते हैं, लेकिन यह अपने आप global optimum नहीं देता। Exchange argument, cut property या problem का स्पष्ट proof चाहिए। Interval scheduling में finish time के अनुसार जल्दी खत्म होने वाली activity चुनने का कारण समझें।"
+  },
+  {
+    "slide": 46,
+    "start": "45:00",
+    "duration_seconds": 60,
+    "chapter": "12 · Greedy और advanced patterns",
+    "topic": "ADVANCED",
+    "title": "Monotonic stack और deque",
+    "on_slide": "Next greater · window maximum · हर item सीमित बार",
+    "narration_hi": "Next greater element के लिए decreasing monotonic stack रखें। छोटा नया element पुराने candidates को resolve कर सकता है। Sliding window maximum के लिए deque से छोटे candidates हटाएँ और बाहर निकल चुके indices निकालें। हर index सीमित बार जुड़ता और हटता है, इसलिए कुल काम linear है।"
+  },
+  {
+    "slide": 47,
+    "start": "46:00",
+    "duration_seconds": 60,
+    "chapter": "12 · Greedy और advanced patterns",
+    "topic": "ADVANCED",
+    "title": "Union-Find",
+    "on_slide": "find · union · path compression · component count",
+    "narration_hi": "Disjoint Set Union अलग connected components को track करता है। Find representative देता है, union दो sets मिलाता है। Path compression और union by size साथ रखें। Kruskal MST में edge तभी लें जब endpoints के representatives अलग हों; इससे cycle नहीं बनेगी।"
+  },
+  {
+    "slide": 48,
+    "start": "47:00",
+    "duration_seconds": 60,
+    "chapter": "12 · Greedy और advanced patterns",
+    "topic": "ADVANCED",
+    "title": "Trie और bit basics",
+    "on_slide": "Prefix search · XOR · bitwise operator का domain",
+    "narration_hi": "Trie common prefixes साझा करके prefix search और word dictionary में मदद करता है, पर memory खर्च गिनें। Bit manipulation में AND, OR, XOR और shift का अभ्यास करें। JavaScript के bitwise operators 32-bit conversion करते हैं; बड़े integer या अलग constraints में यह सीमा महत्वपूर्ण है।"
+  },
+  {
+    "slide": 49,
+    "start": "48:00",
+    "duration_seconds": 60,
+    "chapter": "13 · Interview problem solving",
+    "topic": "INTERVIEWS",
+    "title": "पहले clarification",
+    "on_slide": "Input range · duplicates · mutation · output contract",
+    "narration_hi": "Interview में code लिखने से पहले constraints, duplicates, empty input और output format पर clarification लें। बताएँ कि input mutate होगा या नहीं और कौन-सी assumptions हैं। फिर छोटा उदाहरण चलाएँ। इससे गलत algorithm पर जल्दी code लिखने के बजाय समस्या की सही परिभाषा मिलती है।"
+  },
+  {
+    "slide": 50,
+    "start": "49:00",
+    "duration_seconds": 60,
+    "chapter": "13 · Interview problem solving",
+    "topic": "INTERVIEWS",
+    "title": "Approach बोलकर दिखाएँ",
+    "on_slide": "Brute force → bottleneck → pattern → invariant",
+    "narration_hi": "अपना brute-force तरीका पहले संक्षेप में बताइए, फिर उसकी complexity और bottleneck पहचानिए। उसके बाद बेहतर pattern प्रस्तावित करें और invariant समझाएँ। Interviewer को आपकी reasoning दिखाई देनी चाहिए। अगर hint मिले, तो नई दिशा को अपने शब्दों में दोहराकर पुष्टि करें।"
+  },
+  {
+    "slide": 51,
+    "start": "50:00",
+    "duration_seconds": 60,
+    "chapter": "13 · Interview problem solving",
+    "topic": "INTERVIEWS",
+    "title": "Implementation और tests",
+    "on_slide": "साफ़ नाम · छोटे helpers · boundary tests",
+    "narration_hi": "Code लिखते समय variable names से भूमिका स्पष्ट रखें। Loop के बाद empty case, duplicates, smallest input और boundary conditions जाँचें। JavaScript में undefined access, off-by-one और numeric comparator जैसी आम गलतियाँ देखें। पहले चलने वाला सरल solution लिखें, फिर आवश्यकता पर optimize करें।"
+  },
+  {
+    "slide": 52,
+    "start": "51:00",
+    "duration_seconds": 60,
+    "chapter": "13 · Interview problem solving",
+    "topic": "INTERVIEWS",
+    "title": "Complexity और trade-off",
+    "on_slide": "किस समय का? किस अतिरिक्त memory का? क्यों?",
+    "narration_hi": "अंत में time और space complexity को input variables के संदर्भ में समझाएँ। बताइए कि memory किस structure में रखी है और कौन-सी assumption average-case है। अगर बेहतर asymptotic समाधान नहीं है, तो यह भी साफ़ कहें। ईमानदार trade-off, बिना proof के complexity claim से बेहतर है।"
+  },
+  {
+    "slide": 53,
+    "start": "52:00",
+    "duration_seconds": 60,
+    "chapter": "14 · 30-दिन की अध्ययन योजना",
+    "topic": "STUDY PLAN",
+    "title": "सप्ताह 1: बुनियाद",
+    "on_slide": "JavaScript refresh · Big O · arrays · strings · hashing",
+    "narration_hi": "पहले सप्ताह में JavaScript syntax, arrays, strings, Map, Set और Big O पर ध्यान दें। हर दिन एक pattern पढ़ें और दो सवाल करें। गलतियों की छोटी log रखें: समस्या समझने में गलती, boundary bug, या complexity की गलत धारणा। सप्ताह के अंत में बिना notes के दो पुराने सवाल हल करें।"
+  },
+  {
+    "slide": 54,
+    "start": "53:00",
+    "duration_seconds": 60,
+    "chapter": "14 · 30-दिन की अध्ययन योजना",
+    "topic": "STUDY PLAN",
+    "title": "सप्ताह 2: pointers और search",
+    "on_slide": "Two pointers · sliding window · prefix sum · binary search",
+    "narration_hi": "दूसरे सप्ताह में two pointers, fixed और variable windows, prefix sums और binary search करें। हर pattern के लिए यह भी लिखें कि वह किन शर्तों पर लागू नहीं होता। उदाहरण के लिए negative values window की monotonicity तोड़ सकती हैं। हर दूसरे दिन पुराने सवालों का timed revision करें।"
+  },
+  {
+    "slide": 55,
+    "start": "54:00",
+    "duration_seconds": 60,
+    "chapter": "14 · 30-दिन की अध्ययन योजना",
+    "topic": "STUDY PLAN",
+    "title": "सप्ताह 3: structures",
+    "on_slide": "Recursion · linked list · stack · queue · trees · graphs",
+    "narration_hi": "तीसरे सप्ताह में recursion, linked lists, stack, queue, trees और graph traversal जोड़ें। एक traversal खुद implement करें और state को कागज पर trace करें। केवल solution देखने के बजाय पहले 20 मिनट प्रयास करें, फिर hint लें, और अंत में code बंद करके दोबारा लिखें।"
+  },
+  {
+    "slide": 56,
+    "start": "55:00",
+    "duration_seconds": 60,
+    "chapter": "14 · 30-दिन की अध्ययन योजना",
+    "topic": "STUDY PLAN",
+    "title": "सप्ताह 4: DP और interviews",
+    "on_slide": "DP · greedy · mixed sets · mock interview · revision",
+    "narration_hi": "चौथे सप्ताह में DP, greedy और mixed-pattern practice करें। तीन mock interviews रिकॉर्ड या मित्र के साथ करें। हर mock के बाद अपनी communication, edge cases और complexity explanation पर feedback लें। आखिरी दिनों में नए कठिन विषय शुरू करने के बजाय गलत हुए सवालों और core templates को revise करें।"
+  },
+  {
+    "slide": 57,
+    "start": "56:00",
+    "duration_seconds": 60,
+    "chapter": "15 · समापन और आगे का कदम",
+    "topic": "NEXT STEPS",
+    "title": "सवालों की संख्या नहीं, सीख",
+    "on_slide": "Pattern पहचानें · proof समझें · spaced revision करें",
+    "narration_hi": "कितने सवाल हल किए, यह उपयोगी metric है लेकिन पूरी कहानी नहीं। क्या आप pattern पहचान सकते हैं? क्या अपना approach समझा सकते हैं? क्या एक सप्ताह बाद सवाल दोबारा हल कर सकते हैं? इन्हीं checks से तैयारी मजबूत होती है। हर गलती को अगली बार के लिए स्पष्ट नियम में बदलें।"
+  },
+  {
+    "slide": 58,
+    "start": "57:00",
+    "duration_seconds": 60,
+    "chapter": "15 · समापन और आगे का कदम",
+    "topic": "NEXT STEPS",
+    "title": "अपनी DSA sheet बनाएँ",
+    "on_slide": "Topic · pattern · problem · mistake · revisit date",
+    "narration_hi": "एक साधारण sheet रखें: topic, pattern, समस्या का नाम, अपनी गलती और अगली revision date। हर सवाल के पूरे code की जगह मुख्य insight लिखें। Revision पर पहले insight छिपाएँ और खुद हल करें। इस तरह आपकी personal sheet random question bank नहीं, सीखने का नक्शा बन जाएगी।"
+  },
+  {
+    "slide": 59,
+    "start": "58:00",
+    "duration_seconds": 60,
+    "chapter": "15 · समापन और आगे का कदम",
+    "topic": "NEXT STEPS",
+    "title": "अगले अभ्यास की चुनौती",
+    "on_slide": "आज: Two Sum · कल: Longest unique substring",
+    "narration_hi": "अभी अभ्यास के लिए दो सवाल चुनें: Two Sum और longest substring without repeating characters। पहले बिना timer के reasoning लिखें, फिर JavaScript में implement करें। Map या sliding window क्यों चुना, यह बताइए। Complexity और empty input भी शामिल करें। उत्तर देखने से पहले कम से कम एक ठोस प्रयास करें।"
+  },
+  {
+    "slide": 60,
+    "start": "59:00",
+    "duration_seconds": 60,
+    "chapter": "15 · समापन और आगे का कदम",
+    "topic": "NEXT STEPS",
+    "title": "अंतिम checklist",
+    "on_slide": "समझो · मॉडल बनाओ · code करो · test करो · revise करो",
+    "narration_hi": "आपका roadmap तैयार है। हर समस्या पर input समझें, सरल model बनाएँ, pattern चुनें, correctness का कारण दें, code और tests लिखें, फिर complexity बताएँ। अटकना सीखने का हिस्सा है; बिना सोचे समाधान याद करना नहीं। नियमित अभ्यास करें, अपनी गलतियों पर लौटें, और JavaScript में DSA को छोटे कदमों से मजबूत बनाएँ।"
+  }
+]

@@ -1,6 +1,6 @@
 import { setUiLanguage, uiLanguages, useT, useUiLanguage } from "./i18n";
 
-export default function LanguagePicker({ placement }: { placement: "sidebar" | "footer" }) {
+export default function LanguagePicker({ placement }: { placement: "sidebar" | "footer" | "navbar" }) {
   const lang = useUiLanguage();
   const tr = useT();
 
@@ -14,7 +14,7 @@ export default function LanguagePicker({ placement }: { placement: "sidebar" | "
       >
         {uiLanguages.map((option) => (
           <option key={option.id} value={option.id}>
-            {option.native} · {option.english}
+            {placement === "navbar" ? option.english : `${option.native} · ${option.english}`}
           </option>
         ))}
       </select>

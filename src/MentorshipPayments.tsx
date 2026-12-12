@@ -77,6 +77,7 @@ function productPath(plan: string): string | null {
   if (plan === "codexsheet-pass") return "/learn/dsa/voice";
   if (plan === "javascript-course") return "/learn/dsa";
   if (plan === "dsa450") return "/dsa-450/practice";
+  if (plan === "vibe-coding-session") return "/mentees";
   if (plan === "family" || plan === "dsa250") return "/problems";
   if (plan === "interview-research") return "/interviews";
   if (plan === "roadmap") return "/roadmap";
@@ -89,6 +90,7 @@ function productEntitlement(plan: string): ProductId | null {
   if (plan === "codexsheet-pass") return "codexsheet-pass";
   if (plan === "javascript-course") return "javascript-course";
   if (plan === "dsa450") return "dsa450";
+  if (plan === "vibe-coding-session") return "vibe-coding-session";
   if (plan === "family") return "dsa250";
   if (plan === "dsa250" || plan === "interview-research" || plan === "roadmap" || plan === "patterns" || plan === "battle" || plan === "session") return plan;
   return null;
@@ -96,6 +98,9 @@ function productEntitlement(plan: string): ProductId | null {
 
 /** What a confirmed claim gives you, written from the row rather than the card. */
 function openedLine(plan: string, amount: number): string {
+  if (plan === "vibe-coding-session") {
+    return `Your ${rupees(amount)} Vibe Coding booking is recorded. Aditya will confirm your requested slot and send the Google Meet invite; keep your Paytm receipt.`;
+  }
   const bought = productById(plan);
   const rail = bought ? railLabel(bought) : "";
   const what = bought ? `${rail[0].toUpperCase()}${rail.slice(1)} is open now` : "Aditya will open it for you personally";
@@ -110,7 +115,15 @@ function usePlatform() {
 }
 
 /** The four steps, with the chosen product and its exact figure named in the first. */
-function flowSteps(productName: string, price: number) {
+function flowSteps(productName: string, price: number, sessionCheckout: boolean) {
+  if (sessionCheckout) {
+    return [
+      { title: "Request a time", body: "Choose a preferred date and time in IST. It is a request, not a confirmed appointment; Aditya will confirm the slot." },
+      { title: `Pay ${rupees(price)} on Paytm`, body: "Scan the existing Paytm QR, enter the exact amount, and put your reference code in the payment note." },
+      { title: "Send your UTR and idea", body: "Submit the Paytm transaction reference and a short description of what you want to build." },
+      { title: "Get your Meet invite", body: "After checking the payment and confirming a suitable time, Aditya will email your Google Meet details." },
+    ];
+  }
   return [
     { title: "Pick one product", body: `${productName} has one price - ${rupees(price)} - so there is nothing to work out. What the card says is exactly what the server accepts.` },
     { title: "Pay it on his Paytm QR", body: "The code carries his UPI id and nothing else, so type the figure in the Paytm app yourself, or tap the button, which puts it in the UPI intent for you. Put your reference code in the note: that note is what makes the entry findable on his statement." },
@@ -124,6 +137,8 @@ export default function MentorshipPayments({
   userName = "",
   userEmail = "",
   initialProduct = "codexsheet-pass" as ProductId,
+  sessionCheckout = false,
+  singleOffer,
   unlocks: fromApp,
   signInSlot = null,
 }: {
@@ -132,6 +147,10 @@ export default function MentorshipPayments({
   userEmail?: string;
   /** Which card is chosen when the page opens - a lock panel sets this. */
   initialProduct?: ProductId;
+  /** Renders the dedicated Vibe Coding booking flow without changing other offers. */
+  sessionCheckout?: boolean;
+  /** Keeps the page focused on one product while preserving other checkout entry points. */
+  singleOffer?: ProductId;
   /** App reads the ledger for the gates already; the checkout reads its own when handed none. */
   unlocks?: Unlocks;
   /** Sign-in and sign-up actions shown when a claim must be connected to an account. */
@@ -139,7 +158,9 @@ export default function MentorshipPayments({
 }) {
   const own = useUnlocks(fromApp ? null : (userId ?? null));
   const entitlements = fromApp ?? own;
-  const [productId, setProductId] = useState<ProductId>(() => initialCheckoutProduct(initialProduct));
+  const [productId, setProductId] = useState<ProductId>(() => sessionCheckout
+    ? initialProduct
+    : singleOffer ?? initialCheckoutProduct(initialProduct));
   const product = productById(productId) ?? productById("codexsheet-pass")!;
   const [reference, setReference] = useState(() => initialReference(product));
   const [superseded, setSuperseded] = useState("");
@@ -147,6 +168,8 @@ export default function MentorshipPayments({
   const [buyerContact, setBuyerContact] = useState(userEmail);
   const [paytmReference, setPaytmReference] = useState("");
   const [note, setNote] = useState("");
+  const [preferredDate, setPreferredDate] = useState("");
+  const [preferredTime, setPreferredTime] = useState("");
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState<{ ok: boolean; message: string } | null>(() => initialSavedClaim(product.id, Boolean(userId)));
   const [copied, setCopied] = useState<string | null>(null);
@@ -269,11 +292,26 @@ export default function MentorshipPayments({
   async function submit() {
     if (!buyerName.trim()) { setSaved({ ok: false, message: "Add your name so Aditya knows who to schedule." }); return; }
     if (!buyerContact.trim()) { setSaved({ ok: false, message: "Add an email or phone so the product can be opened for you." }); return; }
+    if (sessionCheckout && (!preferredDate || !preferredTime)) {
+      setSaved({ ok: false, message: "Choose a preferred date and time in IST. Aditya will confirm the slot separately." });
+      return;
+    }
+    if (sessionCheckout) {
+      const requestedTime = new Date(`${preferredDate}T${preferredTime}:00+05:30`);
+      if (Number.isNaN(requestedTime.getTime()) || requestedTime.getTime() <= Date.now()) {
+        setSaved({ ok: false, message: "Choose a future date and time in IST." });
+        return;
+      }
+    }
     if (!utrValid(paytmReference)) {
       setSaved({ ok: false, message: "The Paytm UTR is what proves the payment. Copy the 12-digit transaction reference from the Paytm receipt - it is shown under the amount, not the phone number." });
       return;
     }
     const claimEmail = /.+@.+\..+/.test(buyerContact.trim()) ? buyerContact.trim() : userEmail.trim();
+    if (sessionCheckout && !/.+@.+\..+/.test(claimEmail)) {
+      setSaved({ ok: false, message: "Add a valid email address so Aditya can send your Google Meet invitation." });
+      return;
+    }
     if (!userId && !/.+@.+\..+/.test(claimEmail)) {
       setSaved({ ok: false, message: "Add the email address you will use to create or sign in to CodexSheet. A phone number alone cannot link a payment to your portal account." });
       return;
@@ -288,7 +326,12 @@ export default function MentorshipPayments({
       paytmReference,
       status: "awaiting",
       userId: userId ?? "",
-      note,
+      note: sessionCheckout
+        ? [
+            `Preferred Google Meet slot: ${preferredDate} at ${preferredTime} IST (subject to confirmation).`,
+            note.trim() ? `Project idea: ${note.trim()}` : "",
+          ].filter(Boolean).join("\n")
+        : note,
     };
     setSaving(true);
     setSaved(null);
@@ -303,7 +346,9 @@ export default function MentorshipPayments({
     // can hit the "already owns" rule — and that is not an error.
     const alreadyOwns = !outcome.ok && /already owns the CodexSheet/i.test(outcome.reason);
     setSaved(outcome.ok
-      ? { ok: true, message: `Recorded as ${reference}. The ${product.name} is confirmed the moment the claim lands, so ${railLabel(product)} is open now - Aditya matches your UTR against his statement afterwards.` }
+      ? sessionCheckout
+        ? { ok: true, message: `Booking request ${reference} recorded. Your requested time is not confirmed until Aditya replies; after checking the payment, he will confirm a Google Meet slot and email the invite.` }
+        : { ok: true, message: `Recorded as ${reference}. The ${product.name} is confirmed the moment the claim lands, so ${railLabel(product)} is open now - Aditya matches your UTR against his statement afterwards.` }
       : alreadyOwns
         ? { ok: true, message: `This account already holds ${product.name}, so nothing more is due and ${railLabel(product)} stays open. ${product.repeatable ? "You can buy it again whenever you need it." : "One payment buys it for good."}` }
         : { ok: false, message: `Saved on this device (${outcome.reason}). Send the reference ${reference} and your Paytm screenshot to Aditya on WhatsApp so it is not lost.` });
@@ -338,14 +383,16 @@ export default function MentorshipPayments({
   return (
     <section className="mentorship" aria-label="Mentorship payment">
       <header className="mentorship-head">
-        <span className="mentorship-kicker">{product.id === "codexsheet-pass" ? "ONE PASS · ALL CODEXSHEET ACCESS" : `${product.tag} · ONE-TIME ACCESS`}</span>
-        <h1>{product.name}. <em>{product.id === "codexsheet-pass" ? "One price, full access." : "Learn, practice, keep it."}</em></h1>
-        <p>{product.id === "codexsheet-pass"
-          ? `The CodexSheet Pass is ${rupees(product.price)} once. It unlocks the current learning and practice rails, including Priya's DSA voice tutor and the complete JavaScript DSA course.`
-          : product.oneLine} Pay on Aditya&apos;s Paytm QR; claims are approved automatically as they land, and an email alert is sent to Aditya.</p>
+        <span className="mentorship-kicker">{sessionCheckout ? "VIBE CODING · 1:1 LIVE SESSION" : product.id === "codexsheet-pass" ? "ONE PASS · ALL CODEXSHEET ACCESS" : `${product.tag} · ONE-TIME ACCESS`}</span>
+        <h1>{product.name}. <em>{sessionCheckout ? "Build your idea live." : product.id === "codexsheet-pass" ? "One price, full access." : "Learn, practice, keep it."}</em></h1>
+        <p>{sessionCheckout
+          ? `${product.oneLine} Pay using Aditya's existing Paytm QR. Your requested slot is confirmed manually after payment is checked.`
+          : singleOffer
+            ? "Use the one available access pass, then follow the payment steps. Your reference code keeps the payment and access claim connected."
+            : "Choose an access pass below, then follow the payment steps. Your reference code keeps the payment and access claim connected."}</p>
       </header>
 
-      <div className="mentorship-shelf" role="group" aria-label="Choose a product">
+      {!sessionCheckout && !singleOffer && <div className="mentorship-shelf" role="group" aria-label="Choose a product">
         {soldProducts.map((item) => {
           const isOwned = entitlements.mentor || entitlements.owned[item.id];
           return (
@@ -364,17 +411,19 @@ export default function MentorshipPayments({
             </button>
           );
         })}
-      </div>
+      </div>}
 
       <div className="mentorship-plans">
         <article className="mentorship-plan selected">
-          <span className="mentorship-plan-price">{rupees(amount)}</span>
-          <strong>{product.name}</strong>
-          <span className="mentorship-plan-subtitle">{product.oneLine}</span>
-          <span className="mentorship-plan-cadence">{product.cadence}</span>
+          <div className="mentorship-includes-head">
+            <span className="mentorship-plan-cadence">{product.cadence}</span>
+            <strong>Included with this purchase</strong>
+          </div>
           <p className="mentorship-amount-note">
             {owned
-              ? `You already hold ${product.name}, so ${railLabel(product)} is open and nothing more is due. Buying it again only adds a receipt - pick another card if you want something you do not have yet.`
+              ? sessionCheckout
+                ? `A previous booking does not block another session. Each new 60-minute Vibe Coding booking costs ${rupees(amount)}.`
+                : `You already hold ${product.name}, so ${railLabel(product)} is open and nothing more is due. Buying it again only adds a receipt - pick another card if you want something you do not have yet.`
               : `${rupees(amount)} is the whole price. Type that figure in the Paytm app yourself, because his QR carries only his UPI id, or use the button below, which puts the figure in the UPI intent.`}
           </p>
           <ul>{product.includes.map((line) => <li key={line}>{line}</li>)}</ul>
@@ -409,9 +458,9 @@ export default function MentorshipPayments({
         </div>
       )}
 
-      {product.id !== "session" && <>
+      {(product.id !== "session" || sessionCheckout) && <>
       <section className="mentorship-flow" aria-label="What happens after you pay">
-        {flowSteps(product.name, amount).map((step, index) => (
+        {flowSteps(product.name, amount, sessionCheckout).map((step, index) => (
           <article key={step.title}>
             <span className="mentorship-flow-index">{index + 1}</span>
             <div>
@@ -557,13 +606,17 @@ export default function MentorshipPayments({
           ) : (
             <div className="mentorship-form">
               <label>Name<input value={buyerName} onChange={(event) => setBuyerName(event.target.value)} placeholder="Your name" maxLength={120} /></label>
-              <label>Email or phone<input value={buyerContact} onChange={(event) => setBuyerContact(event.target.value)} placeholder="where the product is opened for you" maxLength={160} /></label>
+                <label>{sessionCheckout ? "Email for your Google Meet invite" : "Email or phone"}<input type={sessionCheckout ? "email" : "text"} value={buyerContact} onChange={(event) => setBuyerContact(event.target.value)} placeholder={sessionCheckout ? "you@example.com" : "where the product is opened for you"} maxLength={160} required={sessionCheckout} /></label>
+                {sessionCheckout && <>
+                  <label>Preferred date (IST)<input type="date" min={new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date())} value={preferredDate} onChange={(event) => setPreferredDate(event.target.value)} required /></label>
+                  <label>Preferred time (IST)<input type="time" value={preferredTime} onChange={(event) => setPreferredTime(event.target.value)} required /></label>
+                </>}
               {!userId && <p className="mentorship-account-note">Already paid? Enter the same email you’ll use for CodexSheet sign-in; it links your confirmed payment to the portal.</p>}
               <label>Paytm UTR / transaction reference (required)<input value={paytmReference} onChange={(event) => setPaytmReference(event.target.value)} placeholder="the 12-digit reference on your Paytm receipt" maxLength={80} /></label>
-              <label>What do you want to work on<textarea rows={3} value={note} onChange={(event) => setNote(event.target.value)} placeholder="DSA roadmap, system design, mock interviews…" maxLength={1000} /></label>
+                <label>{sessionCheckout ? "What would you like to build?" : "What do you want to work on"}<textarea rows={3} value={note} onChange={(event) => setNote(event.target.value)} placeholder={sessionCheckout ? "A short description of your app or project idea…" : "DSA roadmap, system design, mock interviews…"} maxLength={sessionCheckout ? 900 : 1000} /></label>
               <p className="mentorship-summary">Product: <strong>{product.name}</strong> · {rupees(amount)} · ref {reference}</p>
               <button type="button" className="mentorship-primary" onClick={() => void submit()} disabled={saving}>
-                {saving ? <LoaderCircle size={16} className="mentorship-spin" /> : <Check size={16} />} {saving ? "Recording…" : "Record my payment"}
+                  {saving ? <LoaderCircle size={16} className="mentorship-spin" /> : <Check size={16} />} {saving ? "Recording…" : sessionCheckout ? "Request my session" : "Record my payment"}
               </button>
               {saved && <p className="mentorship-warning">{saved.message}</p>}
               {!saved && pendingOnThisDevice > 0 && <p className="mentorship-small">{pendingOnThisDevice} request{pendingOnThisDevice > 1 ? "s" : ""} still queued on this device.</p>}
@@ -643,15 +696,17 @@ export default function MentorshipPayments({
         </div>
       </section>
 
-      <section className="mentorship-faq" aria-label="How the products work">
-        <article><strong>Prices</strong><p>{soldProducts.map((item) => `${item.name} ${rupees(item.price)}`).join(", ")}. The server checks the exact amount before confirming the claim and opening access.</p></article>
+      {!sessionCheckout && <section className="mentorship-faq" aria-label="How the products work">
+        <article><strong>Prices</strong><p>{singleOffer
+          ? `${product.name} ${rupees(product.price)}`
+          : soldProducts.map((item) => `${item.name} ${rupees(item.price)}`).join(", ")}. The server checks the exact amount before confirming the claim and opening access.</p></article>
         <article><strong>Included with this purchase</strong><p>{product.includes.slice(0, 3).join(" · ")}</p></article>
         <article><strong>If you paid before</strong><p>Legacy sheet, roadmap and pattern-course claims remain in the payment ledger and retain their original entitlements. Nothing you already bought is taken back.</p></article>
         <article><strong>Sessions are on Topmate</strong><p>1:1 sessions are booked and paid on <a href="https://topmate.io/aditya_bakshi/2260868" target="_blank" rel="noopener noreferrer">topmate.io/aditya_bakshi</a> — slot selection, payment and the Meet link are all handled there.</p></article>
         <article><strong>DM anytime</strong><p>Stuck at 2am on a sliding window? Book a session on Topmate or message Aditya — no per-question charge.</p></article>
         <article><strong>Automatic approval and email</strong><p>Pay {rupees(product.price)} on Paytm and submit the reference and UTR. The claim is approved automatically, access opens, and an email alert is sent to Aditya. He reconciles the UTR against his statement afterwards.</p></article>
         <article><strong>Refund within {refundWindow.days} days</strong><p>Full money back if it was not worth it, asked inside {refundWindow.days} days of confirmation — refunded on Paytm to the UPI id you paid from.</p></article>
-      </section>
+      </section>}
     </section>
   );
 }

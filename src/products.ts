@@ -14,7 +14,7 @@
 
 import { rupees } from "./mentorship";
 
-export type ProductId = "dsa250" | "interview-research" | "roadmap" | "patterns" | "battle" | "session" | "codexsheet-pass" | "javascript-course" | "dsa450";
+export type ProductId = "dsa250" | "interview-research" | "roadmap" | "patterns" | "battle" | "session" | "vibe-coding-session" | "codexsheet-pass" | "javascript-course" | "dsa450";
 
 export type CodexSheetProduct = {
   id: ProductId;
@@ -190,6 +190,24 @@ export const codexSheetProducts: CodexSheetProduct[] = [
       "He reads your code line by line on the judged submission, not on a slide",
       "A written note after the call: what broke, what to fix this week",
       "The Meet link arrives from Topmate once you book",
+    ],
+    gate: ["mentees"],
+    repeatable: true,
+    sold: false,
+  },
+  {
+    id: "vibe-coding-session",
+    name: "Vibe Coding Session",
+    cadence: "per session · 60 minutes",
+    price: 199,
+    tag: "VIBE CODING",
+    oneLine: "Build a working first version of your idea with Aditya in a live Google Meet session.",
+    includes: [
+      "A 60-minute one-to-one build session with Aditya",
+      "Choose a preferred date and time in IST; Aditya confirms the slot",
+      "Work through the six Vibe Coding topic areas using your project idea",
+      "Pay with the existing Paytm QR and submit your UTR",
+      "Google Meet details are sent after the slot is confirmed",
     ],
     gate: ["mentees"],
     repeatable: true,

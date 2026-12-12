@@ -287,7 +287,13 @@ input:not([type="checkbox"]):not([type="radio"]), select, textarea  { accent-col
 .site-footer-error  { color: #f87171; }
 .site-footer-error a  { color: #fa6077; font-weight: 600; }
 .site-footer-reason  { display: block; margin-top: 4px; color: #bd7f88; font-style: normal; font-size: 11px; }
-.site-footer.compact  { margin-top: 18px; padding: 16px 18px 18px; }
+.site-footer.compact  { display: block; max-width: 1280px; margin: 18px auto 0; padding: 20px 22px; }
+.site-footer-about  { display: grid; gap: 7px; max-width: 620px; }
+.site-footer-about strong  { color: #f9e8ea; font-size: 16px; }
+.site-footer-about p  { margin: 0; color: #bd7f88; line-height: 1.65; }
+.site-footer-about-actions  { display: flex; flex-wrap: wrap; gap: 10px 16px; margin-top: 4px; }
+.site-footer-about-actions a  { color: #fa6077; font-weight: 700; text-decoration: none; }
+.site-footer-about-actions a:hover  { color: #f9e8ea; text-decoration: underline; }
 
 @media (max-width: 900px) {
   .site-footer  { grid-template-columns: 1fr; }
