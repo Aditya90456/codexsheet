@@ -105,6 +105,7 @@ import {
 const ReactAsync = React as unknown as {
   lazy<T>(loader: () => Promise<{ default: T }>): T;
   Suspense: (props: { children?: ReactNode; fallback: ReactNode }) => ReactNode;
+  createElement: (type: LucideIcon, props: { size: number }) => ReactNode;
 };
 
 function SignInAction({ children }: { children: ReactNode }) {
@@ -659,7 +660,7 @@ export function HomePage({
             ["Working professionals", "Use AI to automate a workflow and ship a proof of concept.", Briefcase],
           ].map(([title, detail, Icon]) => (
             <article className="new-audience-card" key={title as string}>
-              <span>{React.createElement(Icon as LucideIcon, { size: 21 })}</span>
+              <span>{ReactAsync.createElement(Icon as LucideIcon, { size: 21 })}</span>
               <h3>{title as string}</h3>
               <p>{detail as string}</p>
             </article>
@@ -679,7 +680,7 @@ export function HomePage({
             ["03", "Review", "Test the result, improve the design and understand every change.", ShieldCheck],
           ].map(([number, title, detail, Icon]) => (
             <article className="new-curriculum-card" key={number as string}>
-              <div><span>{number as string}</span>{React.createElement(Icon as LucideIcon, { size: 20 })}</div>
+              <div><span>{number as string}</span>{ReactAsync.createElement(Icon as LucideIcon, { size: 20 })}</div>
               <h3>{title as string}</h3>
               <p>{detail as string}</p>
               <button type="button" onClick={() => onNavigate("ai-builder")}>Try it now <ArrowRight size={14} /></button>
@@ -2577,23 +2578,13 @@ function AppContent() {
 
   // Students can enter the course and practice without signing in; account-only
   // workspace pages continue through the normal sign-in gate.
-  const publicView = !isSignedIn && (activeView === "home" || activeView === "mentorship" || activeView === "marketplace" || activeView === "experiences" || activeView === "verify" || activeView === "patterns" || activeView === "radar" || activeView === "interviews" || activeView === "dsa-ide" || activeView === "dsa-course" || activeView === "dsa-editor" || activeView === "personal-profile" || activeView === "dsa-voice" || activeView === "vibe-coding" || activeView === "dsa-roadmap");
+  const publicView = !isSignedIn && (activeView === "mentorship" || activeView === "marketplace" || activeView === "experiences" || activeView === "verify" || activeView === "patterns" || activeView === "radar" || activeView === "interviews" || activeView === "dsa-ide" || activeView === "dsa-course" || activeView === "dsa-editor" || activeView === "personal-profile" || activeView === "dsa-voice" || activeView === "vibe-coding" || activeView === "dsa-roadmap");
 
   if (!isSignedIn && !publicView) {
     return <main className="auth-gate"><div className="auth-gate-card"><div className="auth-gate-copy"><img className="auth-gate-logo" src="/codexsheet-primary-reversed.svg" alt="CodexSheet" /><span className="auth-gate-kicker">CODEXSHEET · AI LEARNING WORKSPACE</span><h1>Learn AI.<br/><em>Build real things.</em></h1><p>Sign in to continue to your learning workspace, projects and progress.</p><div className="auth-gate-features"><span>AI learning paths</span><span>Build with AI</span><span>Track your progress</span></div><div className="auth-gate-actions"><SignInAction><button className="auth-gate-primary">Sign in <ArrowRight size={16}/></button></SignInAction><SignUpButton mode="modal" forceRedirectUrl={window.location.href}><button className="auth-gate-secondary">Create student account</button></SignUpButton></div><small>Your workspace opens automatically after sign in.</small></div><div className="auth-gate-art" aria-hidden="true"><div className="auth-gate-orbit auth-gate-orbit-one"/><div className="auth-gate-orbit auth-gate-orbit-two"/><div className="auth-gate-code"><span>YOUR NEXT STEP</span><strong>Learn →<br/>Build →<br/><i>Share.</i></strong><small>AI · CODE · PROJECTS</small></div><b>✳</b></div></div><StudentFooter /></main>;
   }
 
   if (publicView) {
-    if (activeView === "home") {
-      return (
-        <main className="home-public ui-scope">
-          <HomePage
-            onNavigate={navigateToView}
-          />
-          <StudentFooter />
-        </main>
-      );
-    }
     if (activeView === "vibe-coding") {
       return <main className="vibe-course-public ui-scope"><AiTopNav activeView={activeView} onNavigate={navigateToView} /><VibeCodingCourse bookingSlot={vibeCodingBooking} /><StudentFooter /></main>;
     }
@@ -2662,7 +2653,7 @@ function AppContent() {
     <main className="app-shell ui-scope">
 
       <div className="main-content">
-        {activeView !== "home" && <AiTopNav activeView={activeView} onNavigate={(view) => { if (view === "network") setMessagesNavRequest((count) => count + 1); navigateToView(view); }} authenticated chatUnread={chatUnreadIds.length} directUnread={studentDmUnread} />}
+        <AiTopNav activeView={activeView} onNavigate={(view) => { if (view === "network") setMessagesNavRequest((count) => count + 1); navigateToView(view); }} authenticated chatUnread={chatUnreadIds.length} directUnread={studentDmUnread} />
       <section className="workspace-header">
         {!selfHeadedViews.includes(activeView) && <div className="title-row">
           <div>
@@ -2753,7 +2744,6 @@ function AppContent() {
           </div>
         </div>}
       </section>
-      {activeView === "home" && <HomePage onNavigate={navigateToView} authenticated={Boolean(isSignedIn)} />}
       {activeView === "vibe-coding" && <VibeCodingCourse bookingSlot={vibeCodingBooking} />}
       {activeView === "articles" && <ArticlesPage onOpenIde={() => navigateToView("dsa-ide")} />}
       {activeView === "resume" && <ResumeBuilder />}
