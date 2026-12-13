@@ -1,15 +1,15 @@
 {
   "functions": {
-    "api/execute.py": { "maxDuration": 30 },
-    "api/student-tournament.py": { "maxDuration": 60 },
-    "api/tutor.py": { "maxDuration": 60 },
-    "api/doubt-ai.py": { "maxDuration": 30 },
-    "api/plan.py": { "maxDuration": 60 },
-    "api/translate.py": { "maxDuration": 30 },
-    "api/vibe-build.py": { "maxDuration": 60 },
-    "api/job-search.py": { "maxDuration": 60 },
-    "api/job-draft.py": { "maxDuration": 60 },
-    "api/resume-assist.py": { "maxDuration": 60 }
+    "api/execute.py": { "maxDuration": 30, "excludeFiles": "**/*.{mp4,mp3,wav,ogg,flac,png,jpg,jpeg,gif,webp,glb,pptx,ffconcat}" },
+    "api/student-tournament.py": { "maxDuration": 60, "excludeFiles": "**/*.{mp4,mp3,wav,ogg,flac,png,jpg,jpeg,gif,webp,glb,pptx,ffconcat}" },
+    "api/tutor.py": { "maxDuration": 60, "excludeFiles": "**/*.{mp4,mp3,wav,ogg,flac,png,jpg,jpeg,gif,webp,glb,pptx,ffconcat}" },
+    "api/doubt-ai.py": { "maxDuration": 30, "excludeFiles": "**/*.{mp4,mp3,wav,ogg,flac,png,jpg,jpeg,gif,webp,glb,pptx,ffconcat}" },
+    "api/plan.py": { "maxDuration": 60, "excludeFiles": "**/*.{mp4,mp3,wav,ogg,flac,png,jpg,jpeg,gif,webp,glb,pptx,ffconcat}" },
+    "api/translate.py": { "maxDuration": 30, "excludeFiles": "**/*.{mp4,mp3,wav,ogg,flac,png,jpg,jpeg,gif,webp,glb,pptx,ffconcat}" },
+    "api/vibe-build.py": { "maxDuration": 60, "excludeFiles": "**/*.{mp4,mp3,wav,ogg,flac,png,jpg,jpeg,gif,webp,glb,pptx,ffconcat}" },
+    "api/job-search.py": { "maxDuration": 60, "excludeFiles": "**/*.{mp4,mp3,wav,ogg,flac,png,jpg,jpeg,gif,webp,glb,pptx,ffconcat}" },
+    "api/job-draft.py": { "maxDuration": 60, "excludeFiles": "**/*.{mp4,mp3,wav,ogg,flac,png,jpg,jpeg,gif,webp,glb,pptx,ffconcat}" },
+    "api/resume-assist.py": { "maxDuration": 60, "excludeFiles": "**/*.{mp4,mp3,wav,ogg,flac,png,jpg,jpeg,gif,webp,glb,pptx,ffconcat}" }
   },
   "rewrites": [
     { "source": "/((?!api/).*)", "destination": "/index.html" }
