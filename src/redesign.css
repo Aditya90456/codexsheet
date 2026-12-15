@@ -249,6 +249,8 @@ input:not([type="checkbox"]):not([type="radio"]), select, textarea  { accent-col
 .site-footer-links  { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: 11.5px; }
 .site-footer-links a  { color: #bd7f88; text-decoration: none; }
 .site-footer-links a:hover  { color: #f9e8ea; text-decoration: underline; }
+.site-footer-launch-badge  { display: inline-flex; width: fit-content; max-width: 100%; margin-top: 8px; }
+.site-footer-launch-badge img  { display: block; width: 255px; max-width: 100%; height: auto; }
 
 .site-footer-feedback  { display: flex; flex-direction: column; gap: 8px; }
 .site-footer-kicker  {

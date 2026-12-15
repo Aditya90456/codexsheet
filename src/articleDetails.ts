@@ -403,4 +403,43 @@ export const articleDetails: Record<string, ArticleDetail> = {
       { q: "Heap vs balanced BST?", a: "Heap when you only ever need the extreme and want O(1) access to it. BST when you also need ordered iteration, range queries, or deletion of arbitrary keys — all O(log n) there." },
     ],
   },
+  "Four core patterns": {
+    updated: "Updated: 15 Dec 2026",
+    difficulty: "Medium",
+    tags: ["Patterns", "Interview Core", "Problem Solving"],
+    prerequisites: ["Arrays", "Loops", "Basic Big O"],
+    approach: "Treat each pattern as a clue about how to avoid repeated work. Binary search uses order to discard candidates. BFS and DFS use a worklist plus visited set to explore relationships. Sliding windows reuse the summary of a contiguous range. Dynamic programming names smaller states and saves their answers. State the clue, choose the pattern, then verify its assumptions against the input.",
+    algorithm: [
+      "Check for sorted data or a monotonic condition; if present, keep a binary-search invariant and discard half the candidates.",
+      "If items are connected by edges or moves, model them as a graph and choose BFS for layers or DFS for depth-first exploration.",
+      "If the answer concerns a contiguous subarray or substring, try a window whose boundaries move forward while maintaining a useful summary.",
+      "If a recursive idea solves the same smaller cases repeatedly, define a DP state, recurrence, base cases, and evaluation order.",
+      "Write the complexity and test edge cases that challenge the pattern's assumptions.",
+    ],
+    table: {
+      caption: "Table: Match the problem clue to a reusable pattern",
+      head: ["Pattern", "Look for", "Typical complexity"],
+      rows: [
+        ["Binary search", "Sorted candidates or a monotonic yes/no test", "O(log n)"],
+        ["BFS / DFS", "Reachability, components, or graph paths", "O(V + E)"],
+        ["Sliding window", "A contiguous range with a maintainable summary", "Often O(n)"],
+        ["Dynamic programming", "Overlapping subproblems and a recurrence", "States × work per state"],
+      ],
+    },
+    complexity: { time: "Varies: O(log n), O(V + E), often O(n), or states × transitions", space: "From O(1) auxiliary space to O(V) or the number of DP states" },
+    applications: [
+      "Find a target or first valid boundary in sorted or monotonic data",
+      "Explore a maze, count connected components, or find an unweighted shortest path",
+      "Find the longest or shortest contiguous range that satisfies a condition",
+      "Count ways, test feasibility, or optimize a sequence of decisions",
+    ],
+    advantages: ["Turns common brute-force approaches into structured solutions", "Makes complexity reasoning easier before implementation", "The same patterns transfer across arrays, strings, grids, trees, and graphs"],
+    limitations: ["A pattern is only valid when its assumptions hold", "Sliding windows usually need contiguous ranges and suitable window behavior", "Dynamic programming requires a correct state and recurrence, not just memoization"],
+    related: ["Binary search", "Graph traversal", "Sliding window", "Dynamic programming"],
+    faq: [
+      { q: "Is BFS always the best way to find a shortest path?", a: "BFS finds shortest paths by number of edges in an unweighted graph. For weighted edges, use an algorithm suited to the weights, such as Dijkstra's for non-negative weights." },
+      { q: "Can every subarray problem use a sliding window?", a: "No. A window is a good fit when the range is contiguous and its summary can be updated as its boundaries move. Negative values can invalidate common shrink-while-valid strategies." },
+      { q: "Is dynamic programming just recursion with a cache?", a: "Memoization is one way to implement DP. The essential idea is defining reusable states and dependencies; tabulation can compute them iteratively instead." },
+    ],
+  },
 };

@@ -402,17 +402,29 @@
   }
 
   .dsa450-home-nav nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
     grid-column: 1 / -1;
     grid-row: 2;
-    justify-self: stretch;
+    min-width: 0;
     padding-bottom: 12px;
   }
 
   .dsa450-home-nav nav a {
-    flex: 1;
+    min-width: 0;
+    min-height: 54px;
+    flex-direction: column;
     justify-content: center;
-    padding-inline: 8px;
+    gap: 4px;
+    padding: 6px 4px;
     font-size: 10px;
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  .dsa450-home-nav nav a b {
+    display: none;
   }
 
   .dsa450-home-hero {

@@ -1,14 +1,20 @@
-import { ArrowRight, Check, CodeXml, GraduationCap, Layers3, Sparkles } from "lucide-react";
+import { ArrowRight, BookOpenCheck, Check, CodeXml, GraduationCap, Layers3, Sparkles } from "lucide-react";
 import { dsa450Problems, dsa450Topics } from "./dsa450Sheet";
 import "./dsa450-home.css";
 
 const patternCount = new Set(dsa450Problems.map((problem) => problem.pattern)).size;
 
 export default function Dsa450HomePage({
+  hasFullAccess,
   onPayNow,
+  onPractice,
 }: {
+  hasFullAccess: boolean;
   onPayNow: () => void;
+  onPractice: () => void;
 }) {
+  const onPrimaryAction = hasFullAccess ? onPractice : onPayNow;
+
   return (
     <main className="dsa450-home">
       <header className="dsa450-home-nav">
@@ -17,6 +23,7 @@ export default function Dsa450HomePage({
           <b>CODEXSHEET</b>
         </a>
         <nav aria-label="Primary navigation">
+          <a className="dsa450-home-nav-link" href="/articles"><BookOpenCheck size={15} /><span>Articles & Blog</span><b>Free</b></a>
           <a className="dsa450-home-nav-link" href="/dsa-450"><CodeXml size={15} /><span>450 DSA Sheet</span><b>₹20 only</b></a>
           <a className="dsa450-home-nav-link" href="/mentorship"><GraduationCap size={15} /><span>Mentorship</span><b>1:1</b></a>
         </nav>
@@ -27,7 +34,9 @@ export default function Dsa450HomePage({
         <h1>Crack DSA around <em>your schedule.</em></h1>
         <p>Get a clear pattern-wise plan, practise 450 classic questions, and track every step in one place.</p>
         <div className="dsa450-home-actions">
-          <button type="button" onClick={onPayNow}>Unlock full sheet <b>₹20</b></button>
+          <button type="button" onClick={onPrimaryAction}>
+            {hasFullAccess ? "Open DSA 450 practice" : <>Unlock full sheet <b>₹20</b></>}
+          </button>
         </div>
       </section>
 
@@ -78,11 +87,13 @@ export default function Dsa450HomePage({
 
       <section className="dsa450-home-offer">
         <div>
-          <span>ONE-TIME OFFER</span>
-          <h2>Unlock the complete 450 DSA sheet.</h2>
+          <span>{hasFullAccess ? "ACCESS ACTIVE" : "ONE-TIME OFFER"}</span>
+          <h2>{hasFullAccess ? "Your complete 450 DSA sheet is ready." : "Unlock the complete 450 DSA sheet."}</h2>
           <p>Pattern-wise practice, lifetime access, and progress saved in your browser.</p>
         </div>
-        <button type="button" onClick={onPayNow}>Unlock for ₹20 <ArrowRight size={16} /></button>
+        <button type="button" onClick={onPrimaryAction}>
+          {hasFullAccess ? "Open practice" : "Unlock for ₹20"} <ArrowRight size={16} />
+        </button>
       </section>
     </main>
   );

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
   SignUpButton,
   UserButton,
@@ -43,6 +43,7 @@ import {
   MonitorUp,
   ShieldCheck,
   BookOpen,
+  BarChart3,
   Clock3,
   ScrollText,
   Play,
@@ -74,20 +75,21 @@ import { refreshRealtimeAuth, setClerkTokenGetter, supabase } from "./lib/supaba
 // Page modules are loaded on demand below to keep the production entry bundle small.
 import DailyTaskRail from "./DailyTaskRail";
 import { expectedByDay, planDays, taskForDay } from "./dailyTasks";
-import { DashboardHub, ResumeTrack, resumeRows, type HubCounts } from "./DashboardHub";
+import ProgressDashboard from "./ProgressDashboard";
 import StudyPlanner from "./StudyPlanner";
 import { loadUnreadDms } from "./studentGraph";
 import { companyInterviewTracks, fetchCompanyInterviewTags, type CompanyInterviewTags, type CompanyInterviewTrack } from "./companyInterviewTags";
 import StudentFooter from "./StudentFooter";
 import LanguagePicker from "./LanguagePicker";
 import { articleDetails, type ArticleDetail } from "./articleDetails";
+import DsaArticleReader from "./DsaArticleReader";
 import { uiLanguages, useT, type MessageKey } from "./i18n";
-import { mentorProfile, rupees } from "./mentorship";
+import { mentorProfile, rupees, topmateSessionUrl } from "./mentorship";
 import adityaPortrait from "./assets/aditya-bakshi.jpg";
 import { interviewResearch, productById, railLabel, soldProducts, type CodexSheetProduct, type ProductId } from "./products";
 import { unlocksRail, useUnlocks } from "./entitlements";
 import { gitLogCommand, parseCommitSubjects, studentRepoCloneCommand, studentRepoUrl, topicFolderFor } from "./studentRepo";
-import { hauslaLine, rewardVoice, sheetModeVoice, sheetVoice } from "./sheetVoice";
+import { rewardVoice, sheetModeVoice, sheetVoice } from "./sheetVoice";
 import { interviewTier, roadmapStages, tierLabels } from "./dsaPatterns";
 import {
   getSheetRank,
@@ -157,6 +159,10 @@ const TournamentPage = ReactAsync.lazy(() => import("./Tournament"));
 
 type Status = "Todo" | "In progress" | "Solved";
 type ProgressMap = Record<number, { status: Status; notes: string }>;
+type ProgressSyncStatus = "local" | "loading" | "synced" | "error";
+function isProgressStatus(value: unknown): value is Status {
+  return value === "Todo" || value === "In progress" || value === "Solved";
+}
 type ChatMessage = {
   id: number;
   userId: string;
@@ -203,11 +209,12 @@ function sheetGroupHint(group: Problem[], mode: SheetGroupMode) {
   const members = new Set(group.map((problem) => problem.pattern));
   return `${members.size} ${members.size === 1 ? "pattern" : "patterns"} · ${mustKnow} must-know`;
 }
-export type WorkspaceView = "home" | "dashboard" | "ai-sheet" | "ai-builder" | "problems" | "dsa-450" | "dsa-450-practice" | "patterns" | "companies" | "dsa-ide" | "dsa-course" | "dsa-editor" | "personal-profile" | "dsa-voice" | "vibe-coding" | "programming-basics" | "leaderboard" | "certificate" | "verify" | "calendar" | "roadmap" | "dsa-roadmap" | "dsa-ai-roadmap" | "lld" | "whiteboard" | "chat" | "doubt-ai" | "notes" | "articles" | "resume" | "mentorship" | "mentees" | "marketplace" | "studio" | "experiences" | "radar" | "interviews" | "network" | "arena" | "tournament" | "mahima-tribute" | "striver-tribute" | "saumya-tribute";
+export type WorkspaceView = "home" | "dashboard" | "progress" | "ai-sheet" | "ai-builder" | "problems" | "dsa-450" | "dsa-450-practice" | "patterns" | "companies" | "dsa-ide" | "dsa-course" | "dsa-editor" | "dsa-lab" | "personal-profile" | "dsa-voice" | "vibe-coding" | "programming-basics" | "leaderboard" | "certificate" | "verify" | "calendar" | "roadmap" | "dsa-roadmap" | "dsa-ai-roadmap" | "lld" | "whiteboard" | "chat" | "doubt-ai" | "notes" | "articles" | "resume" | "mentorship" | "mentees" | "marketplace" | "studio" | "experiences" | "radar" | "interviews" | "network" | "arena" | "tournament" | "mahima-tribute" | "striver-tribute" | "saumya-tribute";
 
 export const viewPaths: Record<WorkspaceView, string> = {
   home: "/",
   dashboard: "/dashboard",
+  progress: "/progress",
   "ai-sheet": "/ai-sheet",
   "ai-builder": "/ai-builder",
   problems: "/problems",
@@ -218,6 +225,7 @@ export const viewPaths: Record<WorkspaceView, string> = {
   "dsa-ide": "/ide/cody",
   "dsa-course": "/learn/dsa",
   "dsa-editor": "/learn/dsa/editor",
+  "dsa-lab": "/dsa-lab",
   "personal-profile": "/in/aditya.bakshi1",
   "dsa-voice": "/learn/dsa/voice",
   "vibe-coding": "/learn/vibe-coding",
@@ -234,7 +242,7 @@ export const viewPaths: Record<WorkspaceView, string> = {
   chat: "/chat",
   "doubt-ai": "/doubt-ai",
   notes: "/notes",
-  articles: "/articles",
+  articles: "/dsa-article",
   resume: "/resume",
   mentorship: "/mentorship",
   mentees: "/mentees",
@@ -258,7 +266,7 @@ const siteOrigin = "https://www.codexsheet.in";
 // generic "Your workspace" fallback, so a student saw two titles, one of them
 // wrong. Anything not listed here is a plain rail and gets the band.
 export const selfHeadedViews: WorkspaceView[] = [
-  "home", "leaderboard", "certificate", "verify", "patterns",
+  "home", "dashboard", "leaderboard", "certificate", "verify", "patterns", "progress",
   "companies", "articles", "resume", "radar", "interviews", "experiences",
   "mentorship", "mentees", "marketplace", "studio", "network", "dsa-course", "dsa-editor", "personal-profile", "dsa-voice", "vibe-coding", "ai-builder", "programming-basics", "arena", "tournament", "dsa-roadmap",
 ];
@@ -269,6 +277,7 @@ const viewSeo: Record<WorkspaceView, { title: string; description: string }> = {
     description: "Preview 50 free classic DSA questions, then unlock all 450 pattern-wise problems for a one-time ₹20 UPI payment.",
   },
   dashboard: { title: "Your DSA dashboard — CodexSheet", description: "Track streaks, weak patterns and the next problem worth your time." },
+  progress: { title: "Your Supabase progress — CodexSheet", description: "Track solved DSA problems, active patterns, and synced learning progress." },
   "ai-sheet": { title: "DSA 450 Pattern Practice — CodexSheet", description: "Practice classic DSA questions grouped by study pattern, filter by topic, and track your progress." },
   "ai-builder": { title: "AI App Builder — CodexSheet", description: "Describe an app, generate a React and Express starter project, preview it, refine it with AI, and download the source." },
   "doubt-ai": { title: "Doubt AI — DSA tutor | CodexSheet", description: "Ask a DSA question and get a clear, RAG-grounded explanation from CodexSheet's reference notes." },
@@ -286,6 +295,7 @@ const viewSeo: Record<WorkspaceView, { title: string; description: string }> = {
   "dsa-ide": { title: "Cody — Monaco DSA code editor — CodexSheet", description: "Write JavaScript in a VS Code-style Monaco editor and run it against hidden test cases with verdicts, runtime and memory." },
   "dsa-course": { title: "JavaScript DSA course and practice — CodexSheet", description: "Study core data structures and algorithms with animated walkthroughs and a dedicated JavaScript practice editor." },
   "dsa-editor": { title: "JavaScript editor — CodexSheet", description: "Write, run, and save JavaScript solutions in a dedicated browser based coding workspace." },
+  "dsa-lab": { title: "DSA Articles & Blog — CodexSheet", description: "Read practical DSA explainers and visual learning guides in the CodexSheet article library." },
   "personal-profile": { title: "Aditya Bakshi — Founder of CodexSheet", description: "Software developer, competitive programmer and founder of CodexSheet. Explore projects, learning tools and mentoring." },
   "dsa-voice": { title: "DSA Voice Practice with Priya — CodexSheet Pass · ₹101", description: "Practice DSA in a JavaScript coding workspace while talking through problems with Priya. Included with the one-time CodexSheet Pass." },
   "vibe-coding": { title: "Vibe Coding — Build and Share a Website with AI | ₹199", description: "Build a real website with AI-generated code, refine it, preview it and copy a shareable preview link." },
@@ -313,7 +323,7 @@ const viewSeo: Record<WorkspaceView, { title: string; description: string }> = {
   whiteboard: { title: "LLD whiteboard — CodexSheet", description: "Sketch classes and interactions the way you would on a real interview whiteboard." },
   chat: { title: "Mentor chat — CodexSheet", description: "Ask your mentor between sessions and get an answer the same day." },
   notes: { title: "Your DSA notes — CodexSheet", description: "The notes you write while practising, kept next to the problem they belong to." },
-  articles: { title: "DSA articles and interview notes — CodexSheet", description: "Short, opinionated write-ups on the parts of DSA that candidates keep getting wrong." },
+  articles: { title: "DSA Articles & Blog — CodexSheet", description: "Read in-depth DSA explainers with worked steps, reference tables, code examples, complexity notes, and visual walkthroughs." },
   resume: { title: "Resume builder — CodexSheet", description: "Build a polished resume with a live preview and save a PDF. Your draft stays in this browser." },
   mentorship: {
     title: "Mentorship and DSA access — CodexSheet",
@@ -366,7 +376,14 @@ const viewSeo: Record<WorkspaceView, { title: string; description: string }> = {
 function viewFromLocation(): WorkspaceView {
   const params = new URLSearchParams(window.location.search);
   const path = window.location.pathname.replace(/\/$/, "") || "/";
-  if (path === "/artcles") return "articles";
+  if (
+    path === "/artcles" ||
+    path === "/article" ||
+    path === "/articles" ||
+    path.startsWith("/articles/") ||
+    path === "/dsa-article" ||
+    path.startsWith("/dsa-article/")
+  ) return "articles";
   if (path === "/jobs") return "resume";
   if (path === "/ide/dsa") return "dsa-ide";
   const match = (Object.entries(viewPaths) as Array<[WorkspaceView, string]>).find(([, route]) => route === path);
@@ -382,6 +399,7 @@ const navMenuGroups: Array<{ label: string; items: NavMenuItem[] }> = [
     label: "Workspace",
     items: [
       { view: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+      { view: "progress", label: "Progress dashboard", icon: BarChart3 },
       { view: "certificate", label: "Certificate", icon: ScrollText },
       { view: "home", label: "Home", labelKey: "nav.home", icon: House },
     ],
@@ -403,7 +421,7 @@ const navMenuGroups: Array<{ label: string; items: NavMenuItem[] }> = [
       { view: "dsa-roadmap", label: "DSA Roadmap · Students & pros", icon: MapIcon },
       { view: "dsa-ai-roadmap", label: "DSA + AI roadmap", icon: Bot },
       { view: "notes", label: "Notes", icon: NotebookPen },
-      { view: "articles", label: "Articles", icon: BookOpen },
+      { view: "articles", label: "DSA Articles & Blog", icon: BookOpen },
     ],
   },
   {
@@ -442,12 +460,14 @@ function AiTopNav({
   authenticated = false,
   chatUnread = 0,
   directUnread = 0,
+  variant = "standard",
 }: {
   activeView: WorkspaceView;
   onNavigate: (view: WorkspaceView) => void;
   authenticated?: boolean;
   chatUnread?: number;
   directUnread?: number;
+  variant?: "standard" | "articles" | "dashboard";
 }) {
   const tr = useT();
   const learnGroup = navMenuGroups.find((group) => group.label === "Learn")!;
@@ -484,7 +504,7 @@ function AiTopNav({
     {
       label: "More",
       items: [
-        ...workspaceGroup.items.filter((item) => item.view !== "dashboard"),
+        ...workspaceGroup.items.filter((item) => item.view !== "dashboard" && (item.view !== "progress" || authenticated)),
         ...careerGroup.items,
         { view: "personal-profile", label: "Student profile", icon: UsersRound },
         { view: "verify", label: "Verify certificate", icon: ShieldCheck },
@@ -493,7 +513,7 @@ function AiTopNav({
   ];
   const [mobileOpen, setMobileOpen] = useState(false);
   useEffect(() => setMobileOpen(false), [activeView]);
-  const compactNav = activeView === "home" || activeView === "dsa-450-practice" || activeView === "mentorship";
+  const compactNav = activeView === "dsa-450-practice" || activeView === "mentorship";
   const navigate = (view: WorkspaceView) => {
     document.querySelectorAll<HTMLDetailsElement>(".ai-topnav details[open]").forEach((menu) => { menu.open = false; });
     setMobileOpen(false);
@@ -501,7 +521,7 @@ function AiTopNav({
   };
 
   return (
-    <header className={`ai-topnav${mobileOpen ? " menu-open" : ""}`}>
+    <header className={`ai-topnav${variant === "dashboard" ? " dashboard-topnav" : ""}${mobileOpen ? " menu-open" : ""}`}>
       <button className="ai-topnav-brand" type="button" onClick={() => navigate("home")} aria-label="CodexSheet home">
         <img src="/codexsheet-primary.svg" alt="CodexSheet" />
       </button>
@@ -509,31 +529,41 @@ function AiTopNav({
         {mobileOpen ? <X size={20} /> : <Menu size={20} />}
       </button>
       <nav className="ai-topnav-links" id="workspace-main-navigation" aria-label="Main navigation">
-        {!compactNav && <button className="ai-topnav-link ai-topnav-home" type="button" onClick={() => navigate("home")}><House size={15} /><span>Home</span></button>}
-        {!compactNav && <button className={`ai-topnav-link ai-topnav-dashboard${activeView === "dashboard" ? " active" : ""}`} type="button" aria-current={activeView === "dashboard" ? "page" : undefined} onClick={() => navigate("dashboard")}><LayoutDashboard size={15} /><span>Dashboard</span></button>}
-        <button className={`ai-topnav-link ai-topnav-cta${activeView === "dsa-450" || activeView === "dsa-450-practice" ? " active" : ""}`} type="button" aria-current={activeView === "dsa-450" || activeView === "dsa-450-practice" ? "page" : undefined} onClick={() => navigate("dsa-450")}><CodeXml size={15} /><span>450 DSA Sheet</span><b>₹20 only</b></button>
-        <button className={`ai-topnav-link ai-topnav-mentorship${activeView === "mentorship" ? " active" : ""}`} type="button" aria-current={activeView === "mentorship" ? "page" : undefined} onClick={() => navigate("mentorship")}><GraduationCap size={15} /><span>Mentorship</span></button>
-        {!compactNav && navGroups.map((group) => {
-          const active = group.items.some((item) => item.view === activeView);
-          return (
-            <details className={`ai-topnav-group${active ? " active" : ""}`} key={group.label}>
-              <summary className="ai-topnav-link" aria-label={`${group.label} menu`}>
-                <span>{group.label}</span><ChevronDown size={14} />
-              </summary>
-              <div className="ai-topnav-dropdown" aria-label={`${group.label} pages`}>
-                {group.items.map((item) => {
-                  const Icon = item.icon;
-                  const unread = item.view === "chat" ? chatUnread : item.view === "network" ? directUnread : 0;
-                  return (
-                    <button key={item.view} type="button" className={`ai-topnav-menu-item${activeView === item.view ? " active" : ""}`} aria-current={activeView === item.view ? "page" : undefined} onClick={() => navigate(item.view)}>
-                      <Icon size={16} /><span>{item.labelKey ? tr(item.labelKey) : item.label}</span>{unread > 0 && <em>{unread > 99 ? "99+" : unread}</em>}
-                    </button>
-                  );
-                })}
-              </div>
-            </details>
-          );
-        })}
+        {variant === "articles" || variant === "dashboard" ? (
+          <>
+            <button type="button" className={`ai-topnav-link${variant === "dashboard" && activeView === "dashboard" ? " active" : ""}`} aria-current={variant === "dashboard" && activeView === "dashboard" ? "page" : undefined} onClick={() => navigate("dashboard")}><LayoutDashboard size={15} /><span>Dashboard</span></button>
+            <button type="button" className={`ai-topnav-link ai-topnav-cta${activeView === "dsa-450" ? " active" : ""}`} aria-current={activeView === "dsa-450" ? "page" : undefined} onClick={() => navigate("dsa-450")}><CodeXml size={15} /><span>DSA</span></button>
+            <a className="ai-topnav-link ai-topnav-mentorship" href={topmateSessionUrl} target="_blank" rel="noopener noreferrer"><ExternalLink size={15} /><span>Topmate</span></a>
+          </>
+        ) : (
+          <>
+            {!compactNav && <button className={`ai-topnav-link ai-topnav-home${activeView === "home" ? " active" : ""}`} type="button" aria-current={activeView === "home" ? "page" : undefined} onClick={() => navigate("home")}><House size={15} /><span>Home</span></button>}
+            {!compactNav && authenticated && <button className={`ai-topnav-link ai-topnav-dashboard${activeView === "dashboard" ? " active" : ""}`} type="button" aria-current={activeView === "dashboard" ? "page" : undefined} onClick={() => navigate("dashboard")}><LayoutDashboard size={15} /><span>Dashboard</span></button>}
+            <button className={`ai-topnav-link ai-topnav-cta${activeView === "dsa-450" || activeView === "dsa-450-practice" ? " active" : ""}`} type="button" aria-current={activeView === "dsa-450" || activeView === "dsa-450-practice" ? "page" : undefined} onClick={() => navigate("dsa-450")}><CodeXml size={15} /><span>450 DSA Sheet</span><b>₹20 only</b></button>
+            <button className={`ai-topnav-link ai-topnav-mentorship${activeView === "mentorship" ? " active" : ""}`} type="button" aria-current={activeView === "mentorship" ? "page" : undefined} onClick={() => navigate("mentorship")}><GraduationCap size={15} /><span>Mentorship</span></button>
+            {!compactNav && navGroups.map((group) => {
+              const active = group.items.some((item) => item.view === activeView);
+              return (
+                <details className={`ai-topnav-group${active ? " active" : ""}`} key={group.label}>
+                  <summary className="ai-topnav-link" aria-label={`${group.label} menu`}>
+                    <span>{group.label}</span><ChevronDown size={14} />
+                  </summary>
+                  <div className="ai-topnav-dropdown" aria-label={`${group.label} pages`}>
+                    {group.items.map((item) => {
+                      const Icon = item.icon;
+                      const unread = item.view === "chat" ? chatUnread : item.view === "network" ? directUnread : 0;
+                      return (
+                        <button key={item.view} type="button" className={`ai-topnav-menu-item${activeView === item.view ? " active" : ""}`} aria-current={activeView === item.view ? "page" : undefined} onClick={() => navigate(item.view)}>
+                          <Icon size={16} /><span>{item.labelKey ? tr(item.labelKey) : item.label}</span>{unread > 0 && <em>{unread > 99 ? "99+" : unread}</em>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </details>
+              );
+            })}
+          </>
+        )}
       </nav>
       <div className="ai-topnav-account">
         <LanguagePicker placement="navbar" />
@@ -718,9 +748,59 @@ const dsaArticles = [
   { category: "RECURSION", title: "Recursion needs a smaller next step", read: "6 min read", summary: "Make recursive solutions safe by naming the base case and shrinking the problem each call.", concept: "Recursion", body: "A recursive function solves a problem by delegating a smaller version of it to itself. Every correct recursive design has a base case that stops and a recursive step that moves closer to that case.", takeaway: "Trace a tiny input by hand. If each call does not make measurable progress toward the base case, the recursion will not terminate.", code: "function sumTo(n) {\n  if (n <= 0) return 0; // base case\n  return n + sumTo(n - 1); // smaller input\n}" },
   { category: "GREEDY", title: "Greedy choices need a reason", read: "7 min read", summary: "Make the locally best choice only when you can explain why it leads to a global optimum.", concept: "Greedy algorithm", body: "A greedy algorithm commits to a choice at each step without revisiting it. This can be fast and simple, but a plausible local choice is not automatically correct; the proof is what makes the method trustworthy.", takeaway: "Look for an exchange argument or a stays-ahead proof. If you cannot justify the choice, compare it against dynamic programming or search.", code: "intervals.sort((a, b) => a.end - b.end);\nlet finish = -Infinity;\nfor (const interval of intervals) {\n  if (interval.start >= finish) {\n    choose(interval); finish = interval.end;\n  }\n}" },
   { category: "DATA STRUCTURES", title: "Heaps keep the next best item close", read: "6 min read", summary: "Use a priority queue when you repeatedly need the smallest or largest remaining value.", concept: "Heap", body: "A binary heap keeps its highest-priority value at the root while maintaining a compact tree shape. It does not fully sort every item, so inserting and removing the top item take O(log n), with O(1) access to the current minimum or maximum.", takeaway: "For top-k questions, keep a heap of size k instead of sorting all n values when k is small.", code: "for (const value of values) {\n  minHeap.push(value);\n  if (minHeap.size() > k) minHeap.pop();\n}\nreturn minHeap.peek();" },
+  { category: "PATTERNS", title: "Four patterns to recognize in DSA", read: "12 min read", summary: "Learn when binary search, BFS/DFS, sliding windows, and dynamic programming turn a brute-force idea into a clear plan.", concept: "Four core patterns", body: "Many DSA problems look different on the surface but share the same structure. A sorted search space suggests binary search; connected states suggest graph traversal; a contiguous range suggests a sliding window; and repeated subproblems suggest dynamic programming. Recognizing the structure helps you choose a solution before you start coding.", takeaway: "Name the input structure first, then match it to the pattern: ordered candidates, connected nodes, a contiguous range, or reusable subproblems.", code: `function binarySearch(values, target) {
+  let left = 0, right = values.length - 1;
+  while (left <= right) {
+    const middle = left + Math.floor((right - left) / 2);
+    if (values[middle] === target) return middle;
+    if (values[middle] < target) left = middle + 1;
+    else right = middle - 1;
+  }
+  return -1;
+}
+
+function bfs(graph, start) {
+  const queue = [start];
+  const visited = new Set([start]);
+  const order = [];
+  for (let head = 0; head < queue.length; head += 1) {
+    order.push(queue[head]);
+    for (const next of graph.get(queue[head]) ?? []) {
+      if (visited.has(next)) continue;
+      visited.add(next);
+      queue.push(next);
+    }
+  }
+  return order;
+}
+
+function maxWindowSum(values, k) {
+  if (!Number.isInteger(k) || k <= 0 || k > values.length) return null;
+  let sum = 0;
+  for (let i = 0; i < k; i += 1) sum += values[i];
+  let best = sum;
+  for (let right = k; right < values.length; right += 1) {
+    sum += values[right] - values[right - k];
+    best = Math.max(best, sum);
+  }
+  return best;
+}
+
+function countWaysToClimb(n) {
+  if (!Number.isInteger(n) || n < 0) {
+    throw new RangeError("n must be a non-negative integer");
+  }
+  if (n <= 1) return 1;
+  let twoBack = 1, oneBack = 1;
+  for (let step = 2; step <= n; step += 1) {
+    [twoBack, oneBack] = [oneBack, twoBack + oneBack];
+  }
+  return oneBack;
+}` },
 ];
 
 const articleLessons: Record<string, { detail: string; usefulWhen: string; complexity: string; steps: string[] }> = {
+  "Four core patterns": { detail: "A pattern is a reusable way to organize work, not a formula to force onto every problem. Binary search narrows ordered candidates; BFS and DFS visit connected states; a sliding window maintains a contiguous range; dynamic programming stores answers to repeated subproblems. The clues in the input and constraints tell you which pattern to try.", usefulWhen: "Use this checklist when a problem feels familiar but the solution is not obvious: inspect whether it is ordered, connected, contiguous, or composed of overlapping subproblems.", complexity: "Binary search: O(log n) · Traversal: O(V + E) · Window: often O(n) · DP: states × work per state", steps: ["Ordered candidates: discard half with binary search", "Connected states: explore with BFS or DFS", "Contiguous range: move a sliding window", "Repeated subproblems: define and reuse DP states"] },
   "Complexity": { detail: "Complexity is a model of growth. We ask how the number of operations changes as the input size n increases, while ignoring machine-specific timing. A loop over every item grows linearly. A loop nested inside another full scan grows quadratically. Repeatedly halving a range grows logarithmically. This lets us reason about whether an approach will still work when the input becomes much larger.", usefulWhen: "Use it to compare two correct approaches, estimate whether a solution fits the constraints, and spot the part of your code that dominates as input grows.", complexity: "Time: depends on the algorithm · Space: count extra memory", steps: ["Compare growth as input grows", "A full scan visits n items", "Nested scans visit about n² pairs", "Halving the range takes log₂ n steps"] },
   "Hash map": { detail: "A hash map converts a key into a bucket location, so a lookup usually takes constant time on average. Its key benefit is memory: instead of searching the prefix repeatedly, keep a compact record of what has already appeared. For Two Sum, the map represents the past; each new value asks whether its complement is already in that past. Check first, then insert, so an element cannot accidentally match itself.", usefulWhen: "Use one when you need fast membership checks, frequency counts, grouping by a signature, or a relationship between a current item and an earlier one.", complexity: "Average lookup / insert: O(1) · Extra space: O(n)", steps: ["Read the current value", "Compute the needed complement", "Look for it in earlier values", "Save this value for later"] },
   "Binary search": { detail: "Binary search keeps a range that is guaranteed to contain the answer. At each step, inspect its midpoint. If the midpoint is too small, every value to its left can be discarded; if it is too large, discard the right side. The invariant matters more than memorizing a loop: after each update, the answer must remain inside the candidate range. This same idea works on a sorted array and on a monotonic yes/no condition.", usefulWhen: "Use it when the input is sorted, or when you can define a condition that changes once from false to true (or true to false).", complexity: "Time: O(log n) · Extra space: O(1)", steps: ["Start with the full sorted range", "Inspect the middle candidate", "Discard the half that cannot contain the answer", "Repeat until the range is empty or found"] },
@@ -756,6 +836,12 @@ function ConceptDiagram({ article, lesson }: { article: (typeof dsaArticles)[num
       {family === "Dynamic programming" && <div className="dp-diagram"><div className="dp-equation">ways[i] = ways[i − 1] + ways[i − 2]</div><div className="dp-cells">{[1,1,2,3,5,8,13].map((value,index)=><div className={index <= current+2 ? "is-filled" : ""} key={index}><small>i={index}</small><strong>{index <= current+2 ? value : "?"}</strong></div>)}</div><div className="dp-caption">SAVE EACH ANSWER · REUSE IT LATER</div></div>}
       {(family === "Stack & queue" || family === "Recursion") && <div className="linear-structure"><div className="structure-stack"><span className={current===0?"is-active":""}>item 03</span><span className={current===1?"is-active":""}>item 02</span><span>item 01</span><small>{family === "Recursion" ? "CALL STACK" : "LAST IN · FIRST OUT"}</small></div><div className="structure-arrow">{current===1?"← return":"push →"}</div><div className="structure-state"><span>current work</span><strong>{current===0?"item 03":current===1?"item 02":"item 01"}</strong></div></div>}
       {family === "Graph traversal" && <svg viewBox="0 0 360 210" className="graph-diagram" role="img" aria-label="Breadth-first graph traversal"><g className="graph-edges"><path d="M76 101L155 54M76 101L160 155M155 54L250 73M160 155L250 143M250 73L303 109M250 143L303 109"/></g>{[[76,101,"A"],[155,54,"B"],[160,155,"C"],[250,73,"D"],[250,143,"E"],[303,109,"F"]].map(([x,y,label],index)=><g className={index<=current+1?"node-visited":""} key={label as string}><circle cx={x as number} cy={y as number} r="19"/><text x={x as number} y={(y as number)+4}>{label as string}</text></g>)}<text className="graph-caption" x="180" y="200">QUEUE · {current<2?"A → B, C":"D → E → F"}</text></svg>}
+      {family === "Four core patterns" && <div className="foundation-patterns-diagram">{[
+        ["Binary search", "ORDERED CANDIDATES"],
+        ["BFS / DFS", "CONNECTED STATES"],
+        ["Sliding window", "CONTIGUOUS RANGE"],
+        ["Dynamic programming", "REUSED SUBPROBLEMS"],
+      ].map(([name, clue], index) => <div className={`foundation-pattern-card${current === index ? " active" : ""}`} key={name}><span>0{index + 1}</span><strong>{name}</strong><small>{clue}</small></div>)}</div>}
       {(family === "Greedy algorithm" || family === "Heap") && <div className="choice-diagram">{family === "Greedy algorithm" ? <><span className="choice-title">CHOOSE THE EARLIEST FINISH</span>{[68,46,76,54].map((width,index)=><div className="interval-row" key={index}><small>{String.fromCharCode(65+index)}</small><i style={{width:`${width}%`}} className={index===current?"is-selected":""}/></div>)}<span className="choice-foot">KEEP THE SCHEDULE FEASIBLE</span></> : <><span className="choice-title">MIN-HEAP · SMALLEST AT ROOT</span><svg viewBox="0 0 320 180" className="heap-tree" role="img" aria-label="Min heap"><path d="M160 40L86 100M160 40L234 100M86 118L48 160M86 118L124 160M234 118L196 160M234 118L272 160"/><g className={current===0?"node-active":""}><circle cx="160" cy="34" r="23"/><text x="160" y="39">2</text></g><circle cx="86" cy="108" r="20"/><text x="86" y="113">5</text><circle cx="234" cy="108" r="20"/><text x="234" y="113">8</text><circle cx="48" cy="163" r="16"/><text x="48" y="168">9</text><circle cx="124" cy="163" r="16"/><text x="124" y="168">11</text><circle cx="196" cy="163" r="16"/><text x="196" y="168">12</text><circle cx="272" cy="163" r="16"/><text x="272" y="168">15</text></svg><span className="choice-foot">PUSH / POP · O(log n)</span></>}</div>}
     </div>
     <div className="lesson-step-copy"><strong>{lesson.steps[current]}</strong><span>{current + 1} of {lesson.steps.length}</span></div>
@@ -1152,8 +1238,56 @@ function ArticleReader({ article, detail, lesson, onClose, onOpenRelated, onOpen
 function ArticlesPage({ onOpenIde }: { onOpenIde: () => void }) {
   const [selected, setSelected] = useState("All concepts");
   const [searchTerm, setSearchTerm] = useState("");
-  const [openArticle, setOpenArticle] = useState<(typeof dsaArticles)[number] | null>(null);
+  const articleSlug = (article: (typeof dsaArticles)[number]) =>
+    article.concept.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const articleFromLocation = () => {
+    const match = window.location.pathname.match(/^\/(?:articles|dsa-article)\/([^/]+)\/?$/);
+    if (!match) return null;
+    let slug: string;
+    try {
+      slug = decodeURIComponent(match[1]);
+    } catch {
+      return null;
+    }
+    return dsaArticles.find((article) => articleSlug(article) === slug) ?? null;
+  };
+  const [openArticle, setOpenArticle] = useState<(typeof dsaArticles)[number] | null>(articleFromLocation);
   const pageRef = useRef<HTMLElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const openReader = (article: (typeof dsaArticles)[number]) => {
+    const url = new URL(window.location.href);
+    url.pathname = `/dsa-article/${articleSlug(article)}`;
+    window.history.pushState({ ...(window.history.state ?? {}), articleReader: true }, "", `${url.pathname}${url.search}${url.hash}`);
+    setOpenArticle(article);
+  };
+  const switchReader = (article: (typeof dsaArticles)[number]) => {
+    const url = new URL(window.location.href);
+    url.pathname = `/dsa-article/${articleSlug(article)}`;
+    window.history.replaceState({ ...(window.history.state ?? {}), articleReader: true }, "", `${url.pathname}${url.search}${url.hash}`);
+    setOpenArticle(article);
+  };
+  const closeReader = () => {
+    if (window.history.state?.articleReader) {
+      window.history.back();
+      return;
+    }
+    const url = new URL(window.location.href);
+    url.pathname = viewPaths.articles;
+    window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
+    setOpenArticle(null);
+  };
+  useEffect(() => {
+    const handlePopState = () => setOpenArticle(articleFromLocation());
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
+  useEffect(() => {
+    if (/^\/(?:articles|dsa-article)\//.test(window.location.pathname) && !articleFromLocation()) {
+      const url = new URL(window.location.href);
+      url.pathname = "/articles";
+      window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
+    }
+  }, []);
   const categories = ["All concepts", ...new Set(dsaArticles.map((article) => article.category))];
   const visible = dsaArticles.filter((article) =>
     (selected === "All concepts" || article.category === selected) &&
@@ -1165,10 +1299,21 @@ function ArticlesPage({ onOpenIde }: { onOpenIde: () => void }) {
   useEffect(() => {
     if (!openArticle) return;
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpenArticle(null);
+      if (event.key === "Escape") closeReader();
     };
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [openArticle]);
+  useEffect(() => {
+    if (openArticle) return;
+    const focusSearch = (event: KeyboardEvent) => {
+      const target = event.target;
+      if (event.key !== "/" || (target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)))) return;
+      event.preventDefault();
+      searchInputRef.current?.focus();
+    };
+    document.addEventListener("keydown", focusSearch);
+    return () => document.removeEventListener("keydown", focusSearch);
   }, [openArticle]);
   useEffect(() => {
     let cancelled = false;
@@ -1186,9 +1331,30 @@ function ArticlesPage({ onOpenIde }: { onOpenIde: () => void }) {
     return () => { cancelled = true; revert?.(); };
   }, [selected]);
   return <main className="articles-page" ref={pageRef}>
-    <section className="articles-hero editorial-hero"><div className="articles-hero-copy"><span className="articles-kicker"><BookOpen size={14}/> THE CODEXSHEET JOURNAL</span><h2>Learn the patterns<br/><em>behind the problems.</em></h2><p>Every note is written the long way on purpose: approach, worked steps, a reference table, runnable code, complexity, applications, trade-offs and an FAQ.</p><div className="editorial-hero-meta"><span>DSA FIELD NOTES</span><i/><span>{String(dsaArticles.length).padStart(2,"0")} DEEP-DIVE NOTES</span><i/><span>10 SECTIONS EACH</span></div></div><div className="editorial-hero-index"><span>COLLECTION</span><strong>01<span> / </span>{String(dsaArticles.length).padStart(2,"0")}</strong><p>Foundations<br/>to problem solving</p><div className="editorial-index-line"/></div><DsaOverviewLoop /></section>
-    <section className="articles-library"><div className="editorial-library-head"><div><span className="articles-kicker">THE LIBRARY</span><h3>Read. Understand. <em>Apply.</em></h3></div><label className="article-search"><Search size={15}/><input value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="Find a concept" aria-label="Search DSA articles"/>{searchTerm && <button type="button" onClick={() => setSearchTerm("")} aria-label="Clear search">×</button>}</label></div><div className="article-filters" aria-label="Filter articles by topic">{categories.map((category) => <button key={category} type="button" className={selected === category ? "active" : ""} onClick={() => setSelected(category)}>{category}</button>)}</div>{featuredArticle ? <div className="editorial-reading-layout"><div className="editorial-main-column"><button className="featured-article" type="button" onClick={() => setOpenArticle(featuredArticle)}><span className="featured-label">{selected === "All concepts" ? "EDITOR’S PICK" : "FROM THIS TOPIC"}<ArrowRight size={14}/></span><span className="featured-category">{featuredArticle.category} <i/> {featuredArticle.read.toUpperCase()}</span><strong>{featuredArticle.title}</strong><p>{featuredArticle.summary}</p><span className="featured-link">Read the article <ArrowRight size={15}/></span><span className="featured-mark">{String(dsaArticles.indexOf(featuredArticle) + 1).padStart(2,"0")}</span></button><div className="article-list-heading"><span>MORE TO EXPLORE</span><span>{String(otherArticles.length).padStart(2,"0")} ARTICLES</span></div><div className="editorial-article-list">{otherArticles.map((article) => <button className="article-row" type="button" key={article.title} onClick={() => setOpenArticle(article)}><span className="article-row-number">{String(dsaArticles.indexOf(article) + 1).padStart(2,"0")}</span><span className="article-row-copy"><small>{article.category} · {articleDetails[article.concept]?.difficulty ?? "Note"} · 10 sections</small><strong>{article.title}</strong><span>{article.summary}</span></span><span className="article-row-time">{article.read}<ArrowRight size={15}/></span></button>)}</div></div><aside className="editorial-aside"><span className="aside-kicker">A GOOD WAY IN</span><h4>Build your<br/>mental model.</h4><p>Start with the shape of the problem. Then choose a structure or pattern that makes the work simpler.</p><div className="aside-steps"><span><i>01</i> Understand the input</span><span><i>02</i> Find the repeated work</span><span><i>03</i> Choose a pattern</span></div><div className="aside-note"><Code2 size={15}/> Concepts are easier to remember when you can explain the tradeoff.</div><span className="aside-count">{String(visible.length).padStart(2,"0")} MATCHING READS</span></aside></div> : <div className="articles-empty"><Search size={20}/><strong>No concepts found</strong><span>Try another phrase or choose a different topic.</span><button type="button" onClick={() => { setSearchTerm(""); setSelected("All concepts"); }}>Clear filters</button></div>}</section>
-    {openArticle && activeLesson && articleDetails[openArticle.concept] && <ArticleReader article={openArticle} detail={articleDetails[openArticle.concept]} lesson={activeLesson} onClose={() => setOpenArticle(null)} onOpenRelated={(concept) => setOpenArticle(dsaArticles.find((item) => item.concept === concept) ?? openArticle)} onOpenIde={() => { setOpenArticle(null); onOpenIde(); }} />}
+    <section className="articles-hero editorial-hero"><div className="articles-hero-copy"><span className="articles-kicker"><BookOpen size={14}/> THE CODEXSHEET JOURNAL</span><h1>Learn the patterns<br/><em>behind the problems.</em></h1><p>Clear DSA explainers with worked steps, visual walkthroughs, runnable code, complexity, and trade-offs.</p><div className="editorial-hero-meta"><span>DSA FIELD NOTES</span><i/><span>{String(dsaArticles.length).padStart(2,"0")} DEEP-DIVE NOTES</span><i/><span>10 SECTIONS EACH</span></div></div><div className="editorial-hero-index"><span>COLLECTION</span><strong>01<span> / </span>{String(dsaArticles.length).padStart(2,"0")}</strong><p>Foundations<br/>to problem solving</p><div className="editorial-index-line"/></div><DsaOverviewLoop /></section>
+    <section className="articles-library">
+      <div className="editorial-library-head">
+        <div><span className="articles-kicker">THE LIBRARY</span><h2>Read. Understand. <em>Apply.</em></h2><span className="articles-count" aria-live="polite">{visible.length} {visible.length === 1 ? "article" : "articles"}{searchTerm || selected !== "All concepts" ? " found" : " to explore"}</span></div>
+        <label className="article-search"><Search size={15}/><input ref={searchInputRef} value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} onKeyDown={(event) => { if (event.key === "Escape") setSearchTerm(""); }} placeholder="Find a concept" aria-label="Search DSA articles" aria-keyshortcuts="/"/><kbd aria-hidden="true">/</kbd>{searchTerm && <button type="button" onClick={() => setSearchTerm("")} aria-label="Clear search">×</button>}</label>
+      </div>
+      <div className="article-filters" aria-label="Filter articles by topic">{categories.map((category) => <button key={category} type="button" aria-pressed={selected === category} className={selected === category ? "active" : ""} onClick={() => setSelected(category)}>{category}</button>)}</div>
+      {featuredArticle ? <div className="editorial-reading-layout" id="article-results"><div className="editorial-main-column"><button className="featured-article" type="button" onClick={() => openReader(featuredArticle)}><span className="featured-label">{selected === "All concepts" ? "EDITOR’S PICK" : "FROM THIS TOPIC"}<ArrowRight size={14}/></span><span className="featured-category">{featuredArticle.category} <i/> {featuredArticle.read.toUpperCase()}</span><strong>{featuredArticle.title}</strong><p>{featuredArticle.summary}</p><span className="featured-link">Read the article <ArrowRight size={15}/></span><span className="featured-mark">{String(dsaArticles.indexOf(featuredArticle) + 1).padStart(2,"0")}</span></button><div className="article-list-heading"><span>MORE TO EXPLORE</span><span>{String(otherArticles.length).padStart(2,"0")} ARTICLES</span></div><div className="editorial-article-list">{otherArticles.map((article) => <button className="article-row" type="button" key={article.title} onClick={() => openReader(article)}><span className="article-row-number">{String(dsaArticles.indexOf(article) + 1).padStart(2,"0")}</span><span className="article-row-copy"><small>{article.category} · {articleDetails[article.concept]?.difficulty ?? "Note"} · 10 sections</small><strong>{article.title}</strong><span>{article.summary}</span></span><span className="article-row-time">{article.read}<ArrowRight size={15}/></span></button>)}</div></div><aside className="editorial-aside"><span className="aside-kicker">A GOOD WAY IN</span><h3>Build your<br/>mental model.</h3><p>Start with the shape of the problem. Then choose a structure or pattern that makes the work simpler.</p><div className="aside-steps"><span><i>01</i> Understand the input</span><span><i>02</i> Find the repeated work</span><span><i>03</i> Choose a pattern</span></div><div className="aside-note"><Code2 size={15}/> Concepts are easier to remember when you can explain the tradeoff.</div><span className="aside-count">{String(visible.length).padStart(2,"0")} MATCHING READS</span></aside></div> : <div className="articles-empty"><Search size={20}/><strong>No concepts found</strong><span>Try another phrase or choose a different topic.</span><button type="button" onClick={() => { setSearchTerm(""); setSelected("All concepts"); }}>Clear filters</button></div>}
+    </section>
+    {openArticle && activeLesson && articleDetails[openArticle.concept] && (
+      <DsaArticleReader
+        article={openArticle}
+        detail={articleDetails[openArticle.concept]}
+        lesson={activeLesson}
+        articles={dsaArticles}
+        visual={<ConceptDiagram key={openArticle.title} article={openArticle} lesson={activeLesson}/>}
+        onClose={closeReader}
+        onOpenRelated={(concept) => {
+          const target = dsaArticles.find((item) => item.concept === concept);
+          if (target) switchReader(target);
+        }}
+        onOpenIde={onOpenIde}
+      />
+    )}
   </main>;
 }
 
@@ -1410,6 +1576,12 @@ function AppContent() {
         localStorage.getItem("codexsheet-dsa-progress") ?? "{}",
       ) as ProgressMap,
   );
+  const progressRef = useRef(progress);
+  const progressLoadedForRef = useRef<string | null>(null);
+  const [progressSyncStatus, setProgressSyncStatus] = useState<ProgressSyncStatus>("local");
+  const [progressSyncError, setProgressSyncError] = useState("");
+  const [progressLastSyncedAt, setProgressLastSyncedAt] = useState<string | null>(null);
+  const [progressReload, setProgressReload] = useState(0);
   const [practiceDays, setPracticeDays] = useState<string[]>(
     () => JSON.parse(localStorage.getItem("codexsheet-practice-days") ?? "[]") as string[],
   );
@@ -1485,6 +1657,7 @@ function AppContent() {
   // One definer-side RPC answers product entitlements for this account and
   // tells us whether it is a mentor. With Supabase missing the dev build never locks.
   const unlocks = useUnlocks(userId ?? null);
+  const hasDsa450Access = unlocks.loaded && unlocksRail(unlocks, "dsa450");
   // A lock panel sends checkout to the exact product the student was viewing.
   const [checkoutProduct, setCheckoutProduct] = useState<ProductId>("codexsheet-pass");
   const lockedFor = (product: ProductId) => !unlocksRail(unlocks, product);
@@ -1508,7 +1681,11 @@ function AppContent() {
   useEffect(() => {
     const handlePopState = () => setActiveView(viewFromLocation());
     const canonicalPath = viewPaths[viewFromLocation()];
-    if (window.location.pathname !== canonicalPath) {
+    if (
+      window.location.pathname !== canonicalPath &&
+      !window.location.pathname.startsWith("/articles/") &&
+      !window.location.pathname.startsWith("/dsa-article/")
+    ) {
       window.history.replaceState({}, "", `${canonicalPath}${window.location.search}${window.location.hash}`);
     }
     window.addEventListener("popstate", handlePopState);
@@ -1792,7 +1969,6 @@ function AppContent() {
   ).length;
   const percent = Math.round((solved / problems.length) * 100);
   // The one line under the hero that tells the student where they actually stand.
-  const hausla = hauslaLine({ solved, total: problems.length, inProgress, streak: practiceStreak.current, percent });
   const studyQueue = useMemo(
     () =>
       problems
@@ -1822,26 +1998,6 @@ function AppContent() {
     () => problems.filter((problem) => progress[problem.number]?.status === "Solved").map((problem) => problem.number),
     [progress],
   );
-  // A half-finished pattern is where the next hour of practice pays best, so the
-  // dashboard hands back the patterns with work open in them. The ordering lives
-  // in DashboardHub.tsx next to the markup it feeds.
-  const resumePatterns = useMemo(
-    () =>
-      resumeRows(
-        patternStats.map((item) => ({
-          ...item,
-          active: problems.filter((problem) => problem.pattern === item.name && progress[problem.number]?.status === "In progress").length,
-        })),
-      ),
-    [patternStats, problems, progress],
-  );
-  const hubCounts: HubCounts = {
-    solved,
-    total: problems.length,
-    patterns: patternStats.length,
-    activeDays: practiceDays.length,
-    unread: chatUnreadIds.length,
-  };
   function getDisplayName(userId: string) {
     if (userId === user?.id) return "You";
     const profile = profileByUserId[userId];
@@ -2375,26 +2531,122 @@ function AppContent() {
     localStorage.setItem("codexsheet-practice-days", JSON.stringify(practiceDays));
   }, [practiceDays]);
 
+  useEffect(() => {
+    progressRef.current = progress;
+  }, [progress]);
 
+  useEffect(() => {
+    if (!isLoaded) return;
+    if (!user?.id || !supabase) {
+      progressLoadedForRef.current = null;
+      setProgressSyncStatus("local");
+      setProgressSyncError("");
+      setProgressLastSyncedAt(null);
+      return;
+    }
 
+    let active = true;
+    const accountId = user.id;
+    progressLoadedForRef.current = null;
+    setProgressSyncStatus("loading");
+    setProgressSyncError("");
+    void supabase
+      .from("dsa_progress")
+      .select("problem_number,status,notes,updated_at")
+      .eq("user_id", accountId)
+      .then(async ({ data, error }) => {
+        if (!active) return;
+        if (error) {
+          setProgressSyncStatus("error");
+          setProgressSyncError(`Could not load your Supabase progress: ${error.message}`);
+          return;
+        }
+
+        const remoteProgress: ProgressMap = {};
+        let latestUpdate: string | null = null;
+        for (const row of data ?? []) {
+          const number = Number(row.problem_number);
+          if (!Number.isInteger(number) || !problemByNumber.has(number) || !isProgressStatus(row.status)) continue;
+          remoteProgress[number] = { status: row.status, notes: row.notes ?? "" };
+          if (typeof row.updated_at === "string" && (!latestUpdate || row.updated_at > latestUpdate)) {
+            latestUpdate = row.updated_at;
+          }
+        }
+
+        const mergedProgress = { ...progressRef.current, ...remoteProgress };
+        progressRef.current = mergedProgress;
+        setProgress(mergedProgress);
+        progressLoadedForRef.current = accountId;
+        setProgressSyncStatus("synced");
+        setProgressLastSyncedAt(latestUpdate);
+
+        const rowsToSync = Object.entries(mergedProgress)
+          .map(([rawNumber, value]) => ({ number: Number(rawNumber), value }))
+          .filter(({ number, value }) => Number.isInteger(number) && problemByNumber.has(number) && isProgressStatus(value.status))
+          .map(({ number, value }) => ({
+            user_id: accountId,
+            problem_number: number,
+            status: value.status,
+            notes: value.notes,
+            updated_at: new Date().toISOString(),
+          }));
+        if (!rowsToSync.length) return;
+
+        const { error: saveError } = await supabase
+          .from("dsa_progress")
+          .upsert(rowsToSync, { onConflict: "user_id,problem_number" });
+        if (!active || progressLoadedForRef.current !== accountId) return;
+        if (saveError) {
+          setProgressSyncStatus("error");
+          setProgressSyncError(`Could not sync your local progress to Supabase: ${saveError.message}`);
+          return;
+        }
+        setProgressSyncStatus("synced");
+        setProgressLastSyncedAt(new Date().toISOString());
+      })
+      .catch((cause: unknown) => {
+        if (!active) return;
+        const detail = cause instanceof Error ? cause.message : "Network error.";
+        setProgressSyncStatus("error");
+        setProgressSyncError(`Could not load or sync your Supabase progress: ${detail}`);
+      });
+
+    return () => { active = false; };
+  }, [isLoaded, user?.id, progressReload]);
 
   useEffect(() => {
     localStorage.setItem("codexsheet-dsa-progress", JSON.stringify(progress));
-    if (!isLoaded || !supabase || !user) return;
+    if (!isLoaded || !supabase || !user?.id || progressLoadedForRef.current !== user.id) return;
     const changes = Object.entries(progress).slice(-1);
     if (changes.length === 0) return;
     const [number, value] = changes[0];
+    const accountId = user.id;
     void supabase.from("dsa_progress").upsert(
         {
-          user_id: user.id,
+          user_id: accountId,
           problem_number: Number(number),
           status: value.status,
           notes: value.notes,
           updated_at: new Date().toISOString(),
         },
         { onConflict: "user_id,problem_number" },
-      );
-  }, [isLoaded, progress, user]);
+      ).then(({ error }) => {
+        if (progressLoadedForRef.current !== accountId) return;
+        if (error) {
+          setProgressSyncStatus("error");
+          setProgressSyncError(`Could not save your progress to Supabase: ${error.message}`);
+          return;
+        }
+        setProgressSyncStatus("synced");
+        setProgressSyncError("");
+        setProgressLastSyncedAt(new Date().toISOString());
+      }).catch((cause: unknown) => {
+        if (progressLoadedForRef.current !== accountId) return;
+        const detail = cause instanceof Error ? cause.message : "Network error.";
+        setProgressSyncStatus("error");
+        setProgressSyncError(`Could not save your progress to Supabase: ${detail}`);
+      });
+  }, [isLoaded, progress, user?.id]);
 
   const sheetRank = useMemo(() => getSheetRank(sheetXpTotal(progress)), [progress]);
 
@@ -2549,19 +2801,19 @@ function AppContent() {
   }
 
   if (activeView === "dsa-450") {
-    return <div className="dsa450-public ui-scope"><Dsa450ProductPage onPayNow={() => openCheckout("dsa450")} /><StudentFooter compact /></div>;
+    return <div className="dsa450-public ui-scope"><Dsa450ProductPage hasFullAccess={hasDsa450Access} onPayNow={() => openCheckout("dsa450")} onPractice={() => navigateToView("dsa-450-practice")} /><StudentFooter compact /></div>;
   }
   if (activeView === "home") {
-    return <div className="dsa450-public ui-scope"><Dsa450HomePage onPayNow={() => openCheckout("dsa450")} /><StudentFooter compact /></div>;
+    return <div className="dsa450-public ui-scope"><Dsa450HomePage hasFullAccess={hasDsa450Access} onPayNow={() => openCheckout("dsa450")} onPractice={() => navigateToView("dsa-450-practice")} /><StudentFooter compact /></div>;
   }
   if (activeView === "dsa-450-practice") {
-    return <div className="dsa450-public ui-scope"><AiTopNav activeView={activeView} onNavigate={navigateToView} authenticated={Boolean(isSignedIn)} /><Dsa450PracticePage hasFullAccess={unlocksRail(unlocks, "dsa450")} onPayNow={() => openCheckout("dsa450")} /><StudentFooter /></div>;
+    return <div className="dsa450-public ui-scope"><AiTopNav activeView={activeView} onNavigate={navigateToView} authenticated={Boolean(isSignedIn)} /><Dsa450PracticePage hasFullAccess={hasDsa450Access} onPayNow={() => openCheckout("dsa450")} /><StudentFooter /></div>;
   }
   if (activeView === "ai-sheet") {
     return (
       <div className="ai-sheet-dsa450 ui-scope">
         <AiTopNav activeView={activeView} onNavigate={navigateToView} authenticated={Boolean(isSignedIn)} />
-        <Dsa450PracticePage hasFullAccess={unlocksRail(unlocks, "dsa450")} onPayNow={() => openCheckout("dsa450")} />
+        <Dsa450PracticePage hasFullAccess={hasDsa450Access} onPayNow={() => openCheckout("dsa450")} />
         <StudentFooter />
       </div>
     );
@@ -2578,7 +2830,7 @@ function AppContent() {
 
   // Students can enter the course and practice without signing in; account-only
   // workspace pages continue through the normal sign-in gate.
-  const publicView = !isSignedIn && (activeView === "mentorship" || activeView === "marketplace" || activeView === "experiences" || activeView === "verify" || activeView === "patterns" || activeView === "radar" || activeView === "interviews" || activeView === "dsa-ide" || activeView === "dsa-course" || activeView === "dsa-editor" || activeView === "personal-profile" || activeView === "dsa-voice" || activeView === "vibe-coding" || activeView === "dsa-roadmap");
+  const publicView = activeView === "dsa-lab" || activeView === "articles" || (!isSignedIn && (activeView === "mentorship" || activeView === "marketplace" || activeView === "experiences" || activeView === "verify" || activeView === "patterns" || activeView === "radar" || activeView === "interviews" || activeView === "dsa-ide" || activeView === "dsa-course" || activeView === "dsa-editor" || activeView === "personal-profile" || activeView === "dsa-voice" || activeView === "vibe-coding" || activeView === "dsa-roadmap"));
 
   if (!isSignedIn && !publicView) {
     return <main className="auth-gate"><div className="auth-gate-card"><div className="auth-gate-copy"><img className="auth-gate-logo" src="/codexsheet-primary-reversed.svg" alt="CodexSheet" /><span className="auth-gate-kicker">CODEXSHEET · AI LEARNING WORKSPACE</span><h1>Learn AI.<br/><em>Build real things.</em></h1><p>Sign in to continue to your learning workspace, projects and progress.</p><div className="auth-gate-features"><span>AI learning paths</span><span>Build with AI</span><span>Track your progress</span></div><div className="auth-gate-actions"><SignInAction><button className="auth-gate-primary">Sign in <ArrowRight size={16}/></button></SignInAction><SignUpButton mode="modal" forceRedirectUrl={window.location.href}><button className="auth-gate-secondary">Create student account</button></SignUpButton></div><small>Your workspace opens automatically after sign in.</small></div><div className="auth-gate-art" aria-hidden="true"><div className="auth-gate-orbit auth-gate-orbit-one"/><div className="auth-gate-orbit auth-gate-orbit-two"/><div className="auth-gate-code"><span>YOUR NEXT STEP</span><strong>Learn →<br/>Build →<br/><i>Share.</i></strong><small>AI · CODE · PROJECTS</small></div><b>✳</b></div></div><StudentFooter /></main>;
@@ -2626,6 +2878,9 @@ function AppContent() {
     if (activeView === "dsa-ide") {
       return <main className="human-ai-public ui-scope"><AiTopNav activeView={activeView} onNavigate={navigateToView} /><DsaIde problems={problems.map(({ number, title, pattern, difficulty }) => ({ number, title, pattern, difficulty }))} userId={null} focusProblem={editorProblem} /><StudentFooter /></main>;
     }
+    if (activeView === "dsa-lab" || activeView === "articles") {
+      return <main className="articles-public ui-scope"><AiTopNav activeView="articles" onNavigate={navigateToView} variant="articles" /><ArticlesPage onOpenIde={() => navigateToView("dsa-ide")} /><StudentFooter /></main>;
+    }
     if (activeView === "dsa-voice") {
       return <main className="voice-practice-public ui-scope">
         <AiTopNav activeView={activeView} onNavigate={navigateToView} />
@@ -2650,20 +2905,18 @@ function AppContent() {
   }
 
   return (
-    <main className="app-shell ui-scope">
+    <main className={`app-shell ui-scope${activeView === "dashboard" ? " dashboard-shell" : ""}`}>
 
       <div className="main-content">
-        <AiTopNav activeView={activeView} onNavigate={(view) => { if (view === "network") setMessagesNavRequest((count) => count + 1); navigateToView(view); }} authenticated chatUnread={chatUnreadIds.length} directUnread={studentDmUnread} />
-      <section className="workspace-header">
-        {!selfHeadedViews.includes(activeView) && <div className="title-row">
+        <AiTopNav activeView={activeView} onNavigate={(view) => { if (view === "network") setMessagesNavRequest((count) => count + 1); navigateToView(view); }} authenticated chatUnread={chatUnreadIds.length} directUnread={studentDmUnread} variant={activeView === "dashboard" ? "dashboard" : "standard"} />
+      {activeView !== "dashboard" && <section className="workspace-header">
+        {!selfHeadedViews.some((view): boolean => view === activeView) && <div className="title-row">
           <div>
             <div className="breadcrumb">
               <span>Library</span>
               <span>/</span>
               <span>
-                {activeView === "dashboard"
-                  ? "Dashboard"
-                  : activeView === "problems"
+                {activeView === "problems"
                     ? "AI practice"
                     : activeView === "dsa-ide"
                       ? "Cody Editor"
@@ -2687,13 +2940,11 @@ function AppContent() {
                   : activeView === "experiences" ? "Interview experiences"
                   : activeView === "mentees" ? "Mentees"
                   : activeView === "network" ? "CodexSheet Network"
-                  : activeView === "articles" ? "Articles" : activeView === "resume" ? "Resume builder" : "CodexSheet"}
+                  : activeView === "resume" ? "Resume builder" : "CodexSheet"}
               </span>
             </div>
             <h1>
-              {activeView === "dashboard"
-                ? "Your progress"
-                : activeView === "problems"
+              {activeView === "problems"
                   ? "Your AI practice sheet"
                   : activeView === "dsa-ide"
                     ? "Cody Editor"
@@ -2713,13 +2964,11 @@ function AppContent() {
                     ? "Group chat"
                       : activeView === "notes"
                         ? "Personal notebook"
-                : activeView === "articles" ? "DSA concept articles" : activeView === "experiences" ? "What they were actually asked" : activeView === "network" ? "Share your code, read theirs" : activeView === "resume" ? "Create a resume that tells your story" : "Your workspace"}{" "}
+                : activeView === "experiences" ? "What they were actually asked" : activeView === "network" ? "Share your code, read theirs" : activeView === "resume" ? "Create a resume that tells your story" : "Your workspace"}{" "}
               <span className="private-pill">{activeView === "lld" ? "SENIOR SDE" : activeView === "dsa-ai-roadmap" ? "DSA + AI" : activeView === "problems" ? "CODEXSHEET AI" : "DSA 250"}</span>
             </h1>
             <p>
-              {activeView === "dashboard"
-                ? "A clear view of your practice and what to tackle next."
-                : activeView === "problems"
+              {activeView === "problems"
                   ? "Tell CodexSheet what you’re preparing for. It will shape a focused plan from the curated problem library and keep your progress."
                 : activeView === "dsa-ide"
                     ? "Plan on the whiteboard, edit your solution, and trace each loop step."
@@ -2739,13 +2988,12 @@ function AppContent() {
                     ? "Talk through DSA problems and share ideas with the study group."
                       : activeView === "notes"
                         ? "Keep private study notes that sync with your account."
-                        : activeView === "articles" ? "Build a clear mental model for the patterns you will meet in the problem library." : activeView === "experiences" ? "Round-by-round accounts written by the candidate who sat in the room. Nothing here is scraped." : activeView === "network" ? "Post the solution you just wrote, let the batch react and argue in the comments, and message any student privately." : activeView === "resume" ? "Build and preview a polished resume. Your draft stays on this device." : "Pick up the rail you need - everything here is tied to your account."}
+                        : activeView === "experiences" ? "Round-by-round accounts written by the candidate who sat in the room. Nothing here is scraped." : activeView === "network" ? "Post the solution you just wrote, let the batch react and argue in the comments, and message any student privately." : activeView === "resume" ? "Build and preview a polished resume. Your draft stays on this device." : "Pick up the rail you need - everything here is tied to your account."}
             </p>
           </div>
         </div>}
-      </section>
+      </section>}
       {activeView === "vibe-coding" && <VibeCodingCourse bookingSlot={vibeCodingBooking} />}
-      {activeView === "articles" && <ArticlesPage onOpenIde={() => navigateToView("dsa-ide")} />}
       {activeView === "resume" && <ResumeBuilder />}
       {activeView === "mentorship" && <MentorshipPayments userId={user?.id ?? null} userName={clerkDisplayName} userEmail={user?.email ?? ""} initialProduct={checkoutProduct} singleOffer="dsa450" unlocks={unlocks} />}
       {activeView === "mentees" && <MenteeSpace userId={user?.id ?? null} userEmail={user?.email ?? ""} />}
@@ -2798,141 +3046,87 @@ function AppContent() {
         : <DsaVoiceCourse problems={problems.map(({ number, title, pattern, difficulty }) => ({ number, title, pattern, difficulty }))} />)}
       {activeView === "programming-basics" && <ProgrammingBasicsCourse />}
       {activeView === "dashboard" && (
-        <>
-          <section className="dashboard-welcome" aria-label="Continue your DSA practice">
-            <div className="dashboard-welcome-copy">
-              <span className="dashboard-welcome-kicker"><span /> YOUR PRACTICE, AT A GLANCE</span>
-              <h2>Small steps make <em>strong instincts.</em></h2>
-              <p>{solved > 0 ? `You’ve solved ${solved} of ${problems.length} problems. Keep your momentum going with the next one.` : "Build a steady interview practice habit, one thoughtfully chosen problem at a time."}</p>
-              <div className="dashboard-identity">
-                <span className="dashboard-identity-avatar" aria-hidden="true">{(clerkDisplayName.trim().slice(0, 1) || "C").toUpperCase()}</span>
-                <span className="dashboard-identity-copy">
-                  <strong>{clerkDisplayName}</strong>
-                  <small>{sheetRank.title} · Level {sheetRank.level} · {sheetRank.xp} XP{sheetRank.toNext ? ` · ${sheetRank.toNext} XP to the next rank` : " · top rank held"}</small>
-                </span>
-                <button type="button" className="dashboard-identity-cta" onClick={() => navigateToView("network")}><Users size={14} /> Share your code</button>
+        <div className="dashboard-v2">
+          <section className="dashboard-v2-hero" aria-label="Dashboard overview">
+            <div className="dashboard-v2-intro">
+              <span className="dashboard-v2-eyebrow"><BarChart3 size={14} /> YOUR LEARNING SPACE</span>
+              <h1>Welcome back, <em>{clerkDisplayName.trim().split(/\s+/)[0] || "learner"}.</em></h1>
+              <p>{solved > 0 ? `${solved} of ${problems.length} problems solved. Keep building on that progress.` : "A clear plan, one useful problem, and a little practice each day."}</p>
+              <div className="dashboard-v2-actions">
+                <button type="button" className="dashboard-v2-primary" onClick={() => navigateToView("dsa-450")}>Start practicing DSA 450 <ArrowRight size={16} /></button>
+                <button type="button" className="dashboard-v2-secondary" onClick={() => navigateToView("progress")}>View progress</button>
               </div>
-              <div className="dashboard-welcome-actions">
-                <button className="dashboard-continue" onClick={() => navigateToView("dsa-voice")}>Continue voice practice <ArrowRight size={15} /></button>
-                <button className="dashboard-tool-link" onClick={() => navigateToView("companies")}><UsersRound size={15} /> Company sets</button>
-                <button className="dashboard-tool-link" onClick={() => navigateToView("resume")}><FileText size={15} /> Resume builder</button>
+              <div className="dashboard-v2-rank">
+                <span className="dashboard-v2-avatar" aria-hidden="true">{(clerkDisplayName.trim().slice(0, 1) || "C").toUpperCase()}</span>
+                <span><strong>{sheetRank.title}</strong><small>Level {sheetRank.level} · {sheetRank.xp} XP</small></span>
               </div>
             </div>
-            <div className="dashboard-welcome-progress" aria-label={`${percent}% complete`}>
-              <div className="dashboard-progress-ring" style={{ "--progress": `${percent}%` } as CSSProperties & { "--progress": string }}>
-                <div><strong>{percent}<small>%</small></strong><span>COMPLETE</span></div>
-              </div>
-              <span className="dashboard-progress-caption"><strong>{solved}</strong> solved <i /> {problems.length} total</span>
-            </div>
+            <aside className="dashboard-v2-focus">
+              <span className="dashboard-v2-focus-label"><Target size={14} /> {studyQueue[0] ? "UP NEXT" : "MILESTONE"}</span>
+              <span className="dashboard-v2-focus-number">{studyQueue[0] ? String(studyQueue[0].number).padStart(3, "0") : "DONE"}</span>
+              <h2>{studyQueue[0]?.title ?? "Every problem solved"}</h2>
+              <p>{studyQueue[0] ? `${studyQueue[0].pattern} · ${studyQueue[0].difficulty}` : "You've completed the current sheet. Keep exploring patterns and interview practice."}</p>
+              <button type="button" onClick={() => navigateToView("dsa-450")}>{studyQueue[0] ? "Open DSA 450" : "Explore DSA 450"} <ArrowRight size={15} /></button>
+            </aside>
           </section>
-          <section className="insight-strip">
-        <div className="insight">
-          <span className="insight-label">Solved</span>
-          <strong>
-            {solved}
-            <small>/{problems.length}</small>
-          </strong>
-          <span className="progress-line">
-            <i style={{ width: `${percent}%` }} />
-          </span>
-        </div>
-        <div className="insight">
-          <span className="insight-label">In progress</span>
-          <strong>{inProgress}</strong>
-          <span className="insight-detail">keep the streak alive</span>
-        </div>
-        <div className="insight insight-streak">
-          <span className="insight-label">Practice streak</span>
-          <strong><Flame size={16} /> {practiceStreak.current}<small>days</small></strong>
-          <span className="insight-detail">
-            {practiceStreak.current > 0
-              ? `Best: ${practiceStreak.best} days`
-              : "Update a problem to start"}
-          </span>
-        </div>
-        <div className="insight">
-          <span className="insight-label">Completion</span>
-          <strong>{percent}%</strong>
-          <span className="insight-detail">of the full sheet</span>
-        </div>
-        <div className="insight-ai">
-          <Trophy size={16} />
-          <span>{Math.max(problems.length - solved, 0)} problems left in your path</span>
-        </div>
+
+          <section className="dashboard-v2-stats" aria-label="Practice summary">
+            <article className="dashboard-v2-stat">
+              <span><Check size={15} /> SOLVED</span>
+              <strong>{solved}<small> / {problems.length}</small></strong>
+              <i><b style={{ width: `${percent}%` }} /></i>
+            </article>
+            <article className="dashboard-v2-stat">
+              <span><Target size={15} /> IN PROGRESS</span>
+              <strong>{inProgress}</strong>
+              <small>Problems you’ve started</small>
+            </article>
+            <article className="dashboard-v2-stat">
+              <span><Flame size={15} /> PRACTICE STREAK</span>
+              <strong>{practiceStreak.current}<small> {practiceStreak.current === 1 ? "day" : "days"}</small></strong>
+              <small>{practiceStreak.current ? `Personal best: ${practiceStreak.best} days` : "Log a problem to begin"}</small>
+            </article>
+            <article className="dashboard-v2-stat">
+              <span><BarChart3 size={15} /> SHEET COMPLETE</span>
+              <strong>{percent}<small>%</small></strong>
+              <small>{Math.max(problems.length - solved, 0)} problems left</small>
+            </article>
           </section>
-          <ResumeTrack rows={resumePatterns} onOpen={navigateToView} />
-          <section className="dashboard-grid">
-            <div className="dashboard-panel queue-panel">
-              <header className="panel-heading">
-                <div>
-                  <span className="insight-label">Study queue</span>
-                  <h2>{inProgress ? "Pick up where you left off" : "Start with a classic"}</h2>
-                </div>
-                <button className="panel-link" onClick={() => navigateToView("problems")}>
-                  All problems <ArrowRight size={15} />
-                </button>
+
+          <section className="dashboard-v2-work" aria-label="Study queue">
+            <article className="dashboard-v2-panel">
+              <header className="dashboard-v2-panel-head">
+                <div><span>YOUR STUDY QUEUE</span><h2>{inProgress ? "Pick up where you left off" : "A good place to start"}</h2></div>
+                <button type="button" onClick={() => navigateToView("problems")}>All problems <ArrowRight size={14} /></button>
               </header>
-              <div className="queue-list">
-                {studyQueue.map((problem) => {
+              <div className="dashboard-v2-queue">
+                {studyQueue.slice(0, 4).map((problem) => {
                   const current = progress[problem.number]?.status ?? "Todo";
                   return (
-                    <div className="queue-row" key={problem.number}>
-                      <span className="queue-number">{String(problem.number).padStart(3, "0")}</span>
-                      <div className="queue-problem">
-                        <strong>{problem.title}</strong>
-                        <span>{problem.pattern}</span>
-                      </div>
-                      <span className={`queue-status ${current.toLowerCase().replace(" ", "-")}`}>
-                        {current}
-                      </span>
-                      <a
-                        className="external-link"
-                        href={problem.link}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label={`Open ${problem.title}`}
-                      >
-                        <ArrowRight size={15} />
-                      </a>
-                    </div>
+                    <a className="dashboard-v2-queue-row" key={problem.number} href={problem.link} target="_blank" rel="noreferrer">
+                      <span className="dashboard-v2-problem-number">{String(problem.number).padStart(3, "0")}</span>
+                      <span className="dashboard-v2-problem-copy"><strong>{problem.title}</strong><small>{problem.pattern} · {problem.difficulty}</small></span>
+                      <span className={`dashboard-v2-status ${current.toLowerCase().replace(" ", "-")}`}>{current}</span>
+                      <ArrowRight size={15} />
+                    </a>
                   );
                 })}
-                {studyQueue.length === 0 && (
-                  <p className="queue-empty">Every problem is marked solved. Nice work.</p>
-                )}
+                {studyQueue.length === 0 && <p className="dashboard-v2-empty">Every problem is marked solved. Nice work.</p>}
               </div>
-            </div>
-            <div className="dashboard-panel pattern-panel">
-              <header className="panel-heading">
-                <div>
-                  <span className="insight-label">Coverage</span>
-                  <h2>Patterns</h2>
-                </div>
-                <span className="pattern-total">{patternStats.length} topics</span>
-              </header>
-              <div className="pattern-overview">
-                {patternStats.slice(0, 7).map((item) => (
-                  <div className="pattern-progress" key={item.name}>
-                    <div>
-                      <span>{item.name}</span>
-                      <small>{item.completed}/{item.total}</small>
-                    </div>
-                    <span className="pattern-track">
-                      <i style={{ width: `${Math.round((item.completed / item.total) * 100)}%` }} />
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
-          <section className="dashboard-lc-bottom">
-            <article className="dashboard-panel dashboard-lld-card dashboard-voice-practice-card">
-              <span className="dashboard-lld-kicker"><AudioLines size={14}/> INCLUDED IN ₹101 CODEXSHEET PASS</span><h2>Think aloud.<br/><em>Code with Priya.</em></h2><p>Open the JavaScript IDE, run your solution, and talk through the problem with your voice tutor in the same workspace.</p><button type="button" onClick={() => navigateToView("dsa-voice")}>Open voice practice <ArrowRight size={15}/></button>
             </article>
-            <article className="dashboard-panel dashboard-lld-card"><span className="dashboard-lld-kicker"><Layers3 size={14}/> NEXT CAREER TRACK</span><h2>Design for the<br/><em>senior engineer.</em></h2><p>A visual 12-week LLD roadmap: domain modeling, concurrency, resilience, and senior-level trade-offs.</p><div className="dashboard-lld-steps"><span>01 · MODEL</span><i/><span>02 · SCALE</span><i/><span>03 · LEAD</span></div><button type="button" onClick={() => navigateToView("lld")}>Open LLD roadmap <ArrowRight size={15}/></button></article>
           </section>
-          <DashboardHub counts={hubCounts} onOpen={navigateToView} />
-        </>
+        </div>
+      )}
+      {activeView === "progress" && (
+        <ProgressDashboard
+          problems={problems}
+          progress={progress}
+          syncStatus={progressSyncStatus}
+          syncError={progressSyncError}
+          lastSyncedAt={progressLastSyncedAt}
+          onRetrySync={() => setProgressReload((attempt) => attempt + 1)}
+          onPractice={() => navigateToView("problems")}
+        />
       )}
       {activeView === "roadmap" && (
         <section className="roadmap-card" aria-label="Customized DSA roadmap">

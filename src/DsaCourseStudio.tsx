@@ -6,6 +6,7 @@ import { EditorView, keymap, type ViewUpdate } from "@codemirror/view";
 import type { Extension } from "@codemirror/state";
 import { ArrowRight, BookOpen, Braces, ChevronLeft, CirclePlay, Lightbulb, LoaderCircle, Pause, Repeat, RotateCcw, Send, Sparkles, Target, TriangleAlert, Volume2 } from "lucide-react";
 import DsaVisualization from "./DsaVisualization";
+import DsaTopicNotes from "./DsaTopicNotes";
 import GuruFace from "./GuruFace";
 import { uiLanguages, translate, useUiLanguage, type UiLanguage } from "./i18n";
 import { speak, stopSpeaking, voiceSupported } from "./mentor-voice";
@@ -38,10 +39,14 @@ export default function DsaCourseStudio({
   initialLessonId,
   showCourseHeader = true,
   showCurriculum = true,
+  javascriptOnly = false,
+  notesUserId,
 }: {
   initialLessonId?: string;
   showCourseHeader?: boolean;
   showCurriculum?: boolean;
+  javascriptOnly?: boolean;
+  notesUserId?: string | null;
 } = {}) {
   const uiLang = useUiLanguage();
   const [lessonId, setLessonId] = useState(initialLessonId ?? courseLessons[0]?.id ?? "");
@@ -302,7 +307,9 @@ export default function DsaCourseStudio({
       <section className="deva-course-editor-panel" aria-label="Code editor panel">
         <div className="deva-course-panel-head">
           <span><Braces size={13}/> {lesson.id.replace(/-/g, "_")}.{language === "Python" ? "py" : "js"}</span>
-          <label className="deva-course-language"><select value={language} onChange={(event) => setLanguage(event.target.value as CourseLanguage)}><option>JavaScript</option><option>Python</option></select></label>
+          {javascriptOnly
+            ? <span className="deva-course-language-static">JavaScript</span>
+            : <label className="deva-course-language"><select value={language} onChange={(event) => setLanguage(event.target.value as CourseLanguage)}><option>JavaScript</option><option>Python</option></select></label>}
         </div>
         <div className="deva-course-editor">
           <CodeMirror className="deva-source-editor deva-codemirror" value={code} theme="dark" extensions={extensions} placeholder="Write your solution"
@@ -344,6 +351,7 @@ export default function DsaCourseStudio({
       <article><span><BookOpen size={14}/> WHEN TO USE IT</span><p>{lesson.whenToUse}</p></article>
       <article><span><TriangleAlert size={14}/> COMMON PITFALLS</span><ul>{lesson.pitfalls.map((item) => <li key={item}>{item}</li>)}</ul></article>
       <article className="deva-course-practice"><span><Target size={14}/> PRACTICE CHALLENGE</span><p>{lesson.practice}</p></article>
+      {notesUserId !== undefined && <DsaTopicNotes userId={notesUserId} topicId={lesson.id} topicTitle={lesson.title} />}
         </section>
       </div>
     </div>

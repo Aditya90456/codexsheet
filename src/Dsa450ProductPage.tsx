@@ -4,7 +4,17 @@ import "./dsa450-redesign.css";
 
 const patternCount = new Set(dsa450Problems.map((problem) => problem.pattern)).size;
 
-export default function Dsa450ProductPage({ onPayNow }: { onPayNow: () => void }) {
+export default function Dsa450ProductPage({
+  hasFullAccess,
+  onPayNow,
+  onPractice,
+}: {
+  hasFullAccess: boolean;
+  onPayNow: () => void;
+  onPractice: () => void;
+}) {
+  const onPrimaryAction = hasFullAccess ? onPractice : onPayNow;
+
   return (
     <main className="dsa450-redesign">
       <header className="dsa450-redesign-nav">
@@ -31,14 +41,14 @@ export default function Dsa450ProductPage({ onPayNow }: { onPayNow: () => void }
           </div>
 
           <div className="dsa450-redesign-actions">
-            <button type="button" className="dsa450-redesign-primary" onClick={onPayNow}>
-              Unlock all 450 <ArrowRight size={17} />
+            <button type="button" className="dsa450-redesign-primary" onClick={onPrimaryAction}>
+              {hasFullAccess ? "Open DSA 450 practice" : "Unlock all 450"} <ArrowRight size={17} />
             </button>
           </div>
 
           <div className="dsa450-redesign-promise">
             <ShieldCheck size={16} />
-            <span>One-time ₹20 · UPI checkout · Lifetime access</span>
+            <span>{hasFullAccess ? "Full access active · Lifetime access" : "One-time ₹20 · UPI checkout · Lifetime access"}</span>
           </div>
         </div>
 
@@ -85,11 +95,11 @@ export default function Dsa450ProductPage({ onPayNow }: { onPayNow: () => void }
       </section>
 
       <section className="dsa450-redesign-offers" aria-label="DSA sheet offers">
-        <button type="button" className="dsa450-redesign-offer dsa450-redesign-offer-featured" onClick={onPayNow}>
+        <button type="button" className="dsa450-redesign-offer dsa450-redesign-offer-featured" onClick={onPrimaryAction}>
           <span>COMPLETE SHEET</span>
           <strong>All 450 questions</strong>
           <small>Pattern-wise practice · lifetime access</small>
-          <b>Unlock for ₹20 <ArrowRight size={15} /></b>
+          <b>{hasFullAccess ? "Open practice" : "Unlock for ₹20"} <ArrowRight size={15} /></b>
         </button>
       </section>
 

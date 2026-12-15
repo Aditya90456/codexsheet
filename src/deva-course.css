@@ -23,6 +23,7 @@
 .deva-course-panel-head>span{display:flex;align-items:center;gap:6px}
 .deva-course-panel-head svg{color:#e26475}
 .deva-course-language select{padding:4px 6px;border:1px solid #503b3e;border-radius:5px;color:#f3e9ea;background:#1c1112;font:650 9px 'DM Mono',monospace;letter-spacing:0}
+.deva-course-language-static{padding:4px 6px;border:1px solid #503b3e;border-radius:5px;color:#f3e9ea;background:#1c1112;font:650 9px 'DM Mono',monospace;letter-spacing:0}
 
 /* three.js stage */
 .deva-stage{position:relative;min-height:320px;overflow:hidden;border:1px solid #181515;border-radius:9px;background:radial-gradient(120% 90% at 50% 0,#131111,#090707 72%)}

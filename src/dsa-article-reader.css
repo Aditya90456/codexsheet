@@ -1,0 +1,679 @@
+.codex-reader-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(7, 4, 5, .82);
+  backdrop-filter: blur(12px);
+}
+
+.codex-reader {
+  width: min(1380px, calc(100vw - 36px));
+  height: min(94vh, 980px);
+  overflow: hidden;
+  border: 1px solid #3a2528;
+  border-radius: 18px;
+  color: #f8e9eb;
+  background: #12090a;
+  box-shadow: 0 30px 100px rgba(0, 0, 0, .58);
+}
+
+.codex-reader-header {
+  height: 58px;
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px 8px 14px;
+  border-bottom: 1px solid #2a1a1c;
+  background: #180d0e;
+}
+
+.codex-reader-back,
+.codex-reader-close {
+  border: 0;
+  color: #dcb5ba;
+  background: transparent;
+  cursor: pointer;
+}
+
+.codex-reader-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.codex-reader-close {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid #3b282a;
+  border-radius: 50%;
+  background: #211315;
+}
+
+.codex-reader-back:hover,
+.codex-reader-close:hover {
+  color: #fff;
+  border-color: #bd4857;
+}
+
+.codex-reader-breadcrumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+  color: #a9878c;
+  font: 800 9px "DM Mono", monospace;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.codex-reader-layout {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  height: calc(100% - 58px);
+}
+
+.codex-reader-toc {
+  padding: 24px 14px;
+  border-right: 1px solid #28191b;
+  background: #150b0c;
+}
+
+.codex-reader-toc-title {
+  margin: 0 10px 12px;
+  color: #b17f84;
+  font: 800 9px "DM Mono", monospace;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+
+.codex-reader-toc nav {
+  display: grid;
+  gap: 3px;
+}
+
+.codex-reader-toc button {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  align-items: center;
+  min-height: 38px;
+  border: 0;
+  border-left: 2px solid transparent;
+  color: #bda1a5;
+  background: transparent;
+  text-align: left;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.codex-reader-toc button span {
+  color: #805f64;
+  font: 800 8px "DM Mono", monospace;
+}
+
+.codex-reader-toc button:hover,
+.codex-reader-toc button.active {
+  border-left-color: #f63b4a;
+  color: #fff;
+  background: linear-gradient(90deg, rgba(246, 59, 74, .12), transparent);
+}
+
+.codex-reader-toc button.active span {
+  color: #ff9eae;
+}
+
+.codex-reader-scroll {
+  overflow-y: auto;
+  padding: 0 7%;
+  scrollbar-width: thin;
+  scrollbar-color: #3a2528 transparent;
+  scroll-behavior: smooth;
+}
+
+.codex-reader-title {
+  max-width: 850px;
+  margin: 0 auto;
+  padding: 54px 0 38px;
+  border-bottom: 1px solid #28191b;
+}
+
+.codex-reader-kicker {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #fa6077;
+  font: 800 9px "DM Mono", monospace;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.codex-reader-kicker i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #fa6077;
+}
+
+.codex-reader-title h2 {
+  max-width: 760px;
+  margin: 16px 0 12px;
+  color: #fff3f4;
+  font-size: clamp(38px, 5vw, 64px);
+  line-height: 1;
+  letter-spacing: -.065em;
+}
+
+.codex-reader-title > p {
+  max-width: 680px;
+  margin: 0;
+  color: #d0adb2;
+  font-family: Georgia, serif;
+  font-size: 18px;
+  line-height: 1.65;
+}
+
+.codex-reader-meta {
+  display: flex;
+  gap: 16px;
+  margin-top: 20px;
+  color: #8f7075;
+  font: 800 9px "DM Mono", monospace;
+  text-transform: uppercase;
+}
+
+.codex-reader-section {
+  display: grid;
+  grid-template-columns: 50px minmax(0, 760px);
+  gap: 18px;
+  max-width: 850px;
+  margin: 0 auto;
+  padding: 42px 0;
+  border-bottom: 1px solid #28191b;
+  scroll-margin-top: 12px;
+}
+
+.codex-reader-section-number {
+  color: #7c555a;
+  font: 800 9px "DM Mono", monospace;
+  letter-spacing: .08em;
+  padding-top: 6px;
+}
+
+.codex-reader-section h3 {
+  margin: 0 0 16px;
+  color: #fff0f2;
+  font-size: 27px;
+  line-height: 1.15;
+  letter-spacing: -.04em;
+}
+
+.codex-reader-section p {
+  margin: 0 0 12px;
+  color: #cdaab0;
+  font-size: 15.5px;
+  line-height: 1.85;
+}
+
+.codex-reader-callout {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  align-items: start;
+  margin-top: 18px;
+  padding: 16px;
+  border: 1px solid #512930;
+  border-radius: 10px;
+  background: rgba(246, 59, 74, .075);
+  color: #fa6077;
+}
+
+.codex-reader-callout p {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  color: #edcbd0;
+  font-size: 14px;
+}
+
+.codex-reader-callout strong {
+  color: #ff9eae;
+  font: 800 9px "DM Mono", monospace;
+  text-transform: uppercase;
+}
+
+.codex-reader-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid #28191b;
+}
+
+.codex-reader-steps li {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  min-height: 62px;
+  border-bottom: 1px solid #28191b;
+}
+
+.codex-reader-steps li > span {
+  color: #fa6077;
+  font: 800 10px "DM Mono", monospace;
+}
+
+.codex-reader-steps p {
+  margin: 0;
+}
+
+.codex-reader-visual {
+  min-height: 260px;
+  margin-top: 16px;
+  overflow: hidden;
+  border: 1px solid #302022;
+  border-radius: 12px;
+  background: #170d0e;
+}
+
+.codex-reader-table-wrap {
+  overflow-x: auto;
+  border: 1px solid #302022;
+  border-radius: 10px;
+}
+
+.codex-reader-table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.codex-reader-table-wrap caption {
+  padding: 12px 14px;
+  border-bottom: 1px solid #302022;
+  color: #d4adb3;
+  background: #1b1011;
+  text-align: left;
+  font-size: 11px;
+}
+
+.codex-reader-table-wrap th,
+.codex-reader-table-wrap td {
+  padding: 12px 14px;
+  border-bottom: 1px solid #28191b;
+  text-align: left;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.codex-reader-table-wrap th {
+  color: #e8c9cd;
+  background: #180e0f;
+  font: 800 9px "DM Mono", monospace;
+  text-transform: uppercase;
+}
+
+.codex-reader-table-wrap td {
+  color: #cdaab0;
+}
+
+.codex-reader-table-wrap tr:last-child td {
+  border-bottom: 0;
+}
+
+.codex-reader-table-wrap td.key {
+  color: #fff;
+  font-weight: 800;
+}
+
+.codex-reader-code {
+  overflow: hidden;
+  border: 1px solid #3b2527;
+  border-radius: 12px;
+  background: #0d0708;
+}
+
+.codex-reader-code header {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px 8px 14px;
+  border-bottom: 1px solid #302022;
+  color: #b17f84;
+  font: 800 9px "DM Mono", monospace;
+  text-transform: uppercase;
+}
+
+.codex-reader-code header div {
+  display: flex;
+  gap: 7px;
+}
+
+.codex-reader-code button {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border: 1px solid #513136;
+  border-radius: 7px;
+  color: #e6bdc2;
+  background: #211315;
+  font-size: 10.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.codex-reader-code button.primary {
+  border-color: #c43043;
+  color: #fff;
+  background: #e72b3e;
+}
+
+.codex-reader-code pre {
+  overflow-x: auto;
+  margin: 0;
+  padding: 18px;
+  color: #f7dce0;
+  font: 12.5px/1.75 "DM Mono", monospace;
+}
+
+.codex-reader-complexity {
+  border: 1px solid #302022;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.codex-reader-complexity div {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 14px;
+  padding: 14px;
+  border-bottom: 1px solid #28191b;
+}
+
+.codex-reader-complexity div:last-child {
+  border-bottom: 0;
+}
+
+.codex-reader-complexity span {
+  color: #ff9eae;
+  font: 800 9px "DM Mono", monospace;
+  text-transform: uppercase;
+}
+
+.codex-reader-complexity strong {
+  color: #cdaab0;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.codex-reader-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.codex-reader-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 7px 0;
+  color: #cdaab0;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.codex-reader-list svg {
+  flex: 0 0 auto;
+  margin-top: 5px;
+  color: #fa6077;
+}
+
+.codex-reader-tradeoffs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.codex-reader-tradeoffs > div {
+  padding: 15px;
+  border: 1px solid #302022;
+  border-radius: 10px;
+  background: #170d0e;
+}
+
+.codex-reader-tradeoffs h4 {
+  margin: 0 0 10px;
+  color: #edcbd0;
+  font-size: 13px;
+}
+
+.codex-reader-tradeoffs ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.codex-reader-tradeoffs li {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  color: #cdaab0;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.codex-reader-tradeoffs li svg {
+  flex: 0 0 auto;
+  margin-top: 3px;
+  color: #57c69b;
+}
+
+.codex-reader-tradeoffs > div:last-child li svg {
+  color: #f87171;
+}
+
+.codex-reader-faq {
+  display: grid;
+  gap: 8px;
+}
+
+.codex-reader-faq details {
+  border: 1px solid #302022;
+  border-radius: 9px;
+  background: #170d0e;
+}
+
+.codex-reader-faq summary {
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 14px;
+  color: #edcbd0;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+}
+
+.codex-reader-faq summary::after {
+  content: "+";
+  color: #fa6077;
+  font-size: 18px;
+}
+
+.codex-reader-faq details[open] summary::after {
+  content: "-";
+}
+
+.codex-reader-faq p {
+  margin: 0;
+  padding: 12px 14px 15px;
+  border-top: 1px solid #28191b;
+  font-size: 13.5px;
+}
+
+.codex-reader-pager {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 850px;
+  margin: 0 auto;
+  padding: 38px 0 60px;
+}
+
+.codex-reader-pager button {
+  min-height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid #302022;
+  border-radius: 10px;
+  color: #edcbd0;
+  background: #170d0e;
+  text-align: left;
+  cursor: pointer;
+}
+
+.codex-reader-pager button span {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.codex-reader-pager button small {
+  color: #9a767b;
+  font: 800 8px "DM Mono", monospace;
+  text-transform: uppercase;
+}
+
+.codex-reader-pager button.next {
+  text-align: right;
+}
+
+.codex-reader-pager button:hover:not(:disabled) {
+  border-color: #bd4857;
+  color: #fff;
+}
+
+.codex-reader-pager button:disabled {
+  opacity: .35;
+  cursor: default;
+}
+
+@media (max-width: 900px) {
+  .codex-reader-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .codex-reader-toc {
+    display: none;
+  }
+
+  .codex-reader-scroll {
+    padding-inline: 6%;
+  }
+}
+
+@media (max-width: 620px) {
+  .codex-reader-backdrop {
+    align-items: end;
+    padding: 0;
+  }
+
+  .codex-reader {
+    width: 100%;
+    height: 94dvh;
+    border-right: 0;
+    border-bottom: 0;
+    border-left: 0;
+    border-radius: 18px 18px 0 0;
+  }
+
+  .codex-reader-header {
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+  }
+
+  .codex-reader-back span {
+    display: none;
+  }
+
+  .codex-reader-back {
+    justify-content: center;
+  }
+
+  .codex-reader-breadcrumb {
+    justify-content: flex-start;
+  }
+
+  .codex-reader-scroll {
+    padding-inline: 16px;
+  }
+
+  .codex-reader-title {
+    padding: 34px 0 28px;
+  }
+
+  .codex-reader-title h2 {
+    font-size: 38px;
+  }
+
+  .codex-reader-title > p {
+    font-size: 16px;
+  }
+
+  .codex-reader-section {
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 8px;
+    padding: 32px 0;
+  }
+
+  .codex-reader-section h3 {
+    font-size: 24px;
+  }
+
+  .codex-reader-section p {
+    font-size: 14.5px;
+  }
+
+  .codex-reader-complexity div {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+
+  .codex-reader-tradeoffs {
+    grid-template-columns: 1fr;
+  }
+
+  .codex-reader-code header {
+    align-items: flex-start;
+  }
+
+  .codex-reader-code pre {
+    font-size: 11.5px;
+  }
+
+  .codex-reader-pager {
+    grid-template-columns: 1fr;
+  }
+
+  .codex-reader-pager button {
+    min-height: 64px;
+  }
+}

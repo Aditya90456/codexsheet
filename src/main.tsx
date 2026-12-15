@@ -16,17 +16,19 @@ import "./pattern-library.css";
 import "./mentees.css";
 import "./marketplace.css";
 import "./articleReader.css";
+import "./dsa-article-reader.css";
 import "./home.css";
 import "./study-plan.css";
 import "./ai-practice-sheet.css";
 import "./dashboard-hub.css";
+import "./progress-dashboard.css";
 import "./tribute-page.css";
 import "./dsa-ai-roadmap.css";
-import "./modern-theme.css";
 import "./ai-builder.css";
 import "./pattern-wise-sheet.css";
 import "./full-app-ui.css";
 import "./nav-redesign.css";
+import "./modern-theme.css";
 
 const clerkPublishableKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 const hasClerkPublishableKey =

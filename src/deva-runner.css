@@ -145,6 +145,15 @@
 @media(max-width:500px){.deva-run-panel{grid-template-columns:1fr}.deva-run-button,.deva-submit-button{width:100%}.deva-commandbar{flex-wrap:wrap}.deva-command-spacer{display:none}.deva-commandbar>span{margin-left:auto}.deva-split-layout .deva-pattern-editor .deva-source-editor{height:320px;min-height:320px}.deva-dashboard{margin:12px 0;padding:15px}.deva-dashboard-list>button{grid-template-columns:30px 1fr auto}.deva-dashboard-list>button>i,.deva-dashboard-list>button>svg{display:none}}
 .deva-ai-panel{display:grid;gap:10px;padding:12px 14px;border-bottom:1px solid #261d1d;color:#e0d7d8;background:#151313}.deva-ai-panel>header{display:flex;align-items:center;justify-content:space-between;gap:12px}.deva-ai-panel>header>div{display:grid;gap:4px}.deva-ai-panel>header strong{display:flex;align-items:center;gap:6px;color:#fb93a1;font-size:11px}.deva-ai-panel>header small{color:#afa0a3;font-size:10px}.deva-ai-panel>header button{display:grid;place-items:center;width:26px;height:26px;border:1px solid #524446;border-radius:5px;color:#d1c5c7;background:#1c1818;cursor:pointer}.deva-ai-panel form{display:flex;gap:7px}.deva-ai-panel input{flex:1;min-width:0;padding:8px 10px;border:1px solid #524446;border-radius:5px;color:#ede6e7;background:#110e0e;font-size:11px;outline:none}.deva-ai-panel input:focus{border-color:#c25563}.deva-ai-panel form>button{display:flex;align-items:center;gap:5px;padding:0 11px;border:1px solid #b84555;border-radius:5px;color:#fff;background:#a43544;font-size:10px;cursor:pointer}.deva-ai-panel form>button:disabled{opacity:.55;cursor:wait}.deva-ai-reply{max-height:220px;overflow:auto;margin:0;padding:10px;border:1px solid #231e1f;border-radius:5px;color:#e5d9dc;background:#120f10;font-size:11px;line-height:1.65;white-space:pre-wrap}.deva-ai-error{margin:0;color:#ffb0a0;font-size:11px;line-height:1.5}
 
+.cody-activity-bar{gap:7px;padding:11px 0;background:linear-gradient(180deg,#1b1516,#151112)}
+.cody-activity-bar button{width:42px;height:42px;border-radius:9px;color:#9e8d90;transition:color .16s ease,background .16s ease,transform .16s ease}
+.cody-activity-bar button svg{stroke-width:1.8}
+.cody-activity-bar button:hover{color:#fff0f2;background:#2c1e20;transform:translateY(-1px)}
+.cody-activity-bar button.active{color:#ffb2bd;background:#2b1d1f}
+.cody-activity-bar button.active::before{left:-3px;width:3px;height:25px;border-radius:0 3px 3px 0;background:linear-gradient(180deg,#ff9aa8,#dc4055)}
+.cody-activity-bar button:focus-visible{outline:2px solid #f47e8d;outline-offset:1px}
+@media(max-width:500px){.cody-activity-bar{gap:5px;padding:8px 0}.cody-activity-bar button{width:36px;height:38px}}
+
 /* Cody VS Code-style workbench */
 .cody-workbench {
   display: grid;

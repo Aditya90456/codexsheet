@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
-import { ArrowRight, BookOpen, Check, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, Filter, Layers3, MessageSquareText, RotateCcw, Search, Sparkles } from "lucide-react";
+import { ArrowRight, BookOpen, Building2, Check, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, Filter, Layers3, MessageSquareText, RotateCcw, Search, Sparkles } from "lucide-react";
 import { dsa450Patterns, dsa450Problems, dsa450Source, dsa450Topics } from "./dsa450Sheet";
 import { dsa450PatternGuides } from "./dsa450PatternGuides";
+import { companyInterviewTracks, fetchCompanyInterviewData, normalizeCompanyProblemTitle, type CompanyInterviewTitles, type CompanyInterviewTrack } from "./companyInterviewTags";
 import "./dsa450-sheet.css";
 
 type ProblemStatus = "Todo" | "In progress" | "Solved";
@@ -9,6 +10,14 @@ type StatusMap = Record<number, ProblemStatus>;
 const storageKey = "codexsheet-dsa450-progress-v1";
 const pageSize = 30;
 const activePatterns = dsa450Patterns.filter((pattern) => dsa450Problems.some((problem) => problem.pattern === pattern));
+const companyInitials: Record<CompanyInterviewTrack, string> = {
+  Amazon: "a",
+  Google: "G",
+  Meta: "M",
+  Apple: "A",
+  Netflix: "N",
+  Nvidia: "N",
+};
 
 function readProgress(): StatusMap {
   try {
@@ -29,6 +38,10 @@ export default function Dsa450Sheet({ hasFullAccess, onPayNow }: { hasFullAccess
   const [pattern, setPattern] = useState("All patterns");
   const [topic, setTopic] = useState("All topics");
   const [statusFilter, setStatusFilter] = useState("All status");
+  const [companyFilter, setCompanyFilter] = useState<"All companies" | CompanyInterviewTrack>("All companies");
+  const [companyTitles, setCompanyTitles] = useState<CompanyInterviewTitles>({});
+  const [unavailableCompanies, setUnavailableCompanies] = useState<CompanyInterviewTrack[]>([]);
+  const [companyDataLoaded, setCompanyDataLoaded] = useState(false);
   const [page, setPage] = useState(0);
   const [feedbackReady, setFeedbackReady] = useState(false);
   const [expandedTopics, setExpandedTopics] = useState<Set<string>>(() => new Set(["Arrays"]));
@@ -36,6 +49,41 @@ export default function Dsa450Sheet({ hasFullAccess, onPayNow }: { hasFullAccess
   useEffect(() => {
     try { localStorage.setItem(storageKey, JSON.stringify(progress)); } catch { /* Progress stays usable for this visit. */ }
   }, [progress]);
+
+  useEffect(() => {
+    let active = true;
+    void fetchCompanyInterviewData().then(({ titles, unavailable }) => {
+      if (!active) return;
+      setCompanyTitles(titles);
+      setUnavailableCompanies(unavailable);
+      setCompanyDataLoaded(true);
+    }).catch(() => {
+      if (!active) return;
+      setUnavailableCompanies([...companyInterviewTracks]);
+      setCompanyDataLoaded(true);
+    });
+    return () => { active = false; };
+  }, []);
+
+  const companiesByTitle = useMemo(() => {
+    const byTitle = new Map<string, CompanyInterviewTrack[]>();
+    for (const company of companyInterviewTracks) {
+      for (const title of companyTitles[company] ?? []) {
+        const key = normalizeCompanyProblemTitle(title);
+        const tagged = byTitle.get(key) ?? [];
+        if (!tagged.includes(company)) tagged.push(company);
+        byTitle.set(key, tagged);
+      }
+    }
+    return byTitle;
+  }, [companyTitles]);
+
+  const companyMatchCounts = useMemo(() => Object.fromEntries(
+    companyInterviewTracks.map((company) => {
+      const titles = new Set((companyTitles[company] ?? []).map(normalizeCompanyProblemTitle));
+      return [company, dsa450Problems.filter((problem) => titles.has(normalizeCompanyProblemTitle(problem.title))).length];
+    }),
+  ) as Record<CompanyInterviewTrack, number>, [companyTitles]);
 
   const counts = useMemo(() => {
     const available = dsa450Problems.length;
@@ -50,10 +98,11 @@ export default function Dsa450Sheet({ hasFullAccess, onPayNow }: { hasFullAccess
       if (pattern !== "All patterns" && problem.pattern !== pattern) return false;
       if (topic !== "All topics" && problem.sourceTopic !== topic) return false;
       if (statusFilter !== "All status" && currentStatus !== statusFilter) return false;
+      if (companyFilter !== "All companies" && !companiesByTitle.get(normalizeCompanyProblemTitle(problem.title))?.includes(companyFilter)) return false;
       if (term && !`${problem.title} ${problem.pattern} ${problem.sourceTopic} ${problem.number}`.toLowerCase().includes(term)) return false;
       return true;
     });
-  }, [pattern, progress, query, statusFilter, topic]);
+  }, [companyFilter, companiesByTitle, pattern, progress, query, statusFilter, topic]);
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
   const pageRows = filtered.slice(page * pageSize, (page + 1) * pageSize);
@@ -188,8 +237,10 @@ export default function Dsa450Sheet({ hasFullAccess, onPayNow }: { hasFullAccess
               <label className="dsa450-search"><Search size={16} /><input value={query} onChange={(event) => { setQuery(event.target.value); setPage(0); }} placeholder="Find a problem or pattern" aria-label="Search problems" />{query && <button type="button" onClick={() => setQuery("")} aria-label="Clear search">×</button>}</label>
               <label className="dsa450-select"><Filter size={14} /><select aria-label="Filter by original topic" value={topic} onChange={(event) => { const selectedTopic = event.target.value; setTopic(selectedTopic); setPattern("All patterns"); setPage(0); if (selectedTopic !== "All topics") setExpandedTopics((current) => new Set(current).add(selectedTopic)); }}><option>All topics</option>{dsa450Topics.map((item) => <option key={item}>{item}</option>)}</select></label>
               <label className="dsa450-select"><select aria-label="Filter by progress" value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); setPage(0); }}><option>All status</option><option>Todo</option><option>In progress</option><option>Solved</option></select></label>
+              <label className="dsa450-select dsa450-company-select"><Building2 size={14} /><select aria-label="Filter by company" value={companyFilter} disabled={!companyDataLoaded} onChange={(event) => { setCompanyFilter(event.target.value as "All companies" | CompanyInterviewTrack); setPage(0); }}><option value="All companies">{companyDataLoaded ? "All companies" : "Loading companies…"}</option>{companyInterviewTracks.map((company) => <option key={company} value={company}>{company} · {companyMatchCounts[company]}</option>)}</select></label>
             </div>
             <div className="dsa450-results-head"><div><span className="dsa450-results-kicker">{pattern === "All patterns" ? "ALL STUDY PATTERNS" : pattern.toUpperCase()}</span><h3>{filtered.length} <em>questions</em></h3></div><span className="dsa450-key-hint"><Sparkles size={13} /> Pick a pattern to focus your practice</span></div>
+            {companyFilter !== "All companies" && unavailableCompanies.includes(companyFilter) && <p className="dsa450-company-error" role="status">Company tags for {companyFilter} are currently unavailable. Try again when you’re back online.</p>}
 
             {pattern !== "All patterns" && dsa450PatternGuides[pattern] && <aside className="dsa450-pattern-guide" aria-label={`${pattern} study guide`}>
               <div className="dsa450-pattern-guide-title"><span><Sparkles size={14} /> PATTERN FIELD NOTE</span><strong>{pattern}</strong></div>
@@ -200,9 +251,10 @@ export default function Dsa450Sheet({ hasFullAccess, onPayNow }: { hasFullAccess
             {pageRows.length ? <div className="dsa450-question-list">
               {pageRows.map((problem) => {
                 const currentStatus = progress[problem.number] ?? "Todo";
+                const companies = companiesByTitle.get(normalizeCompanyProblemTitle(problem.title)) ?? [];
                 return <article className={`dsa450-question${currentStatus === "Solved" ? " is-solved" : ""}`} key={problem.number}>
                   <span className="dsa450-question-number">{String(problem.number).padStart(3, "0")}</span>
-                  <div className="dsa450-question-copy"><strong>{problem.title}</strong><div><span className="dsa450-question-pattern">{problem.pattern}</span><span className="dsa450-question-topic">{problem.sourceTopic}{problem.supplemental && <em>CODEXSHEET PICK</em>}</span></div></div>
+                  <div className="dsa450-question-copy"><strong>{problem.title}</strong><div><span className="dsa450-question-pattern">{problem.pattern}</span><span className="dsa450-question-topic">{problem.sourceTopic}{problem.supplemental && <em>CODEXSHEET PICK</em>}</span>{companies.length > 0 && <span className="dsa450-company-tags" aria-label={`Appears in ${companies.join(", ")} company lists`}>{companies.slice(0, 3).map((company) => <i key={company} className={`company-tag-${company.toLowerCase()}`} title={company} aria-hidden="true">{companyInitials[company]}</i>)}{companies.length > 3 && <small>+{companies.length - 3}</small>}</span>}</div></div>
                   <a className="dsa450-open" href={problem.link} target="_blank" rel="noreferrer" aria-label={`Search GeeksforGeeks for ${problem.title}`}><span>Open</span><ExternalLink size={14} /></a>
                   <button type="button" className={`dsa450-status status-${currentStatus.toLowerCase().replace(" ", "-")}`} onClick={() => setProblemStatus(problem.number)} aria-label={`Problem ${problem.number}: ${currentStatus}. Change status`} title="Click to cycle: Todo → In progress → Solved">
                     {currentStatus === "Solved" ? <Check size={14} /> : currentStatus === "In progress" ? <span className="dsa450-status-dot" /> : <span className="dsa450-status-empty" />}

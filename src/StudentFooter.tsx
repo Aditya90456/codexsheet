@@ -16,6 +16,25 @@ const emailShape = /^[^@\s]+@[^@\s]+\.[a-zA-Z]{2,}$/;
 // nobody reads, so the bare name is completed here and validated in code.
 const bareUsername = /^[a-z0-9][a-z0-9._%+-]*$/i;
 
+function LaunchRecordBadge() {
+  return (
+    <a
+      className="site-footer-launch-badge"
+      href="https://websitelaunches.com/site/codexsheet.in"
+      target="_blank"
+      rel="noopener"
+    >
+      <img
+        src="https://websitelaunches.com/badge/codexsheet.in.svg?theme=dark"
+        alt="Established online - Public launch record"
+        width="255"
+        height="55"
+        loading="lazy"
+      />
+    </a>
+  );
+}
+
 function resolveEmail(value: string) {
   const trimmed = value.trim().toLowerCase();
   if (!trimmed.includes("@") && bareUsername.test(trimmed) && trimmed.length >= 6) return `${trimmed}@gmail.com`;
@@ -81,6 +100,7 @@ export default function StudentFooter({ compact = false }: { compact?: boolean }
             <a href={topmateSessionUrl} target="_blank" rel="noreferrer">Book on Topmate</a>
             <a href={`mailto:${mentorEmail}`}>Email Aditya</a>
           </div>
+          <LaunchRecordBadge />
         </div>
       </footer>
     );
@@ -100,10 +120,11 @@ export default function StudentFooter({ compact = false }: { compact?: boolean }
         <nav className="site-footer-links" aria-label="Free pages">
           <a href="/learn/dsa">DSA course and JavaScript practice</a>
           <a href="/experiences">Interview experiences</a>
-        <a href="/verify">Verify a certificate</a>
+          <a href="/verify">Verify a certificate</a>
           <a href="/marketplace">Mentor marketplace</a>
           <a href="/mentorship">1:1 mentorship</a>
         </nav>
+        <LaunchRecordBadge />
       </div>
       <form className="site-footer-feedback" onSubmit={(event) => void submit(event)}>
         <span className="site-footer-kicker"><MessageSquareText size={13} /> {tr("footer.feedbackTitle")}</span>
