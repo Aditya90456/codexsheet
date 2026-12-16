@@ -2545,16 +2545,18 @@ function AppContent() {
       return;
     }
 
+    const supabaseClient = supabase;
     let active = true;
     const accountId = user.id;
     progressLoadedForRef.current = null;
     setProgressSyncStatus("loading");
     setProgressSyncError("");
-    void supabase
-      .from("dsa_progress")
-      .select("problem_number,status,notes,updated_at")
-      .eq("user_id", accountId)
-      .then(async ({ data, error }) => {
+    void (async () => {
+      try {
+        const { data, error } = await supabaseClient
+          .from("dsa_progress")
+          .select("problem_number,status,notes,updated_at")
+          .eq("user_id", accountId);
         if (!active) return;
         if (error) {
           setProgressSyncStatus("error");
@@ -2592,7 +2594,7 @@ function AppContent() {
           }));
         if (!rowsToSync.length) return;
 
-        const { error: saveError } = await supabase
+        const { error: saveError } = await supabaseClient
           .from("dsa_progress")
           .upsert(rowsToSync, { onConflict: "user_id,problem_number" });
         if (!active || progressLoadedForRef.current !== accountId) return;
@@ -2603,13 +2605,13 @@ function AppContent() {
         }
         setProgressSyncStatus("synced");
         setProgressLastSyncedAt(new Date().toISOString());
-      })
-      .catch((cause: unknown) => {
+      } catch (cause: unknown) {
         if (!active) return;
         const detail = cause instanceof Error ? cause.message : "Network error.";
         setProgressSyncStatus("error");
         setProgressSyncError(`Could not load or sync your Supabase progress: ${detail}`);
-      });
+      }
+    })();
 
     return () => { active = false; };
   }, [isLoaded, user?.id, progressReload]);
@@ -2617,11 +2619,12 @@ function AppContent() {
   useEffect(() => {
     localStorage.setItem("codexsheet-dsa-progress", JSON.stringify(progress));
     if (!isLoaded || !supabase || !user?.id || progressLoadedForRef.current !== user.id) return;
+    const supabaseClient = supabase;
     const changes = Object.entries(progress).slice(-1);
     if (changes.length === 0) return;
     const [number, value] = changes[0];
     const accountId = user.id;
-    void supabase.from("dsa_progress").upsert(
+    void supabaseClient.from("dsa_progress").upsert(
         {
           user_id: accountId,
           problem_number: Number(number),
@@ -2640,7 +2643,7 @@ function AppContent() {
         setProgressSyncStatus("synced");
         setProgressSyncError("");
         setProgressLastSyncedAt(new Date().toISOString());
-      }).catch((cause: unknown) => {
+      }, (cause: unknown) => {
         if (progressLoadedForRef.current !== accountId) return;
         const detail = cause instanceof Error ? cause.message : "Network error.";
         setProgressSyncStatus("error");
