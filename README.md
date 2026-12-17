@@ -102,6 +102,10 @@ Whether you're starting from scratch or revising before an interview, CodexSheet
 
 The Deva editor's **AI help** panel and other DSA tutor surfaces use the tutor API and Google Gemini. For DSA tutor and Guru requests, the API retrieves up to four relevant passages from CodexSheet's local DSA reference corpus and adds them as context; the tutor cites a passage title when it uses one. Retrieval uses local BM25-style keyword ranking and needs no vector database or additional secret. Add or revise passages in `runner/dsa_retrieval.py`. Configure the server-side `GEMINI_API_KEY` in Vercel (never expose it with a `VITE_` prefix), then redeploy. Gemini interactions are sent with `store: false`.
 
+### AI code review
+
+The **Code Review** page sends pasted code to the server-side `/api/code-review` function, which reviews it with the OpenAI Responses API and returns structured findings. The code is not executed. Configure `OPENAI_API_KEY` in the server environment; optionally set `OPENAI_CODE_REVIEW_MODEL` to a model available to your account. The API request uses `store: false`, limits input to 15,000 characters, and never exposes the key in the browser.
+
 ### Resume builder
 
 The **Resume builder** lets you add contact details, a profile, experience, education, projects, and skills with a live resume preview. Drafts are saved only in the browser's local storage on the current device. Use **Print / Save PDF** to export; CodexSheet does not upload resume details.
@@ -114,7 +118,7 @@ The Battle area also includes a **Student Tournament**: pick a character and pla
 
 ### DSA 250 Problem Library
 
-The 250-question sheet sourced from the [NeetCode LeetCode index](https://github.com/neetcode-gh/leetcode) is free. Filter by topic, pattern, difficulty, progress status, or community-reported company tags. Company tags are community signals, not official hiring guarantees; see the [tag dataset](https://github.com/snehasishroy/leetcode-companywise-interview-questions). Update Todo / In progress / Solved, save personal notes, and continue a selected question in the JavaScript code editor. Existing progress and notes remain attached to each problem.
+The 250-question sheet sourced from the [NeetCode LeetCode index](https://github.com/neetcode-gh/leetcode) is free. Filter by topic, pattern, difficulty, progress status, or community-reported company tags. Company tags are community signals, not official hiring guarantees; see the [tag dataset](https://github.com/snehasishroy/leetcode-companywise-interview-questions). Update Todo / In progress / Solved, save personal or AI-generated revision notes, and continue a selected question in the JavaScript code editor. The progress dashboard also launches timed, JavaScript-only DSA pattern mock tests. Existing progress and notes remain attached to each problem.
 
 ### Personal DSA roadmap
 

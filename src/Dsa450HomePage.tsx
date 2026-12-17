@@ -75,7 +75,7 @@ export default function Dsa450HomePage({
           <div className="dsa450-home-progress"><span>WEEK 01</span><b>8 / 10</b><i><em /></i></div>
           <div className="dsa450-home-progress"><span>WEEK 02</span><b>6 / 10</b><i><em /></i></div>
           <div className="dsa450-home-progress"><span>WEEK 03</span><b>4 / 10</b><i><em /></i></div>
-          <small>Progress saved on this device</small>
+          <small>Example only · your progress stays private</small>
         </article>
       </section>
 

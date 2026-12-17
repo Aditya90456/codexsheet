@@ -124,6 +124,7 @@ function SignInAction({ children }: { children: ReactNode }) {
 }
 
 const DsaIde = ReactAsync.lazy(() => import("./DsaIde"));
+const LiveCodeEditor = ReactAsync.lazy(() => import("./LiveCodeEditor"));
 const ProblemStudyPanel = ReactAsync.lazy(() => import("./ProblemStudyPanel"));
 const DsaCoursePage = ReactAsync.lazy(() => import("./DsaCoursePage"));
 const PersonalProfilePage = ReactAsync.lazy(() => import("./PersonalProfilePage"));
@@ -210,7 +211,7 @@ function sheetGroupHint(group: Problem[], mode: SheetGroupMode) {
   const members = new Set(group.map((problem) => problem.pattern));
   return `${members.size} ${members.size === 1 ? "pattern" : "patterns"} · ${mustKnow} must-know`;
 }
-export type WorkspaceView = "home" | "dashboard" | "progress" | "ai-sheet" | "ai-builder" | "code-review" | "problems" | "dsa-450" | "dsa-450-practice" | "patterns" | "companies" | "dsa-ide" | "dsa-course" | "dsa-editor" | "dsa-lab" | "personal-profile" | "dsa-voice" | "vibe-coding" | "programming-basics" | "leaderboard" | "certificate" | "verify" | "calendar" | "roadmap" | "dsa-roadmap" | "dsa-ai-roadmap" | "lld" | "whiteboard" | "chat" | "doubt-ai" | "notes" | "articles" | "resume" | "mentorship" | "mentees" | "marketplace" | "studio" | "experiences" | "radar" | "interviews" | "network" | "arena" | "tournament" | "mahima-tribute" | "striver-tribute" | "saumya-tribute";
+export type WorkspaceView = "home" | "dashboard" | "progress" | "ai-sheet" | "ai-builder" | "code-review" | "code-editor" | "problems" | "dsa-450" | "dsa-450-practice" | "patterns" | "companies" | "dsa-ide" | "dsa-course" | "dsa-editor" | "dsa-lab" | "personal-profile" | "dsa-voice" | "vibe-coding" | "programming-basics" | "leaderboard" | "certificate" | "verify" | "calendar" | "roadmap" | "dsa-roadmap" | "dsa-ai-roadmap" | "lld" | "whiteboard" | "chat" | "doubt-ai" | "notes" | "articles" | "resume" | "mentorship" | "mentees" | "marketplace" | "studio" | "experiences" | "radar" | "interviews" | "network" | "arena" | "tournament" | "mahima-tribute" | "striver-tribute" | "saumya-tribute";
 
 export const viewPaths: Record<WorkspaceView, string> = {
   home: "/",
@@ -219,6 +220,7 @@ export const viewPaths: Record<WorkspaceView, string> = {
   "ai-sheet": "/ai-sheet",
   "ai-builder": "/ai-builder",
   "code-review": "/code-review",
+  "code-editor": "/code-editor",
   problems: "/problems",
   "dsa-450": "/dsa-450",
   "dsa-450-practice": "/dsa-450/practice",
@@ -296,6 +298,7 @@ const viewSeo: Record<WorkspaceView, { title: string; description: string }> = {
   },
   companies: { title: "Company-wise DSA questions — CodexSheet", description: "See which patterns each company actually asks before you spend a month on the wrong topics." },
   "dsa-ide": { title: "Cody — Monaco DSA code editor — CodexSheet", description: "Write JavaScript in a VS Code-style Monaco editor and run it against hidden test cases with verdicts, runtime and memory." },
+  "code-editor": { title: "Live HTML CSS JavaScript code editor — CodexSheet", description: "Write HTML, CSS, and JavaScript in a VS Code-style browser playground and preview the result instantly." },
   "dsa-course": { title: "JavaScript DSA course and practice — CodexSheet", description: "Study core data structures and algorithms with animated walkthroughs and a dedicated JavaScript practice editor." },
   "dsa-editor": { title: "JavaScript editor — CodexSheet", description: "Write, run, and save JavaScript solutions in a dedicated browser based coding workspace." },
   "dsa-lab": { title: "DSA Articles & Blog — CodexSheet", description: "Read practical DSA explainers and visual learning guides in the CodexSheet article library." },
@@ -489,6 +492,7 @@ function AiTopNav({
     { view: "problems", label: "AI practice sheet", icon: Target },
     { view: "ai-sheet", label: "DSA 450 patterns", icon: CodeXml },
     { view: "dsa-450-practice", label: "DSA 450 practice", icon: Code2 },
+    { view: "code-editor", label: "Live code editor", icon: Code2 },
     { view: "dsa-ide", label: "Cody code editor", icon: Code2 },
     { view: "dsa-editor", label: "DSA course editor", icon: Code2 },
     { view: "patterns", label: "Pattern library", icon: Layers },
@@ -545,6 +549,7 @@ function AiTopNav({
             {!compactNav && <button className={`ai-topnav-link ai-topnav-home${activeView === "home" ? " active" : ""}`} type="button" aria-current={activeView === "home" ? "page" : undefined} onClick={() => navigate("home")}><House size={15} /><span>Home</span></button>}
             {!compactNav && authenticated && <button className={`ai-topnav-link ai-topnav-dashboard${activeView === "dashboard" ? " active" : ""}`} type="button" aria-current={activeView === "dashboard" ? "page" : undefined} onClick={() => navigate("dashboard")}><LayoutDashboard size={15} /><span>Dashboard</span></button>}
             <button className={`ai-topnav-link ai-topnav-cta${activeView === "dsa-450" || activeView === "dsa-450-practice" ? " active" : ""}`} type="button" aria-current={activeView === "dsa-450" || activeView === "dsa-450-practice" ? "page" : undefined} onClick={() => navigate("dsa-450")}><CodeXml size={15} /><span>450 DSA Sheet</span><b>₹20 only</b></button>
+            <button className={`ai-topnav-link ai-topnav-code-editor${activeView === "code-editor" ? " active" : ""}`} type="button" aria-current={activeView === "code-editor" ? "page" : undefined} onClick={() => navigate("code-editor")}><Code2 size={15} /><span>Code Editor</span></button>
             <button className={`ai-topnav-link ai-topnav-ai${activeView === "code-review" ? " active" : ""}`} type="button" aria-current={activeView === "code-review" ? "page" : undefined} onClick={() => navigate("code-review")}><Code2 size={15} /><span>Code Review</span></button>
             <button className={`ai-topnav-link ai-topnav-mentorship${activeView === "mentorship" ? " active" : ""}`} type="button" aria-current={activeView === "mentorship" ? "page" : undefined} onClick={() => navigate("mentorship")}><GraduationCap size={15} /><span>Mentorship</span></button>
             {!compactNav && navGroups.map((group) => {
@@ -646,6 +651,7 @@ export function HomePage({
             <p>Learn AI by building. Understand the tools, write real code and ship a project you can show—without waiting to become an expert first.</p>
             <div className="new-hero-actions">
               <button type="button" onClick={() => onNavigate("ai-builder")}>Start building <ArrowRight size={17} /></button>
+              <button type="button" onClick={() => onNavigate("code-editor")}><Code2 size={15} /> Open code editor</button>
               <a href="#new-curriculum"><Play size={15} /> See how it works</a>
             </div>
             <div className="new-hero-proof">
@@ -2848,7 +2854,7 @@ function AppContent() {
 
   // Students can enter the course and practice without signing in; account-only
   // workspace pages continue through the normal sign-in gate.
-  const publicView = activeView === "dsa-lab" || activeView === "articles" || (!isSignedIn && (activeView === "mentorship" || activeView === "marketplace" || activeView === "experiences" || activeView === "verify" || activeView === "patterns" || activeView === "radar" || activeView === "interviews" || activeView === "dsa-ide" || activeView === "dsa-course" || activeView === "dsa-editor" || activeView === "personal-profile" || activeView === "dsa-voice" || activeView === "vibe-coding" || activeView === "dsa-roadmap"));
+  const publicView = activeView === "dsa-lab" || activeView === "articles" || activeView === "code-editor" || (!isSignedIn && (activeView === "mentorship" || activeView === "marketplace" || activeView === "experiences" || activeView === "verify" || activeView === "patterns" || activeView === "radar" || activeView === "interviews" || activeView === "dsa-ide" || activeView === "dsa-course" || activeView === "dsa-editor" || activeView === "personal-profile" || activeView === "dsa-voice" || activeView === "vibe-coding" || activeView === "dsa-roadmap"));
 
   if (!isSignedIn && !publicView) {
     return <main className="auth-gate"><div className="auth-gate-card"><div className="auth-gate-copy"><img className="auth-gate-logo" src="/codexsheet-primary-reversed.svg" alt="CodexSheet" /><span className="auth-gate-kicker">CODEXSHEET · AI LEARNING WORKSPACE</span><h1>Learn AI.<br/><em>Build real things.</em></h1><p>Sign in to continue to your learning workspace, projects and progress.</p><div className="auth-gate-features"><span>AI learning paths</span><span>Build with AI</span><span>Track your progress</span></div><div className="auth-gate-actions"><SignInAction><button className="auth-gate-primary">Sign in <ArrowRight size={16}/></button></SignInAction><SignUpButton mode="modal" forceRedirectUrl={window.location.href}><button className="auth-gate-secondary">Create student account</button></SignUpButton></div><small>Your workspace opens automatically after sign in.</small></div><div className="auth-gate-art" aria-hidden="true"><div className="auth-gate-orbit auth-gate-orbit-one"/><div className="auth-gate-orbit auth-gate-orbit-two"/><div className="auth-gate-code"><span>YOUR NEXT STEP</span><strong>Learn →<br/>Build →<br/><i>Share.</i></strong><small>AI · CODE · PROJECTS</small></div><b>✳</b></div></div><StudentFooter /></main>;
@@ -2895,6 +2901,9 @@ function AppContent() {
     }
     if (activeView === "dsa-ide") {
       return <main className="human-ai-public ui-scope"><AiTopNav activeView={activeView} onNavigate={navigateToView} /><DsaIde problems={problems.map(({ number, title, pattern, difficulty }) => ({ number, title, pattern, difficulty }))} userId={null} focusProblem={editorProblem} /><StudentFooter /></main>;
+    }
+    if (activeView === "code-editor") {
+      return <main className="code-editor-public ui-scope"><AiTopNav activeView={activeView} onNavigate={navigateToView} /><LiveCodeEditor onNavigateHome={() => navigateToView("home")} /><StudentFooter /></main>;
     }
     if (activeView === "dsa-lab" || activeView === "articles") {
       return <main className="articles-public ui-scope"><AiTopNav activeView="articles" onNavigate={navigateToView} variant="articles" /><ArticlesPage onOpenIde={() => navigateToView("dsa-ide")} /><StudentFooter /></main>;
@@ -3144,6 +3153,8 @@ function AppContent() {
           lastSyncedAt={progressLastSyncedAt}
           onRetrySync={() => setProgressReload((attempt) => attempt + 1)}
           onPractice={() => navigateToView("problems")}
+          onOpenMockTest={(selectedPattern) => setPatternTestOpen(selectedPattern)}
+          onSaveNote={setProblemNote}
         />
       )}
       {activeView === "roadmap" && (

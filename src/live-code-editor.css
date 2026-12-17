@@ -1,0 +1,64 @@
+.code-editor-public{min-height:100vh;background:#e9eee5}
+.live-code-editor{height:calc(100vh - 64px);min-height:620px;padding:18px;color:#dae5d5;background:#dfe6da}
+.live-code-header{display:flex;align-items:center;justify-content:space-between;height:74px;padding:0 18px;border:1px solid #27342a;border-bottom:0;border-radius:14px 14px 0 0;background:#172018}
+.live-code-brand{display:flex;align-items:center;gap:11px}
+.live-code-brand>span{display:grid;place-items:center;width:38px;height:38px;border:1px solid #465746;border-radius:10px;color:#c3d9ae;background:#223022}
+.live-code-brand small{display:block;margin-bottom:3px;color:#91a28d;font:700 8px "DM Mono",monospace;letter-spacing:.16em}
+.live-code-brand h1{margin:0;color:#edf3e9;font-size:19px;letter-spacing:-.03em}
+.live-code-actions{display:flex;align-items:center;gap:7px}
+.live-code-actions button{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 10px;border:1px solid #3a493b;border-radius:8px;color:#c7d3c2;background:#202a21;font-size:10px;font-weight:700;cursor:pointer}
+.live-code-actions button:hover{border-color:#758773;color:#eef5e9}
+.live-code-actions .live-code-run{border-color:#a8c58d;color:#263620;background:#bdd8a3}
+.live-code-actions .live-code-run:hover{background:#c9dfaF}
+.live-code-actions kbd{padding:3px 5px;border-radius:4px;color:#6a805e;background:#d9e9c9;font:8px "DM Mono",monospace}
+.live-code-saved{display:flex;align-items:center;gap:6px;margin-right:5px;color:#96a692;font-size:9px}
+.live-code-workbench{display:grid;grid-template-columns:minmax(340px,1fr) minmax(360px,.92fr);height:calc(100% - 74px);overflow:hidden;border:1px solid #27342a;border-radius:0 0 14px 14px;background:#101510;box-shadow:0 18px 50px #2835271f}
+.live-code-pane{position:relative;display:grid;grid-template-rows:48px 32px minmax(0,1fr) 27px;min-width:0;border-right:1px solid #303c31}
+.live-code-files{display:flex;align-items:flex-end;padding:0 10px;border-bottom:1px solid #29362b;background:#181f19}
+.live-code-files button{position:relative;height:38px;padding:0 12px;border:0;border-right:1px solid #2a352b;color:#9da99a;background:transparent;font-size:10px;font-weight:700;cursor:pointer}
+.live-code-files button.active{height:39px;color:#e5eee1;background:#101510}
+.live-code-files button.active::after{content:"";position:absolute;right:9px;bottom:-1px;left:9px;height:2px;background:#b6cf9d}
+.file-dot{display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;background:#e67f7f}.file-dot.css{background:#78aee8}.file-dot.javascript{background:#e7c96e}
+.live-code-editor-label{display:flex;align-items:center;justify-content:space-between;padding:0 12px;border-bottom:1px solid #263029;color:#b5c1b1;background:#131914;font:9px "DM Mono",monospace}
+.live-code-editor-label small{color:#6f8070}
+.live-code-status{display:flex;align-items:center;justify-content:flex-end;gap:18px;padding:0 10px;border-top:1px solid #29362b;color:#829083;background:#172019;font:8px "DM Mono",monospace}
+.live-code-status span:first-child{display:flex;align-items:center;gap:6px;margin-right:auto}.live-code-status i{width:6px;height:6px;border-radius:50%;background:#94b87b}
+.live-code-preview-pane{display:grid;grid-template-rows:48px minmax(260px,1fr) 145px;min-width:0;background:#eef2ea}
+.live-code-preview-header{display:flex;align-items:center;justify-content:space-between;padding:0 11px;border-bottom:1px solid #d9e0d4;color:#536252;background:#f7f9f5}
+.live-code-preview-header>span{display:flex;align-items:center;gap:7px;font-size:10px;font-weight:800}
+.live-code-preview-header>div{display:flex;gap:4px}
+.live-code-preview-header button{display:grid;place-items:center;width:30px;height:30px;border:1px solid #dde5d7;border-radius:7px;color:#7e8c79;background:#fff;cursor:pointer}
+.live-code-preview-header button.active{border-color:#9db58f;color:#4d6744;background:#edf4e7}
+.live-code-preview-stage{display:grid;place-items:start center;overflow:auto;padding:14px;background:#dde4d8}
+.live-code-frame{width:100%;height:100%;min-height:260px;border:1px solid #cbd5c5;border-radius:7px;background:#fff;box-shadow:0 8px 24px #3e4d3a20}
+.live-code-frame.tablet{width:768px;max-width:100%}
+.live-code-frame.mobile{width:390px;max-width:100%}
+.live-code-console{overflow:hidden;border-top:1px solid #d2dacd;color:#4e5d4c;background:#f8faf6}
+.live-code-console header{display:flex;align-items:center;justify-content:space-between;height:34px;padding:0 10px;border-bottom:1px solid #e5eae1;color:#82917e;font:700 8px "DM Mono",monospace;letter-spacing:.12em}
+.live-code-console header button{border:0;color:#71816d;background:transparent;font-size:9px;cursor:pointer}
+.live-code-console>div{height:111px;overflow:auto;padding:7px 10px;font:10px/1.55 "DM Mono",monospace}
+.live-code-console>div>p{margin:8px 0;color:#9aa598}
+.live-code-console>div>div{display:grid;grid-template-columns:52px minmax(0,1fr);gap:7px;padding:3px 0;border-bottom:1px solid #edf1e9}
+.live-code-console b{color:#6c8c60}.live-code-console .info b{color:#5d87a3}.live-code-console .warn b{color:#b18b45}.live-code-console .error b{color:#b95f59}
+.live-code-console span{overflow-wrap:anywhere}
+@media(max-width:900px){
+  .live-code-editor{height:auto;min-height:calc(100vh - 64px);padding:10px}
+  .live-code-header{height:auto;min-height:74px;gap:12px}
+  .live-code-saved{display:none}
+  .live-code-workbench{grid-template-columns:1fr;height:auto;min-height:760px}
+  .live-code-pane{height:430px;border-right:0;border-bottom:1px solid #303c31}
+  .live-code-preview-pane{height:430px}
+}
+@media(max-width:620px){
+  .live-code-header{align-items:flex-start;padding:12px}
+  .live-code-brand h1{font-size:16px}
+  .live-code-actions{flex-wrap:wrap;justify-content:flex-end}
+  .live-code-actions button{height:31px;padding:0 8px}
+  .live-code-actions kbd{display:none}
+  .live-code-workbench{min-height:720px}
+  .live-code-pane{height:390px}
+  .live-code-preview-pane{height:380px;grid-template-rows:48px minmax(220px,1fr) 112px}
+  .live-code-console>div{height:78px}
+  .live-code-files{overflow-x:auto}
+  .live-code-files button{flex:1;min-width:88px}
+}

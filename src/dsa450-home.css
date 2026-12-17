@@ -5,17 +5,24 @@
   --home-line: #dbe4ed;
   --home-text: #172033;
   --home-muted: #65758b;
-  --home-accent: #2f7cff;
+  --home-accent: #315fe8;
+  position: relative;
+  isolation: isolate;
   min-height: 100vh;
-  padding: 0 32px 56px;
+  padding: 0 32px 64px;
   color: var(--home-text);
-  background: var(--home-bg);
+  background:
+    radial-gradient(ellipse at 82% 4%, rgba(128, 170, 255, .18), transparent 30rem),
+    radial-gradient(ellipse at 8% 18%, rgba(170, 201, 255, .2), transparent 26rem),
+    linear-gradient(180deg, #f8fbff 0%, #f5f8fc 56%, #f8fafc 100%);
 }
 
 .dsa450-home-nav {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
+  max-width: 1380px;
+  margin-inline: auto;
   min-height: 76px;
   border-bottom: 1px solid var(--home-line);
 }
@@ -34,10 +41,12 @@
   width: 34px;
   height: 34px;
   place-items: center;
-  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, .4);
+  border-radius: 11px;
   color: #fff;
-  background: var(--home-accent);
+  background: linear-gradient(145deg, #557cf2, #284fcf);
   font: 800 11px "DM Mono", monospace;
+  box-shadow: 0 6px 16px rgba(49, 95, 232, .24);
 }
 
 .dsa450-home-brand b {
@@ -70,8 +79,9 @@
 
 .dsa450-home-nav nav a:hover,
 :root[data-theme="red"] .dsa450-public.ui-scope .dsa450-home-nav nav a:hover {
-  border-color: #4d6071;
-  background: var(--home-panel-soft) !important;
+  border-color: #a9bee8;
+  background: #f4f7ff !important;
+  transform: translateY(-1px);
 }
 
 .dsa450-home-nav nav a.dsa450-home-ai-link,
@@ -97,49 +107,72 @@
 }
 
 .dsa450-home-hero {
-  max-width: 920px;
+  position: relative;
+  z-index: 0;
+  max-width: 1000px;
   margin: 0 auto;
-  padding: 78px 0 54px;
+  padding: clamp(78px, 10vw, 124px) 0 66px;
   text-align: center;
+}
+
+.dsa450-home-hero::before {
+  position: absolute;
+  z-index: -1;
+  top: 16%;
+  left: 50%;
+  width: min(660px, 90vw);
+  height: 390px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(91, 137, 255, .13), rgba(91, 137, 255, 0) 68%);
+  content: "";
+  pointer-events: none;
+  transform: translateX(-50%);
 }
 
 .dsa450-home-kicker {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: #2563eb;
+  padding: 8px 12px;
+  border: 1px solid #dce6fa;
+  border-radius: 999px;
+  color: #355abe;
+  background: rgba(255, 255, 255, .76);
   font: 700 10px "DM Mono", monospace;
   letter-spacing: .13em;
+  box-shadow: 0 6px 20px rgba(35, 65, 120, .05);
 }
 
 .dsa450-home-hero h1 {
-  margin: 20px 0 14px;
-  color: #172033 !important;
-  font-size: clamp(48px, 6vw, 76px);
+  max-width: 900px;
+  margin: 24px auto 18px;
+  color: #15213a !important;
+  font-size: clamp(52px, 7.4vw, 88px);
   font-weight: 720;
-  line-height: 1;
-  letter-spacing: -.065em;
+  line-height: .99;
+  letter-spacing: -.075em;
 }
 
 .dsa450-home-hero h1 em {
-  color: #172033 !important;
+  color: #315fe8 !important;
   font-family: Georgia, serif;
   font-weight: 500;
+  letter-spacing: -.065em;
 }
 
 .dsa450-home-hero > p {
-  max-width: 680px;
+  max-width: 650px;
   margin: 0 auto;
-  color: var(--home-muted);
+  color: #607087;
   font-size: 16px;
-  line-height: 1.7;
+  line-height: 1.75;
 }
 
 .dsa450-home-actions {
   display: flex;
   justify-content: center;
   gap: 12px;
-  margin-top: 26px;
+  margin-top: 30px;
 }
 
 :root[data-theme="red"] .dsa450-public.ui-scope .dsa450-home-actions button,
@@ -151,12 +184,14 @@
   gap: 9px;
   padding: 0 22px;
   border: 1px solid var(--home-accent);
-  border-radius: 10px;
+  border-radius: 12px;
   color: #fff !important;
-  background: var(--home-accent) !important;
+  background: linear-gradient(135deg, #426df0, #2d54d6) !important;
   font-size: 13px;
   font-weight: 750;
   cursor: pointer;
+  box-shadow: 0 10px 24px rgba(49, 95, 232, .22);
+  transition: box-shadow .18s ease, transform .18s ease, background .18s ease;
 }
 
 .dsa450-home-actions button:last-child,
@@ -170,8 +205,10 @@
 .dsa450-home-offer button:hover,
 :root[data-theme="red"] .dsa450-public.ui-scope .dsa450-home-actions button:hover,
 :root[data-theme="red"] .dsa450-public.ui-scope .dsa450-home-offer button:hover {
-  border-color: #1d4ed8;
-  background: #1d4ed8 !important;
+  border-color: #234ccf;
+  background: #234ccf !important;
+  box-shadow: 0 13px 28px rgba(49, 95, 232, .28);
+  transform: translateY(-2px);
 }
 
 .dsa450-home-actions button b {
@@ -185,14 +222,15 @@
 .dsa450-home-preview {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
+  gap: 16px;
   max-width: 1280px;
   margin: 0 auto;
-  padding: 18px;
-  border: 1px solid var(--home-line);
-  border-radius: 18px;
-  background: #f1f5f9;
-  box-shadow: 0 28px 70px rgba(30, 64, 175, .08);
+  padding: 16px;
+  border: 1px solid rgba(214, 225, 242, .88);
+  border-radius: 22px;
+  background: rgba(235, 241, 250, .72);
+  box-shadow: 0 28px 70px rgba(34, 57, 98, .1), inset 0 1px rgba(255, 255, 255, .9);
+  backdrop-filter: blur(12px);
 }
 
 .dsa450-home-preview article {
@@ -200,10 +238,18 @@
   display: grid;
   align-content: start;
   min-height: 310px;
-  padding: 20px;
-  border: 1px solid var(--home-line);
-  border-radius: 13px;
+  padding: 22px;
+  border: 1px solid #e3eaf3;
+  border-radius: 16px;
   background: var(--home-panel);
+  box-shadow: 0 5px 16px rgba(28, 48, 77, .035);
+  transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+
+.dsa450-home-preview article:hover {
+  border-color: #c7d7f1;
+  box-shadow: 0 16px 34px rgba(37, 61, 104, .1);
+  transform: translateY(-3px);
 }
 
 .dsa450-home-card-index {
@@ -218,7 +264,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #2563eb;
+  color: #315fe8;
 }
 
 .dsa450-home-card-title strong {
@@ -332,24 +378,27 @@
 .dsa450-home-stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  gap: 14px;
   max-width: 1280px;
   margin: 0 auto;
-  padding: 20px 0 72px;
+  padding: 22px 0 68px;
 }
 
 .dsa450-home-stats > div {
   display: grid;
   gap: 4px;
-  padding: 18px;
-  border: 1px solid var(--home-line);
-  border-radius: 12px;
-  background: var(--home-panel);
+  padding: 20px;
+  border: 1px solid #e1e8f1;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .8);
+  box-shadow: 0 8px 22px rgba(28, 48, 77, .035);
 }
 
 .dsa450-home-stats strong {
-  color: var(--home-text);
-  font-size: 24px;
+  color: #1e3154;
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: -.045em;
 }
 
 .dsa450-home-stats span {
@@ -364,14 +413,17 @@
   gap: 30px;
   max-width: 1280px;
   margin: 0 auto;
-  padding: 34px;
-  border: 1px solid #bfdbfe;
-  border-radius: 16px;
-  background: var(--home-panel-soft);
+  padding: 36px;
+  border: 1px solid #cbd9f4;
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse at 88% 0%, rgba(112, 153, 255, .17), transparent 38%),
+    linear-gradient(120deg, #fff 0%, #f0f5ff 100%);
+  box-shadow: 0 18px 42px rgba(43, 74, 134, .08);
 }
 
 .dsa450-home-offer > div > span {
-  color: #2563eb;
+  color: #355abe;
   font: 700 9px "DM Mono", monospace;
   letter-spacing: .13em;
 }
@@ -379,13 +431,24 @@
 .dsa450-home-offer h2 {
   margin: 10px 0 8px;
   color: var(--home-text);
-  font-size: 30px;
+  font-size: clamp(23px, 3vw, 32px);
+  letter-spacing: -.045em;
 }
 
 .dsa450-home-offer p {
   margin: 0;
   color: var(--home-muted);
   font-size: 13px;
+}
+
+.dsa450-home :is(a, button):focus-visible {
+  outline: 3px solid rgba(49, 95, 232, .45);
+  outline-offset: 3px;
+}
+
+.dsa450-home-nav nav a,
+.dsa450-home-offer button {
+  transition: background .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease;
 }
 
 @media (max-width: 900px) {
@@ -400,7 +463,6 @@
   .dsa450-home-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-
 }
 
 @media (max-width: 650px) {
@@ -441,12 +503,14 @@
   }
 
   .dsa450-home-hero {
-    padding: 54px 0 42px;
+    padding: 58px 0 46px;
   }
 
   .dsa450-home-hero h1 {
-    font-size: 48px;
+    font-size: clamp(43px, 11vw, 60px);
   }
+
+  .dsa450-home-hero > p { font-size: 14px; }
 
   .dsa450-home-actions,
   .dsa450-home-offer {
@@ -465,6 +529,15 @@
   }
 
   .dsa450-home-offer {
-    padding: 24px;
+    padding: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dsa450-home *,
+  .dsa450-home *::before,
+  .dsa450-home *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
   }
 }

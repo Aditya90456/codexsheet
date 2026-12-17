@@ -1,6 +1,7 @@
 {
   "functions": {
     "api/execute.py": { "maxDuration": 30, "excludeFiles": "**/*.{mp4,mp3,wav,ogg,flac,png,jpg,jpeg,gif,webp,glb,pptx,ffconcat}" },
+    "api/code-review.js": { "maxDuration": 60 },
     "api/student-tournament.py": { "maxDuration": 60, "excludeFiles": "**/*.{mp4,mp3,wav,ogg,flac,png,jpg,jpeg,gif,webp,glb,pptx,ffconcat}" },
     "api/tutor.py": { "maxDuration": 60, "excludeFiles": "**/*.{mp4,mp3,wav,ogg,flac,png,jpg,jpeg,gif,webp,glb,pptx,ffconcat}" },
     "api/doubt-ai.py": { "maxDuration": 30, "excludeFiles": "**/*.{mp4,mp3,wav,ogg,flac,png,jpg,jpeg,gif,webp,glb,pptx,ffconcat}" },

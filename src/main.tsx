@@ -29,6 +29,7 @@ import "./pattern-wise-sheet.css";
 import "./full-app-ui.css";
 import "./nav-redesign.css";
 import "./modern-theme.css";
+import "./live-code-editor.css";
 
 const clerkPublishableKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 const hasClerkPublishableKey =

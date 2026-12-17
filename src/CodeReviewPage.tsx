@@ -80,7 +80,7 @@ export default function CodeReviewPage() {
       } catch {
         throw new Error(responseText.trim()
           ? `The review service returned an unexpected response (HTTP ${response.status}).`
-          : `The review service returned an empty response (HTTP ${response.status}).`);
+          : `The review endpoint returned an empty response (HTTP ${response.status}). Check that the server function is available and inspect its logs.`);
       }
       if (!response.ok) throw new Error(payload.error ?? "The review could not be completed.");
       if (!isReview(payload.review)) throw new Error("The AI returned an incomplete review. Try again.");
@@ -149,7 +149,7 @@ export default function CodeReviewPage() {
             disabled={busy}
           />
           <div className="code-review-editor-footer">
-            <span>{code.length.toLocaleString()} / 15,000 characters · Code is sent to Gemini for analysis.</span>
+            <span>{code.length.toLocaleString()} / 15,000 characters · Code is sent to OpenAI for analysis.</span>
             <button type="submit" disabled={busy || !code.trim()}>
               {busy ? <><span className="code-review-spinner" /> Reviewing…</> : <><Sparkles size={15} /> Review code <ArrowRight size={15} /></>}
             </button>
