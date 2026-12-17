@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpenCheck, Check, CodeXml, GraduationCap, Layers3, Sparkles } from "lucide-react";
+import { ArrowRight, BookOpenCheck, Check, Code2, CodeXml, GraduationCap, Layers3, Sparkles } from "lucide-react";
 import { dsa450Problems, dsa450Topics } from "./dsa450Sheet";
 import "./dsa450-home.css";
 
@@ -25,6 +25,7 @@ export default function Dsa450HomePage({
         <nav aria-label="Primary navigation">
           <a className="dsa450-home-nav-link" href="/articles"><BookOpenCheck size={15} /><span>Articles & Blog</span><b>Free</b></a>
           <a className="dsa450-home-nav-link" href="/dsa-450"><CodeXml size={15} /><span>450 DSA Sheet</span><b>₹20 only</b></a>
+          <a className="dsa450-home-nav-link dsa450-home-ai-link" href="/code-review"><Code2 size={15} /><span>Code Review</span><b>AI</b></a>
           <a className="dsa450-home-nav-link" href="/mentorship"><GraduationCap size={15} /><span>Mentorship</span><b>1:1</b></a>
         </nav>
       </header>

@@ -74,6 +74,19 @@
   background: var(--home-panel-soft) !important;
 }
 
+.dsa450-home-nav nav a.dsa450-home-ai-link,
+:root[data-theme="red"] .dsa450-public.ui-scope .dsa450-home-nav nav a.dsa450-home-ai-link {
+  border-color: #b7d1fa;
+  color: #1d4ed8 !important;
+  background: #eff6ff !important;
+}
+
+.dsa450-home-nav nav a.dsa450-home-ai-link:hover,
+:root[data-theme="red"] .dsa450-public.ui-scope .dsa450-home-nav nav a.dsa450-home-ai-link:hover {
+  border-color: #82adee;
+  background: #dbeafe !important;
+}
+
 .dsa450-home-nav nav a b,
 :root[data-theme="red"] .dsa450-public.ui-scope .dsa450-home-nav nav a b {
   padding: 4px 7px;
@@ -403,7 +416,7 @@
 
   .dsa450-home-nav nav {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 6px;
     grid-column: 1 / -1;
     grid-row: 2;

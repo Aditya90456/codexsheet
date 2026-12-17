@@ -130,6 +130,7 @@ const PersonalProfilePage = ReactAsync.lazy(() => import("./PersonalProfilePage"
 const DsaVoiceCourse = ReactAsync.lazy(() => import("./DsaVoiceCourse"));
 const VibeCodingCourse = ReactAsync.lazy(() => import("./VibeCodingCourse"));
 const AiBuilderPage = ReactAsync.lazy(() => import("./AiBuilderPage"));
+const CodeReviewPage = ReactAsync.lazy(() => import("./CodeReviewPage"));
 const ProgrammingBasicsCourse = ReactAsync.lazy(() => import("./ProgrammingBasicsArticles"));
 const DsaAiRoadmap = ReactAsync.lazy(() => import("./DsaAiRoadmap"));
 const DsaCareerRoadmap = ReactAsync.lazy(() => import("./DsaCareerRoadmap"));
@@ -209,7 +210,7 @@ function sheetGroupHint(group: Problem[], mode: SheetGroupMode) {
   const members = new Set(group.map((problem) => problem.pattern));
   return `${members.size} ${members.size === 1 ? "pattern" : "patterns"} · ${mustKnow} must-know`;
 }
-export type WorkspaceView = "home" | "dashboard" | "progress" | "ai-sheet" | "ai-builder" | "problems" | "dsa-450" | "dsa-450-practice" | "patterns" | "companies" | "dsa-ide" | "dsa-course" | "dsa-editor" | "dsa-lab" | "personal-profile" | "dsa-voice" | "vibe-coding" | "programming-basics" | "leaderboard" | "certificate" | "verify" | "calendar" | "roadmap" | "dsa-roadmap" | "dsa-ai-roadmap" | "lld" | "whiteboard" | "chat" | "doubt-ai" | "notes" | "articles" | "resume" | "mentorship" | "mentees" | "marketplace" | "studio" | "experiences" | "radar" | "interviews" | "network" | "arena" | "tournament" | "mahima-tribute" | "striver-tribute" | "saumya-tribute";
+export type WorkspaceView = "home" | "dashboard" | "progress" | "ai-sheet" | "ai-builder" | "code-review" | "problems" | "dsa-450" | "dsa-450-practice" | "patterns" | "companies" | "dsa-ide" | "dsa-course" | "dsa-editor" | "dsa-lab" | "personal-profile" | "dsa-voice" | "vibe-coding" | "programming-basics" | "leaderboard" | "certificate" | "verify" | "calendar" | "roadmap" | "dsa-roadmap" | "dsa-ai-roadmap" | "lld" | "whiteboard" | "chat" | "doubt-ai" | "notes" | "articles" | "resume" | "mentorship" | "mentees" | "marketplace" | "studio" | "experiences" | "radar" | "interviews" | "network" | "arena" | "tournament" | "mahima-tribute" | "striver-tribute" | "saumya-tribute";
 
 export const viewPaths: Record<WorkspaceView, string> = {
   home: "/",
@@ -217,6 +218,7 @@ export const viewPaths: Record<WorkspaceView, string> = {
   progress: "/progress",
   "ai-sheet": "/ai-sheet",
   "ai-builder": "/ai-builder",
+  "code-review": "/code-review",
   problems: "/problems",
   "dsa-450": "/dsa-450",
   "dsa-450-practice": "/dsa-450/practice",
@@ -268,7 +270,7 @@ const siteOrigin = "https://www.codexsheet.in";
 export const selfHeadedViews: WorkspaceView[] = [
   "home", "dashboard", "leaderboard", "certificate", "verify", "patterns", "progress",
   "companies", "articles", "resume", "radar", "interviews", "experiences",
-  "mentorship", "mentees", "marketplace", "studio", "network", "dsa-course", "dsa-editor", "personal-profile", "dsa-voice", "vibe-coding", "ai-builder", "programming-basics", "arena", "tournament", "dsa-roadmap",
+  "mentorship", "mentees", "marketplace", "studio", "network", "dsa-course", "dsa-editor", "personal-profile", "dsa-voice", "vibe-coding", "ai-builder", "code-review", "programming-basics", "arena", "tournament", "dsa-roadmap",
 ];
 
 const viewSeo: Record<WorkspaceView, { title: string; description: string }> = {
@@ -280,6 +282,7 @@ const viewSeo: Record<WorkspaceView, { title: string; description: string }> = {
   progress: { title: "Your Supabase progress — CodexSheet", description: "Track solved DSA problems, active patterns, and synced learning progress." },
   "ai-sheet": { title: "DSA 450 Pattern Practice — CodexSheet", description: "Practice classic DSA questions grouped by study pattern, filter by topic, and track your progress." },
   "ai-builder": { title: "AI App Builder — CodexSheet", description: "Describe an app, generate a React and Express starter project, preview it, refine it with AI, and download the source." },
+  "code-review": { title: "AI Code Review — CodexSheet", description: "Review pasted source code for correctness, clarity, performance, and defensive security improvements." },
   "doubt-ai": { title: "Doubt AI — DSA tutor | CodexSheet", description: "Ask a DSA question and get a clear, RAG-grounded explanation from CodexSheet's reference notes." },
   problems: {
     title: "AI-personalized DSA practice sheet — CodexSheet",
@@ -386,6 +389,7 @@ function viewFromLocation(): WorkspaceView {
   ) return "articles";
   if (path === "/jobs") return "resume";
   if (path === "/ide/dsa") return "dsa-ide";
+  if (path === "/ai-code") return "code-review";
   const match = (Object.entries(viewPaths) as Array<[WorkspaceView, string]>).find(([, route]) => route === path);
   return match?.[0] ?? "home";
 }
@@ -412,6 +416,7 @@ const navMenuGroups: Array<{ label: string; items: NavMenuItem[] }> = [
       { view: "doubt-ai", label: "Doubt AI · DSA tutor", icon: MessageCircle },
       { view: "dsa-450", label: "DSA 450 · pattern sheet", icon: CodeXml },
       { view: "ai-builder", label: "AI app builder", icon: Sparkles },
+      { view: "code-review", label: "AI code review", icon: Code2 },
       { view: "interviews", label: "Interview Questions Research", icon: BookOpen },
       { view: "arena", label: "CodexSheet Battle", icon: Bot },
       { view: "programming-basics", label: "Programming basics", icon: GraduationCap },
@@ -540,6 +545,7 @@ function AiTopNav({
             {!compactNav && <button className={`ai-topnav-link ai-topnav-home${activeView === "home" ? " active" : ""}`} type="button" aria-current={activeView === "home" ? "page" : undefined} onClick={() => navigate("home")}><House size={15} /><span>Home</span></button>}
             {!compactNav && authenticated && <button className={`ai-topnav-link ai-topnav-dashboard${activeView === "dashboard" ? " active" : ""}`} type="button" aria-current={activeView === "dashboard" ? "page" : undefined} onClick={() => navigate("dashboard")}><LayoutDashboard size={15} /><span>Dashboard</span></button>}
             <button className={`ai-topnav-link ai-topnav-cta${activeView === "dsa-450" || activeView === "dsa-450-practice" ? " active" : ""}`} type="button" aria-current={activeView === "dsa-450" || activeView === "dsa-450-practice" ? "page" : undefined} onClick={() => navigate("dsa-450")}><CodeXml size={15} /><span>450 DSA Sheet</span><b>₹20 only</b></button>
+            <button className={`ai-topnav-link ai-topnav-ai${activeView === "code-review" ? " active" : ""}`} type="button" aria-current={activeView === "code-review" ? "page" : undefined} onClick={() => navigate("code-review")}><Code2 size={15} /><span>Code Review</span></button>
             <button className={`ai-topnav-link ai-topnav-mentorship${activeView === "mentorship" ? " active" : ""}`} type="button" aria-current={activeView === "mentorship" ? "page" : undefined} onClick={() => navigate("mentorship")}><GraduationCap size={15} /><span>Mentorship</span></button>
             {!compactNav && navGroups.map((group) => {
               const active = group.items.some((item) => item.view === activeView);
@@ -2826,6 +2832,15 @@ function AppContent() {
       <main className="ai-builder-public ui-scope">
         <AiTopNav activeView={activeView} onNavigate={navigateToView} authenticated={Boolean(isSignedIn)} />
         <AiBuilderPage />
+        <StudentFooter />
+      </main>
+    );
+  }
+  if (activeView === "code-review") {
+    return (
+      <main className="code-review-public ui-scope">
+        <AiTopNav activeView={activeView} onNavigate={navigateToView} authenticated={Boolean(isSignedIn)} />
+        <CodeReviewPage />
         <StudentFooter />
       </main>
     );

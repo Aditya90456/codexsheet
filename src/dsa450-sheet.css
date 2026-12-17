@@ -316,3 +316,16 @@
   .dsa450-public:not(.ai-sheet-dsa450) .dsa450-company-tags i{width:16px;height:16px;font-size:7px}
   .dsa450-public:not(.ai-sheet-dsa450) .dsa450-company-error{margin-inline:10px}
 }
+
+.dsa450-public:not(.ai-sheet-dsa450) .dsa450-question{grid-template-columns:38px minmax(0,1fr) auto auto 112px}
+.dsa450-public:not(.ai-sheet-dsa450) .dsa450-code-launch{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:57px;height:30px;padding:0 8px;border:1px solid #dce6d5;border-radius:6px;color:#57744d;background:#f1f6ec;font-size:9px;font-weight:750;cursor:pointer;transition:border .15s,background .15s,color .15s}
+.dsa450-public:not(.ai-sheet-dsa450) .dsa450-code-launch:hover{border-color:#a9c294;color:#3e623d;background:#e8f1df}
+:root[data-theme="red"] .dsa450-public:not(.ai-sheet-dsa450) .dsa450-code-launch{border-color:#354532;color:#c5dab8;background:#202d1f}
+@media(max-width:1000px){
+  .dsa450-public:not(.ai-sheet-dsa450) .dsa450-question{grid-template-columns:38px minmax(0,1fr) auto 112px}
+}
+@media(max-width:600px){
+  .dsa450-public:not(.ai-sheet-dsa450) .dsa450-question{grid-template-columns:30px minmax(0,1fr) 58px 90px}
+  .dsa450-public:not(.ai-sheet-dsa450) .dsa450-code-launch{min-width:0;height:30px;gap:3px;padding:0 5px;font-size:8px}
+  .dsa450-public:not(.ai-sheet-dsa450) .dsa450-code-launch svg{width:12px}
+}

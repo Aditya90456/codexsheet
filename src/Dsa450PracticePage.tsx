@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
-import { ArrowRight, BookOpen, Building2, Check, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, Filter, Layers3, MessageSquareText, RotateCcw, Search, Sparkles } from "lucide-react";
+import { ArrowRight, BookOpen, Building2, Check, ChevronDown, ChevronLeft, ChevronRight, Code2, ExternalLink, Filter, Layers3, MessageSquareText, RotateCcw, Search, Sparkles } from "lucide-react";
 import { dsa450Patterns, dsa450Problems, dsa450Source, dsa450Topics } from "./dsa450Sheet";
+import type { Dsa450Problem } from "./dsa450Sheet";
 import { dsa450PatternGuides } from "./dsa450PatternGuides";
 import { companyInterviewTracks, fetchCompanyInterviewData, normalizeCompanyProblemTitle, type CompanyInterviewTitles, type CompanyInterviewTrack } from "./companyInterviewTags";
+import Dsa450CodeEditor from "./Dsa450CodeEditor";
 import "./dsa450-sheet.css";
 
 type ProblemStatus = "Todo" | "In progress" | "Solved";
@@ -45,6 +47,7 @@ export default function Dsa450Sheet({ hasFullAccess, onPayNow }: { hasFullAccess
   const [page, setPage] = useState(0);
   const [feedbackReady, setFeedbackReady] = useState(false);
   const [expandedTopics, setExpandedTopics] = useState<Set<string>>(() => new Set(["Arrays"]));
+  const [editorProblem, setEditorProblem] = useState<Dsa450Problem | null>(null);
 
   useEffect(() => {
     try { localStorage.setItem(storageKey, JSON.stringify(progress)); } catch { /* Progress stays usable for this visit. */ }
@@ -131,6 +134,13 @@ export default function Dsa450Sheet({ hasFullAccess, onPayNow }: { hasFullAccess
 
   function setProblemStatus(number: number) {
     setProgress((current) => ({ ...current, [number]: nextStatus(current[number] ?? "Todo") }));
+  }
+
+  function openEditor(problem: Dsa450Problem) {
+    setEditorProblem(problem);
+    setProgress((current) => current[problem.number] && current[problem.number] !== "Todo"
+      ? current
+      : { ...current, [problem.number]: "In progress" });
   }
 
   function scrollToFeedback() {
@@ -255,6 +265,7 @@ export default function Dsa450Sheet({ hasFullAccess, onPayNow }: { hasFullAccess
                 return <article className={`dsa450-question${currentStatus === "Solved" ? " is-solved" : ""}`} key={problem.number}>
                   <span className="dsa450-question-number">{String(problem.number).padStart(3, "0")}</span>
                   <div className="dsa450-question-copy"><strong>{problem.title}</strong><div><span className="dsa450-question-pattern">{problem.pattern}</span><span className="dsa450-question-topic">{problem.sourceTopic}{problem.supplemental && <em>CODEXSHEET PICK</em>}</span>{companies.length > 0 && <span className="dsa450-company-tags" aria-label={`Appears in ${companies.join(", ")} company lists`}>{companies.slice(0, 3).map((company) => <i key={company} className={`company-tag-${company.toLowerCase()}`} title={company} aria-hidden="true">{companyInitials[company]}</i>)}{companies.length > 3 && <small>+{companies.length - 3}</small>}</span>}</div></div>
+                  <button type="button" className="dsa450-code-launch" onClick={() => openEditor(problem)} aria-label={`Code ${problem.title} in JavaScript`}><Code2 size={14} /><span>Code</span></button>
                   <a className="dsa450-open" href={problem.link} target="_blank" rel="noreferrer" aria-label={`Search GeeksforGeeks for ${problem.title}`}><span>Open</span><ExternalLink size={14} /></a>
                   <button type="button" className={`dsa450-status status-${currentStatus.toLowerCase().replace(" ", "-")}`} onClick={() => setProblemStatus(problem.number)} aria-label={`Problem ${problem.number}: ${currentStatus}. Change status`} title="Click to cycle: Todo → In progress → Solved">
                     {currentStatus === "Solved" ? <Check size={14} /> : currentStatus === "In progress" ? <span className="dsa450-status-dot" /> : <span className="dsa450-status-empty" />}
@@ -269,6 +280,11 @@ export default function Dsa450Sheet({ hasFullAccess, onPayNow }: { hasFullAccess
         </div>
         <p className="dsa450-method-note">The public source mirror has 448 listed questions despite its “450” label. This sheet adds Union-Find and Segment Tree as two clearly marked fundamentals. Pattern tags are study guides; the original topic is shown beside each question.</p>
       </section>
+      <Dsa450CodeEditor
+        problem={editorProblem}
+        onClose={() => setEditorProblem(null)}
+        onMarkSolved={(number) => setProgress((current) => ({ ...current, [number]: "Solved" }))}
+      />
     </main>
   );
 }
