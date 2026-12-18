@@ -17,17 +17,6 @@ export default function Dsa450ProductPage({
 
   return (
     <main className="dsa450-redesign">
-      <header className="dsa450-redesign-nav">
-        <a className="dsa450-redesign-brand" href="/">
-          <span>CS</span>
-          <b>CODEXSHEET</b>
-        </a>
-        <a className="dsa450-redesign-nav-tag" href="/dsa-450">450 DSA Sheet <b>₹20 only</b></a>
-        <a className="dsa450-redesign-topmate" href="/mentorship">
-          Mentorship <ArrowRight size={15} />
-        </a>
-      </header>
-
       <section className="dsa450-redesign-hero">
         <div className="dsa450-redesign-copy">
           <span className="dsa450-redesign-kicker"><i /> 450 QUESTIONS · 26 PATTERNS</span>

@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpenCheck, Check, Code2, CodeXml, GraduationCap, Layers3, Sparkles } from "lucide-react";
+import { ArrowRight, Check, CodeXml, Layers3, Sparkles } from "lucide-react";
 import { dsa450Problems, dsa450Topics } from "./dsa450Sheet";
 import "./dsa450-home.css";
 
@@ -17,19 +17,6 @@ export default function Dsa450HomePage({
 
   return (
     <main className="dsa450-home">
-      <header className="dsa450-home-nav">
-        <a className="dsa450-home-brand" href="/" aria-label="CodexSheet home">
-          <span>CS</span>
-          <b>CODEXSHEET</b>
-        </a>
-        <nav aria-label="Primary navigation">
-          <a className="dsa450-home-nav-link" href="/articles"><BookOpenCheck size={15} /><span>Articles & Blog</span><b>Free</b></a>
-          <a className="dsa450-home-nav-link" href="/dsa-450"><CodeXml size={15} /><span>450 DSA Sheet</span><b>₹20 only</b></a>
-          <a className="dsa450-home-nav-link dsa450-home-ai-link" href="/code-review"><Code2 size={15} /><span>Code Review</span><b>AI</b></a>
-          <a className="dsa450-home-nav-link" href="/mentorship"><GraduationCap size={15} /><span>Mentorship</span><b>1:1</b></a>
-        </nav>
-      </header>
-
       <section className="dsa450-home-hero">
         <span className="dsa450-home-kicker"><Sparkles size={14} /> ONE-STOP DSA LEARNING PLATFORM</span>
         <h1>Crack DSA around <em>your schedule.</em></h1>

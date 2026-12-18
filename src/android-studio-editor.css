@@ -1,0 +1,118 @@
+.android-studio-public{min-height:100vh;background:#17191d}
+.android-studio-editor{display:grid;grid-template-rows:52px 44px minmax(0,1fr);height:calc(100vh - 64px);min-height:640px;overflow:hidden;background:#1b1c20;color:#d9dce3;font:12px Inter,"Segoe UI",sans-serif}
+.android-studio-editor button{color:inherit;font:inherit;cursor:pointer}
+.android-studio-topbar{display:flex;align-items:center;gap:10px;padding:0 15px;border-bottom:1px solid #303239;background:#24262b}
+.android-studio-topbar>button{display:flex;align-items:center;justify-content:center;gap:7px;min-width:34px;height:34px;padding:0 9px;border:1px solid #41434a;border-radius:7px;background:#2c2e34}
+.android-studio-topbar>button:hover,.android-studio-toolbar button:hover{border-color:#777b86;background:#34363d}
+.android-studio-project-toggle{display:none!important}
+.android-studio-mark{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;color:#c5a5fb;background:#42345e}
+.android-studio-project-title{display:grid;gap:2px;min-width:150px}
+.android-studio-project-title strong{color:#e6e8ed;font-size:12px}
+.android-studio-project-title small{color:#9296a0;font-size:9px}
+.android-studio-save-status{display:flex;align-items:center;gap:7px;margin-left:auto;color:#a6acb7;font-size:10px}
+.android-studio-save-status i{width:7px;height:7px;border-radius:50%;background:#75c995}
+.android-studio-topbar>.android-studio-save-button{color:#e4d8ff;background:#3a3150}
+.android-studio-toolbar{display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid #303239;background:#292b30}
+.android-studio-device-select{display:flex;align-items:center;gap:7px;padding:7px 9px;border:1px solid #41434a;border-radius:6px;color:#c9ccd4;background:#24262b;font-size:10px}
+.android-studio-toolbar-divider{height:20px;border-left:1px solid #45474e}
+.android-studio-toolbar button{display:flex;align-items:center;gap:6px;padding:7px 11px;border:1px solid #a68af1;border-radius:6px;color:#241d35;background:#c3a9ff;font-size:10px;font-weight:800}
+.android-studio-toolbar-note{margin-left:auto;color:#9296a0;font-size:9px}
+.android-studio-workbench{display:grid;grid-template-columns:224px minmax(320px,1fr) minmax(260px,330px);min-height:0;overflow:hidden}
+.android-studio-project-tree{display:flex;flex-direction:column;min-width:0;overflow:hidden;border-right:1px solid #303239;background:#23252a}
+.android-studio-tree-heading{display:flex;align-items:center;justify-content:space-between;height:38px;padding:0 12px;color:#a7aab3;font-size:9px;font-weight:800;letter-spacing:.1em}
+.android-studio-tree-heading button{display:none;place-items:center;width:30px;height:30px;border:0;border-radius:7px;color:#b9bdc7;background:transparent}
+.android-studio-tree-root{display:flex;align-items:center;gap:8px;padding:8px 12px;color:#d7d9df;font-size:11px}
+.android-studio-tree-root svg{color:#d8b869}
+.android-studio-tree-items{display:grid;align-content:start;gap:2px;overflow:auto;padding:2px 6px}
+.android-studio-tree-items button{display:flex;align-items:center;gap:8px;min-width:0;min-height:30px;padding:5px 7px;border:0;border-radius:5px;text-align:left;color:#b9bdc7;background:transparent;font-size:9px}
+.android-studio-tree-items button:hover{background:#303239}
+.android-studio-tree-items button.active{color:#e3d7ff;background:#3c344e}
+.android-studio-tree-items button>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.android-studio-tree-items button svg{flex:none;color:#aeb5c3}
+.android-studio-tree-indent{width:9px;flex:none}
+.android-studio-tree-foot{display:flex;justify-content:space-between;gap:8px;margin-top:auto;padding:10px;border-top:1px solid #34363d;color:#777d88;font-size:8px}
+.android-studio-editor-pane{display:grid;grid-template-rows:38px 31px minmax(0,1fr) 24px;min-width:0;min-height:0;background:#17191d}
+.android-studio-file-tabs{display:flex;align-items:stretch;overflow-x:auto;border-bottom:1px solid #303239;background:#24262b}
+.android-studio-file-tabs button{display:flex;align-items:center;gap:6px;max-width:155px;min-width:110px;padding:0 10px;border:0;border-right:1px solid #34363d;color:#aeb2bc;background:transparent;font-size:9px}
+.android-studio-file-tabs button.active{position:relative;color:#ece3ff;background:#17191d}
+.android-studio-file-tabs button.active:after{position:absolute;right:8px;bottom:-1px;left:8px;height:2px;background:#bd9cff;content:""}
+.android-studio-file-tabs button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.android-studio-file-path{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 12px;border-bottom:1px solid #292b30;color:#aeb2bc;background:#1c1e22;font:9px "DM Mono",Consolas,monospace}
+.android-studio-file-path>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.android-studio-file-path small{flex:none;color:#8f82aa;font:8px Inter,"Segoe UI",sans-serif}
+.android-studio-monaco{min-height:0}
+.android-studio-statusbar{display:flex;align-items:center;gap:16px;padding:0 9px;border-top:1px solid #303239;color:#9296a0;background:#24262b;font:8px "DM Mono",Consolas,monospace}
+.android-studio-statusbar span:first-child{display:flex;align-items:center;gap:4px;margin-right:auto;color:#9ac8a7}
+.android-studio-preview-pane{display:flex;flex-direction:column;align-items:center;min-width:0;overflow:auto;border-left:1px solid #303239;background:#24262b}
+.android-studio-preview-pane>header{display:flex;align-items:center;justify-content:space-between;align-self:stretch;height:38px;padding:0 12px;border-bottom:1px solid #35373e;color:#c4c7cf;font-size:10px}
+.android-studio-preview-pane>header>span{display:flex;align-items:center;gap:6px}
+.android-studio-preview-pane>header>span i{width:7px;height:7px;border-radius:50%;background:#75c995;box-shadow:0 0 0 3px #75c9951f}
+.android-studio-preview-pane>header small{color:#858a95;font-size:8px}
+.android-studio-device-screen{display:flex;flex-direction:column;width:min(250px,calc(100% - 34px));min-height:420px;margin:18px auto 10px;overflow:hidden;border:5px solid #41434a;border-radius:27px;background:#f5f2fa;box-shadow:0 14px 32px #0005;color:#1d1b20}
+.android-studio-statusbar{display:flex;align-items:center;justify-content:space-between;height:24px;padding:0 14px;color:#44434a;background:#f5f2fa;font-size:9px;font-weight:700}
+.android-studio-device-content{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center}
+.android-studio-device-content>p{margin:0;line-height:1.35}
+.android-studio-device-content .android-studio-preview-title{font-weight:750;letter-spacing:-.03em}
+.android-studio-preview-button{min-height:40px;margin-top:8px;padding:0 19px;border:0;border-radius:20px;color:#fff;font-weight:700}
+.android-studio-device-content input{width:100%;padding:11px;border:1px solid #797681;border-radius:5px;color:#29272f;background:transparent;font-size:13px}
+.android-studio-gesturebar{display:grid;place-items:center;height:22px}
+.android-studio-gesturebar i{width:64px;height:4px;border-radius:8px;background:#45434a}
+.android-studio-preview-caption{margin:0 8px 14px;color:#858a95;font-size:8px;text-align:center}
+.android-studio-preview-error,.android-studio-preview-empty{margin:24px;color:#aeb2bc;font-size:11px;line-height:1.6;text-align:center}
+.android-studio-preview-error{color:#f09494}
+.android-studio-mobile-preview,.android-studio-console,.android-studio-build-panel{display:none;min-height:0;overflow:auto;padding:14px;background:#1b1c20}
+.android-studio-panel-heading{display:flex;align-items:center;gap:8px;margin-bottom:12px;color:#d7d9df;font-size:11px;font-weight:700}
+.android-studio-panel-heading small{margin-left:auto;color:#888d98;font-size:9px;font-weight:400}
+.android-studio-console p{display:flex;gap:12px;margin:0;padding:9px 5px;border-bottom:1px solid #303239;color:#c1c4cc;font:10px/1.5 "DM Mono",Consolas,monospace}
+.android-studio-console time{flex:none;color:#8bbd95}
+.android-studio-build-panel p{color:#b4b8c2;font-size:11px;line-height:1.65}
+.android-studio-build-panel p strong{color:#f0c179}
+.android-studio-mobile-nav,.android-studio-tree-backdrop{display:none}
+
+@media(max-width:900px){
+  .android-studio-editor{height:calc(100svh - 64px);min-height:520px;grid-template-rows:52px 42px minmax(0,1fr) 58px}
+  .android-studio-workbench{display:block;position:relative;min-height:0}
+  .android-studio-project-tree{position:fixed;z-index:1402;inset:0 auto 0 0;width:min(340px,88vw);display:none;border-right:1px solid #43454e;box-shadow:14px 0 45px #0008}
+  .android-studio-project-tree.open{display:flex}
+  .android-studio-tree-heading button{display:grid}
+  .android-studio-tree-items button{min-height:42px;font-size:11px}
+  .android-studio-tree-items button>span:last-child{white-space:normal;overflow-wrap:anywhere}
+  .android-studio-tree-indent{width:12px}
+  .android-studio-tree-backdrop{position:fixed;z-index:1401;inset:0;display:block;border:0;background:#0009}
+  .android-studio-editor-pane{display:none;height:100%;grid-template-rows:40px 32px minmax(0,1fr) 23px}
+  .android-studio-panel-code .android-studio-editor-pane{display:grid}
+  .android-studio-panel-preview .android-studio-editor-pane{display:block}
+  .android-studio-panel-preview .android-studio-mobile-preview{display:flex;height:100%;flex-direction:column;align-items:center}
+  .android-studio-panel-preview .android-studio-mobile-preview .android-studio-device-screen{flex:1;width:min(290px,calc(100% - 24px));max-height:100%;min-height:0;margin:0 auto 10px}
+  .android-studio-panel-logcat .android-studio-editor-pane{display:block}
+  .android-studio-panel-logcat .android-studio-console{display:block;height:100%}
+  .android-studio-panel-build .android-studio-editor-pane{display:block}
+  .android-studio-panel-build .android-studio-build-panel{display:block;height:100%}
+  .android-studio-preview-pane{display:none}
+  .android-studio-mobile-nav{display:grid;grid-template-columns:repeat(4,1fr);align-items:stretch;padding:4px 5px env(safe-area-inset-bottom);border-top:1px solid #363840;background:#24262b}
+  .android-studio-mobile-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;border-radius:8px;color:#979ba5;background:transparent;font-size:8px;font-weight:700}
+  .android-studio-mobile-nav button.active{color:#e3d6ff;background:#393246}
+  .android-studio-project-toggle{display:flex!important}
+  .android-studio-mark{display:none}
+  .android-studio-project-title{min-width:0}
+  .android-studio-project-title small{display:none}
+  .android-studio-save-status{max-width:115px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:8px}
+  .android-studio-topbar{gap:7px;padding:0 8px}
+  .android-studio-topbar>button{height:32px;min-width:32px;padding:0 7px}
+  .android-studio-topbar>.android-studio-save-button span{display:none}
+  .android-studio-toolbar{gap:7px;padding:0 8px}
+  .android-studio-device-select{padding:6px;font-size:9px}
+  .android-studio-toolbar-note{font-size:8px}
+  .android-studio-file-tabs button{min-width:112px}
+  .android-studio-mobile-preview .android-studio-panel-heading{align-self:stretch}
+}
+
+@media(max-width:430px){
+  .android-studio-editor{grid-template-rows:48px 40px minmax(0,1fr) 56px}
+  .android-studio-project-title strong{font-size:10px}
+  .android-studio-save-status{max-width:84px;font-size:7px}
+  .android-studio-save-status i{flex:none}
+  .android-studio-toolbar-note{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .android-studio-file-tabs button{min-width:96px;padding:0 7px}
+  .android-studio-file-tabs button span{font-size:8px}
+}

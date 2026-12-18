@@ -51,6 +51,7 @@ import {
   RotateCcw,
   CodeXml,
   Palette,
+  Smartphone,
   FileText,
   Building2,
   Layers3,
@@ -125,6 +126,7 @@ function SignInAction({ children }: { children: ReactNode }) {
 
 const DsaIde = ReactAsync.lazy(() => import("./DsaIde"));
 const LiveCodeEditor = ReactAsync.lazy(() => import("./LiveCodeEditor"));
+const AndroidStudioEditor = ReactAsync.lazy(() => import("./AndroidStudioEditor"));
 const ProblemStudyPanel = ReactAsync.lazy(() => import("./ProblemStudyPanel"));
 const DsaCoursePage = ReactAsync.lazy(() => import("./DsaCoursePage"));
 const PersonalProfilePage = ReactAsync.lazy(() => import("./PersonalProfilePage"));
@@ -211,7 +213,7 @@ function sheetGroupHint(group: Problem[], mode: SheetGroupMode) {
   const members = new Set(group.map((problem) => problem.pattern));
   return `${members.size} ${members.size === 1 ? "pattern" : "patterns"} · ${mustKnow} must-know`;
 }
-export type WorkspaceView = "home" | "dashboard" | "progress" | "ai-sheet" | "ai-builder" | "code-review" | "code-editor" | "problems" | "dsa-450" | "dsa-450-practice" | "patterns" | "companies" | "dsa-ide" | "dsa-course" | "dsa-editor" | "dsa-lab" | "personal-profile" | "dsa-voice" | "vibe-coding" | "programming-basics" | "leaderboard" | "certificate" | "verify" | "calendar" | "roadmap" | "dsa-roadmap" | "dsa-ai-roadmap" | "lld" | "whiteboard" | "chat" | "doubt-ai" | "notes" | "articles" | "resume" | "mentorship" | "mentees" | "marketplace" | "studio" | "experiences" | "radar" | "interviews" | "network" | "arena" | "tournament" | "mahima-tribute" | "striver-tribute" | "saumya-tribute";
+export type WorkspaceView = "home" | "dashboard" | "progress" | "ai-sheet" | "ai-builder" | "code-review" | "code-editor" | "android-studio" | "problems" | "dsa-450" | "dsa-450-practice" | "patterns" | "companies" | "dsa-ide" | "dsa-course" | "dsa-editor" | "dsa-lab" | "personal-profile" | "dsa-voice" | "vibe-coding" | "programming-basics" | "leaderboard" | "certificate" | "verify" | "calendar" | "roadmap" | "dsa-roadmap" | "dsa-ai-roadmap" | "lld" | "whiteboard" | "chat" | "doubt-ai" | "notes" | "articles" | "resume" | "mentorship" | "mentees" | "marketplace" | "studio" | "experiences" | "radar" | "interviews" | "network" | "arena" | "tournament" | "mahima-tribute" | "striver-tribute" | "saumya-tribute";
 
 export const viewPaths: Record<WorkspaceView, string> = {
   home: "/",
@@ -221,6 +223,7 @@ export const viewPaths: Record<WorkspaceView, string> = {
   "ai-builder": "/ai-builder",
   "code-review": "/code-review",
   "code-editor": "/code-editor",
+  "android-studio": "/android-studio",
   problems: "/problems",
   "dsa-450": "/dsa-450",
   "dsa-450-practice": "/dsa-450/practice",
@@ -299,6 +302,7 @@ const viewSeo: Record<WorkspaceView, { title: string; description: string }> = {
   companies: { title: "Company-wise DSA questions — CodexSheet", description: "See which patterns each company actually asks before you spend a month on the wrong topics." },
   "dsa-ide": { title: "Cody — Monaco DSA code editor — CodexSheet", description: "Write JavaScript in a VS Code-style Monaco editor and run it against hidden test cases with verdicts, runtime and memory." },
   "code-editor": { title: "Live HTML CSS JavaScript code editor — CodexSheet", description: "Write HTML, CSS, and JavaScript in a VS Code-style browser playground and preview the result instantly." },
+  "android-studio": { title: "Android project editor — CodexSheet", description: "Edit Kotlin, Java, Android XML, and Gradle project files in a mobile-first Android Studio-style workspace. Save locally and preview layout XML." },
   "dsa-course": { title: "JavaScript DSA course and practice — CodexSheet", description: "Study core data structures and algorithms with animated walkthroughs and a dedicated JavaScript practice editor." },
   "dsa-editor": { title: "JavaScript editor — CodexSheet", description: "Write, run, and save JavaScript solutions in a dedicated browser based coding workspace." },
   "dsa-lab": { title: "DSA Articles & Blog — CodexSheet", description: "Read practical DSA explainers and visual learning guides in the CodexSheet article library." },
@@ -397,132 +401,27 @@ function viewFromLocation(): WorkspaceView {
   return match?.[0] ?? "home";
 }
 
-// Every destination that is not one of the three navbar taps, grouped into the
-// parts of the product they belong to. The More menu renders straight from this.
-type NavMenuItem = { view: WorkspaceView; label: string; labelKey?: MessageKey; icon: LucideIcon };
+type NavMenuItem = { view: WorkspaceView; label: string; description: string; icon: LucideIcon };
 
-const navMenuGroups: Array<{ label: string; items: NavMenuItem[] }> = [
-  {
-    label: "Workspace",
-    items: [
-      { view: "dashboard", label: "Dashboard", icon: LayoutDashboard },
-      { view: "progress", label: "Progress dashboard", icon: BarChart3 },
-      { view: "certificate", label: "Certificate", icon: ScrollText },
-      { view: "home", label: "Home", labelKey: "nav.home", icon: House },
-    ],
-  },
-  {
-    label: "Learn",
-    items: [
-      { view: "dsa-ide", label: "Cody · DSA code editor", icon: Code2 },
-      { view: "patterns", label: "Pattern library", icon: Layers },
-      { view: "doubt-ai", label: "Doubt AI · DSA tutor", icon: MessageCircle },
-      { view: "dsa-450", label: "DSA 450 · pattern sheet", icon: CodeXml },
-      { view: "ai-builder", label: "AI app builder", icon: Sparkles },
-      { view: "code-review", label: "AI code review", icon: Code2 },
-      { view: "interviews", label: "Interview Questions Research", icon: BookOpen },
-      { view: "arena", label: "CodexSheet Battle", icon: Bot },
-      { view: "programming-basics", label: "Programming basics", icon: GraduationCap },
-      { view: "dsa-course", label: "DSA course · JavaScript practice", icon: Code2 },
-      { view: "vibe-coding", label: "Vibe coding · ₹199", icon: Sparkles },
-      { view: "roadmap", label: "Roadmap", icon: MapIcon },
-      { view: "dsa-roadmap", label: "DSA Roadmap · Students & pros", icon: MapIcon },
-      { view: "dsa-ai-roadmap", label: "DSA + AI roadmap", icon: Bot },
-      { view: "notes", label: "Notes", icon: NotebookPen },
-      { view: "articles", label: "DSA Articles & Blog", icon: BookOpen },
-    ],
-  },
-  {
-    label: "Community",
-    items: [
-      { view: "chat", label: "Group chat", icon: MessageCircle },
-      { view: "network", label: "Network", icon: Users },
-      { view: "experiences", label: "Interview experiences", icon: Building2 },
-      { view: "saumya-tribute", label: "Saumya Singh Ma’am", icon: Sparkles },
-      { view: "mahima-tribute", label: "Mahima Ma’am", icon: GraduationCap },
-      { view: "striver-tribute", label: "Striver", icon: Sparkles },
-    ],
-  },
-  {
-    label: "Career",
-    items: [
-      { view: "resume", label: "Resume builder", icon: FileText },
-    ],
-  },
-  {
-    label: "Mentors",
-    items: [
-      { view: "mentorship", label: "1:1 mentorship", icon: GraduationCap },
-      { view: "marketplace", label: "Mentor marketplace", icon: Store },
-      { view: "studio", label: "Mentor studio", icon: Package },
-      { view: "mentees", label: "My mentees", icon: Users },
-    ],
-  },
+const buildMenuItems: NavMenuItem[] = [
+  { view: "android-studio", label: "Android Studio", description: "Kotlin, XML & Gradle workspace", icon: Smartphone },
+  { view: "ai-builder", label: "AI app builder", description: "Generate a project from a prompt", icon: Sparkles },
+  { view: "code-editor", label: "Live code editor", description: "HTML, CSS & JavaScript playground", icon: Code2 },
 ];
-
-const moreMenuViews: WorkspaceView[] = navMenuGroups.flatMap((group) => group.items.map((item) => item.view));
 
 function AiTopNav({
   activeView,
   onNavigate,
   authenticated = false,
-  chatUnread = 0,
-  directUnread = 0,
   variant = "standard",
 }: {
   activeView: WorkspaceView;
   onNavigate: (view: WorkspaceView) => void;
   authenticated?: boolean;
-  chatUnread?: number;
-  directUnread?: number;
   variant?: "standard" | "articles" | "dashboard";
 }) {
-  const tr = useT();
-  const learnGroup = navMenuGroups.find((group) => group.label === "Learn")!;
-  const communityGroup = navMenuGroups.find((group) => group.label === "Community")!;
-  const mentorGroup = navMenuGroups.find((group) => group.label === "Mentors")!;
-  const workspaceGroup = navMenuGroups.find((group) => group.label === "Workspace")!;
-  const careerGroup = navMenuGroups.find((group) => group.label === "Career")!;
-  const learnItems: NavMenuItem[] = [
-    ...learnGroup.items.filter((item) => !["dsa-ide", "patterns", "arena"].includes(item.view)),
-    { view: "lld", label: "Senior SDE · LLD roadmap", icon: Layers3 },
-    { view: "whiteboard", label: "LLD whiteboard", icon: LayoutGrid },
-  ];
-  const practiceItems: NavMenuItem[] = [
-    { view: "problems", label: "AI practice sheet", icon: Target },
-    { view: "ai-sheet", label: "DSA 450 patterns", icon: CodeXml },
-    { view: "dsa-450-practice", label: "DSA 450 practice", icon: Code2 },
-    { view: "code-editor", label: "Live code editor", icon: Code2 },
-    { view: "dsa-ide", label: "Cody code editor", icon: Code2 },
-    { view: "dsa-editor", label: "DSA course editor", icon: Code2 },
-    { view: "patterns", label: "Pattern library", icon: Layers },
-    { view: "companies", label: "Company problems", icon: Building2 },
-    { view: "interviews", label: "Interview question research", icon: BookOpen },
-    { view: "radar", label: "Interview radar", icon: Radar },
-    { view: "arena", label: "CodexSheet battle", icon: Bot },
-    { view: "tournament", label: "Tournament", icon: Trophy },
-    { view: "leaderboard", label: "Leaderboard", icon: Trophy },
-    { view: "dsa-voice", label: "Voice practice", icon: AudioLines },
-    { view: "calendar", label: "Practice calendar", icon: CalendarDays },
-  ];
-  const navGroups: Array<{ label: string; items: NavMenuItem[] }> = [
-    { label: "Learn", items: learnItems },
-    { label: "Practice", items: practiceItems },
-    { label: "Community", items: communityGroup.items },
-    { label: "Mentors", items: mentorGroup.items },
-    {
-      label: "More",
-      items: [
-        ...workspaceGroup.items.filter((item) => item.view !== "dashboard" && (item.view !== "progress" || authenticated)),
-        ...careerGroup.items,
-        { view: "personal-profile", label: "Student profile", icon: UsersRound },
-        { view: "verify", label: "Verify certificate", icon: ShieldCheck },
-      ],
-    },
-  ];
   const [mobileOpen, setMobileOpen] = useState(false);
   useEffect(() => setMobileOpen(false), [activeView]);
-  const compactNav = activeView === "dsa-450-practice" || activeView === "mentorship";
   const navigate = (view: WorkspaceView) => {
     document.querySelectorAll<HTMLDetailsElement>(".ai-topnav details[open]").forEach((menu) => { menu.open = false; });
     setMobileOpen(false);
@@ -538,43 +437,21 @@ function AiTopNav({
         {mobileOpen ? <X size={20} /> : <Menu size={20} />}
       </button>
       <nav className="ai-topnav-links" id="workspace-main-navigation" aria-label="Main navigation">
-        {variant === "articles" || variant === "dashboard" ? (
-          <>
-            <button type="button" className={`ai-topnav-link${variant === "dashboard" && activeView === "dashboard" ? " active" : ""}`} aria-current={variant === "dashboard" && activeView === "dashboard" ? "page" : undefined} onClick={() => navigate("dashboard")}><LayoutDashboard size={15} /><span>Dashboard</span></button>
-            <button type="button" className={`ai-topnav-link ai-topnav-cta${activeView === "dsa-450" ? " active" : ""}`} aria-current={activeView === "dsa-450" ? "page" : undefined} onClick={() => navigate("dsa-450")}><CodeXml size={15} /><span>DSA</span></button>
-            <a className="ai-topnav-link ai-topnav-mentorship" href={topmateSessionUrl} target="_blank" rel="noopener noreferrer"><ExternalLink size={15} /><span>Topmate</span></a>
-          </>
-        ) : (
-          <>
-            {!compactNav && <button className={`ai-topnav-link ai-topnav-home${activeView === "home" ? " active" : ""}`} type="button" aria-current={activeView === "home" ? "page" : undefined} onClick={() => navigate("home")}><House size={15} /><span>Home</span></button>}
-            {!compactNav && authenticated && <button className={`ai-topnav-link ai-topnav-dashboard${activeView === "dashboard" ? " active" : ""}`} type="button" aria-current={activeView === "dashboard" ? "page" : undefined} onClick={() => navigate("dashboard")}><LayoutDashboard size={15} /><span>Dashboard</span></button>}
-            <button className={`ai-topnav-link ai-topnav-cta${activeView === "dsa-450" || activeView === "dsa-450-practice" ? " active" : ""}`} type="button" aria-current={activeView === "dsa-450" || activeView === "dsa-450-practice" ? "page" : undefined} onClick={() => navigate("dsa-450")}><CodeXml size={15} /><span>450 DSA Sheet</span><b>₹20 only</b></button>
-            <button className={`ai-topnav-link ai-topnav-code-editor${activeView === "code-editor" ? " active" : ""}`} type="button" aria-current={activeView === "code-editor" ? "page" : undefined} onClick={() => navigate("code-editor")}><Code2 size={15} /><span>Code Editor</span></button>
-            <button className={`ai-topnav-link ai-topnav-ai${activeView === "code-review" ? " active" : ""}`} type="button" aria-current={activeView === "code-review" ? "page" : undefined} onClick={() => navigate("code-review")}><Code2 size={15} /><span>Code Review</span></button>
-            <button className={`ai-topnav-link ai-topnav-mentorship${activeView === "mentorship" ? " active" : ""}`} type="button" aria-current={activeView === "mentorship" ? "page" : undefined} onClick={() => navigate("mentorship")}><GraduationCap size={15} /><span>Mentorship</span></button>
-            {!compactNav && navGroups.map((group) => {
-              const active = group.items.some((item) => item.view === activeView);
-              return (
-                <details className={`ai-topnav-group${active ? " active" : ""}`} key={group.label}>
-                  <summary className="ai-topnav-link" aria-label={`${group.label} menu`}>
-                    <span>{group.label}</span><ChevronDown size={14} />
-                  </summary>
-                  <div className="ai-topnav-dropdown" aria-label={`${group.label} pages`}>
-                    {group.items.map((item) => {
-                      const Icon = item.icon;
-                      const unread = item.view === "chat" ? chatUnread : item.view === "network" ? directUnread : 0;
-                      return (
-                        <button key={item.view} type="button" className={`ai-topnav-menu-item${activeView === item.view ? " active" : ""}`} aria-current={activeView === item.view ? "page" : undefined} onClick={() => navigate(item.view)}>
-                          <Icon size={16} /><span>{item.labelKey ? tr(item.labelKey) : item.label}</span>{unread > 0 && <em>{unread > 99 ? "99+" : unread}</em>}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </details>
-              );
+        <button className={`ai-topnav-link ai-topnav-dsa${activeView === "dsa-450" || activeView === "dsa-450-practice" || activeView === "ai-sheet" ? " active" : ""}`} type="button" aria-current={activeView === "dsa-450" || activeView === "dsa-450-practice" || activeView === "ai-sheet" ? "page" : undefined} onClick={() => navigate("dsa-450")}><CodeXml size={16} /><span>450 DSA Sheet</span></button>
+        <button className={`ai-topnav-link ai-topnav-articles${activeView === "articles" || activeView === "dsa-lab" ? " active" : ""}`} type="button" aria-current={activeView === "articles" || activeView === "dsa-lab" ? "page" : undefined} onClick={() => navigate("articles")}><BookOpen size={16} /><span>Articles</span></button>
+        <button className={`ai-topnav-link ai-topnav-mentorship${activeView === "mentorship" ? " active" : ""}`} type="button" aria-current={activeView === "mentorship" ? "page" : undefined} onClick={() => navigate("mentorship")}><GraduationCap size={16} /><span>Mentorship</span></button>
+        <details className={`ai-topnav-group ai-topnav-build${buildMenuItems.some((item) => item.view === activeView) ? " active" : ""}`}>
+          <summary className="ai-topnav-link" aria-label="Build menu" aria-current={buildMenuItems.some((item) => item.view === activeView) ? "page" : undefined}>
+            <Code2 size={16} /><span>Build</span><ChevronDown size={14} />
+          </summary>
+          <div className="ai-topnav-dropdown" aria-label="Build tools">
+            <div className="ai-topnav-dropdown-heading"><span>BUILD TOOLS</span><small>Choose your workspace</small></div>
+            {buildMenuItems.map((item) => {
+              const Icon = item.icon;
+              return <button key={item.view} type="button" className={`ai-topnav-menu-item${activeView === item.view ? " active" : ""}`} aria-current={activeView === item.view ? "page" : undefined} onClick={() => navigate(item.view)}><Icon size={17} /><span><strong>{item.label}</strong><small>{item.description}</small></span></button>;
             })}
-          </>
-        )}
+          </div>
+        </details>
       </nav>
       <div className="ai-topnav-account">
         <LanguagePicker placement="navbar" />
@@ -2816,10 +2693,10 @@ function AppContent() {
   }
 
   if (activeView === "dsa-450") {
-    return <div className="dsa450-public ui-scope"><Dsa450ProductPage hasFullAccess={hasDsa450Access} onPayNow={() => openCheckout("dsa450")} onPractice={() => navigateToView("dsa-450-practice")} /><StudentFooter compact /></div>;
+    return <div className="dsa450-public ui-scope"><AiTopNav activeView={activeView} onNavigate={navigateToView} authenticated={Boolean(isSignedIn)} /><Dsa450ProductPage hasFullAccess={hasDsa450Access} onPayNow={() => openCheckout("dsa450")} onPractice={() => navigateToView("dsa-450-practice")} /><StudentFooter compact /></div>;
   }
   if (activeView === "home") {
-    return <div className="dsa450-public ui-scope"><Dsa450HomePage hasFullAccess={hasDsa450Access} onPayNow={() => openCheckout("dsa450")} onPractice={() => navigateToView("dsa-450-practice")} /><StudentFooter compact /></div>;
+    return <div className="dsa450-public ui-scope"><AiTopNav activeView={activeView} onNavigate={navigateToView} authenticated={Boolean(isSignedIn)} /><Dsa450HomePage hasFullAccess={hasDsa450Access} onPayNow={() => openCheckout("dsa450")} onPractice={() => navigateToView("dsa-450-practice")} /><StudentFooter compact /></div>;
   }
   if (activeView === "dsa-450-practice") {
     return <div className="dsa450-public ui-scope"><AiTopNav activeView={activeView} onNavigate={navigateToView} authenticated={Boolean(isSignedIn)} /><Dsa450PracticePage hasFullAccess={hasDsa450Access} onPayNow={() => openCheckout("dsa450")} /><StudentFooter /></div>;
@@ -2854,7 +2731,7 @@ function AppContent() {
 
   // Students can enter the course and practice without signing in; account-only
   // workspace pages continue through the normal sign-in gate.
-  const publicView = activeView === "dsa-lab" || activeView === "articles" || activeView === "code-editor" || (!isSignedIn && (activeView === "mentorship" || activeView === "marketplace" || activeView === "experiences" || activeView === "verify" || activeView === "patterns" || activeView === "radar" || activeView === "interviews" || activeView === "dsa-ide" || activeView === "dsa-course" || activeView === "dsa-editor" || activeView === "personal-profile" || activeView === "dsa-voice" || activeView === "vibe-coding" || activeView === "dsa-roadmap"));
+  const publicView = activeView === "dsa-lab" || activeView === "articles" || activeView === "code-editor" || activeView === "android-studio" || (!isSignedIn && (activeView === "mentorship" || activeView === "marketplace" || activeView === "experiences" || activeView === "verify" || activeView === "patterns" || activeView === "radar" || activeView === "interviews" || activeView === "dsa-ide" || activeView === "dsa-course" || activeView === "dsa-editor" || activeView === "personal-profile" || activeView === "dsa-voice" || activeView === "vibe-coding" || activeView === "dsa-roadmap"));
 
   if (!isSignedIn && !publicView) {
     return <main className="auth-gate"><div className="auth-gate-card"><div className="auth-gate-copy"><img className="auth-gate-logo" src="/codexsheet-primary-reversed.svg" alt="CodexSheet" /><span className="auth-gate-kicker">CODEXSHEET · AI LEARNING WORKSPACE</span><h1>Learn AI.<br/><em>Build real things.</em></h1><p>Sign in to continue to your learning workspace, projects and progress.</p><div className="auth-gate-features"><span>AI learning paths</span><span>Build with AI</span><span>Track your progress</span></div><div className="auth-gate-actions"><SignInAction><button className="auth-gate-primary">Sign in <ArrowRight size={16}/></button></SignInAction><SignUpButton mode="modal" forceRedirectUrl={window.location.href}><button className="auth-gate-secondary">Create student account</button></SignUpButton></div><small>Your workspace opens automatically after sign in.</small></div><div className="auth-gate-art" aria-hidden="true"><div className="auth-gate-orbit auth-gate-orbit-one"/><div className="auth-gate-orbit auth-gate-orbit-two"/><div className="auth-gate-code"><span>YOUR NEXT STEP</span><strong>Learn →<br/>Build →<br/><i>Share.</i></strong><small>AI · CODE · PROJECTS</small></div><b>✳</b></div></div><StudentFooter /></main>;
@@ -2905,6 +2782,9 @@ function AppContent() {
     if (activeView === "code-editor") {
       return <main className="code-editor-public ui-scope"><AiTopNav activeView={activeView} onNavigate={navigateToView} /><LiveCodeEditor onNavigateHome={() => navigateToView("home")} /><StudentFooter /></main>;
     }
+    if (activeView === "android-studio") {
+      return <main className="android-studio-public ui-scope"><AiTopNav activeView={activeView} onNavigate={navigateToView} /><AndroidStudioEditor /><StudentFooter /></main>;
+    }
     if (activeView === "dsa-lab" || activeView === "articles") {
       return <main className="articles-public ui-scope"><AiTopNav activeView="articles" onNavigate={navigateToView} variant="articles" /><ArticlesPage onOpenIde={() => navigateToView("dsa-ide")} /><StudentFooter /></main>;
     }
@@ -2935,7 +2815,7 @@ function AppContent() {
     <main className={`app-shell ui-scope${activeView === "dashboard" ? " dashboard-shell" : ""}`}>
 
       <div className="main-content">
-        <AiTopNav activeView={activeView} onNavigate={(view) => { if (view === "network") setMessagesNavRequest((count) => count + 1); navigateToView(view); }} authenticated chatUnread={chatUnreadIds.length} directUnread={studentDmUnread} variant={activeView === "dashboard" ? "dashboard" : "standard"} />
+        <AiTopNav activeView={activeView} onNavigate={(view) => { if (view === "network") setMessagesNavRequest((count) => count + 1); navigateToView(view); }} authenticated variant={activeView === "dashboard" ? "dashboard" : "standard"} />
       {activeView !== "dashboard" && <section className="workspace-header">
         {!selfHeadedViews.some((view): boolean => view === activeView) && <div className="title-row">
           <div>
