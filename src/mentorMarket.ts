@@ -21,11 +21,13 @@ export type MentorProfile = {
   user_id: string;
   email: string;
   display_name: string;
+  applicant_type: "professional" | "fresher";
   headline: string;
   bio: string;
   city: string;
   upi_id: string;
   payee_name: string;
+  qr_image_url: string;
   expertise: string[] | null;
   status: "pending" | "approved" | "suspended";
   review_note: string;
@@ -67,6 +69,8 @@ export type CatalogItem = MarketProduct & {
   mentor_city: string;
   mentor_bio: string;
   mentor_expertise: string[] | null;
+  applicant_type: "professional" | "fresher";
+  qr_image_url: string;
   upi_id: string;
   payee_name: string;
 };
@@ -262,7 +266,7 @@ export async function loadMentorApplications(): Promise<MentorProfile[]> {
   if (!supabase) return [];
   const { data, error } = await supabase
     .from("mentors")
-    .select("user_id, email, display_name, headline, city, bio, expertise, upi_id, payee_name, status, review_note")
+    .select("user_id, email, display_name, applicant_type, headline, city, bio, expertise, upi_id, payee_name, qr_image_url, status, review_note")
     .neq("status", "approved")
     .order("created_at", { ascending: true })
     .limit(60);
@@ -294,16 +298,46 @@ export async function saveMentorProfile(
       user_id: profile.user_id,
       email: profile.email ?? "",
       display_name: profile.display_name,
+      applicant_type: profile.applicant_type,
       headline: profile.headline,
       bio: profile.bio,
       city: profile.city,
       upi_id: profile.upi_id,
       payee_name: profile.payee_name,
+      qr_image_url: profile.qr_image_url,
       expertise: profile.expertise,
     },
     { onConflict: "user_id" },
   );
   return error ? error.message : null;
+}
+
+const mentorQrBucket = "mentor-qr-codes";
+const mentorQrMaxBytes = 2 * 1024 * 1024;
+const mentorQrExtensions: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+};
+
+export async function uploadMentorQr(
+  userId: string,
+  file: File,
+): Promise<{ url: string | null; error: string | null }> {
+  if (!supabase) return { url: null, error: "Supabase is not configured." };
+  const extension = mentorQrExtensions[file.type];
+  if (!extension) return { url: null, error: "Choose a PNG, JPG or WebP QR image." };
+  if (file.size > mentorQrMaxBytes) return { url: null, error: "The QR image must be 2 MB or smaller." };
+
+  const path = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${extension}`;
+  const { error } = await supabase.storage.from(mentorQrBucket).upload(path, file, {
+    cacheControl: "3600",
+    contentType: file.type,
+    upsert: false,
+  });
+  if (error) return { url: null, error: error.message };
+  const { data } = supabase.storage.from(mentorQrBucket).getPublicUrl(path);
+  return { url: data.publicUrl, error: null };
 }
 
 export async function saveMarketProduct(product: MarketProduct, mentorUserId: string): Promise<string | null> {

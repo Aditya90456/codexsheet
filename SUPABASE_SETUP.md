@@ -88,6 +88,18 @@ production until the diff and target project have been checked.
 Removing session booking from this project does not drop existing session tables,
 requests, policies, or deployed Edge Functions in your Supabase project.
 
+The linked production database has migration history that does not match the
+local migration folder. Do not use `db:migration:push` for that database: it
+would replay older migrations. To apply only the reviewed Mentor Studio
+migration, first verify the linked project and inspect the SQL, then run:
+
+```sh
+npx supabase db query --linked --file supabase/migrations/20261219213700_mentor_applicant_types_and_qr.sql
+npx supabase migration repair --linked --status applied 20261219213700
+```
+
+Run the history repair only after the SQL command succeeds.
+
 ## Student coding tournament
 
 The nine-round student tournament is independent of Supabase. Students choose a
@@ -130,6 +142,21 @@ After paying, submit the receipt's UTR in the checkout. The product claim is
 confirmed when it is recorded; keep the receipt so the transfer can be reconciled
 against the Paytm statement. If the insert fails, the page queues the claim on
 that device and shows the reference to share with Aditya.
+
+## Mentor Studio
+
+Signed-in professionals and freshers can apply at `/mentor-studio`. A platform
+mentor must approve each application before its storefront or products go live.
+Applications include a UPI ID and QR image; images are stored in the
+`mentor-qr-codes` bucket, limited to PNG/JPG/WebP files up to 2 MB. To install
+these fields and storage policies on the linked production project, use the
+targeted migration instructions in Database setup; do not run the generic push
+against its mismatched migration history.
+Submitting an application queues a receipt for the applicant and a review
+notification for Aditya; approval queues the offer email. The existing
+`mentorship-notify` worker drains these messages every five minutes, so
+`RESEND_API_KEY` and a verified `EMAIL_FROM` must be configured for delivery.
+`MENTOR_MAIL_FROM` can optionally override the sender for mentor-specific mail.
 
 ## Notification mail
 

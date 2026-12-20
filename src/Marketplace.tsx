@@ -287,6 +287,7 @@ export default function Marketplace({
               <p className="mkt-summary">{item.summary}</p>
               <div className="mkt-mentor">
                 <strong>{item.mentor_name}</strong>
+                <span className="mkt-mentor-type">{item.applicant_type === "fresher" ? "Fresher mentor" : "Professional mentor"}</span>
                 <span>{item.mentor_headline}</span>
                 {item.mentor_city && <span className="mkt-city"><MapPin size={12} /> {item.mentor_city}</span>}
               </div>
@@ -307,16 +308,20 @@ export default function Marketplace({
               {selected.kind === "webinar" && selected.starts_at && (
                 <p className="mkt-whenrail"><CalendarClock size={14} /> Live session · {istWhen(selected.starts_at)}</p>
               )}
-              <p className="mkt-small">The payee, the amount and your reference are locked inside this code. It is <strong>their</strong> handle, not CodexSheet&apos;s - so the QR is theirs too.</p>
+              <p className="mkt-small">{selected.qr_image_url
+                ? "This is the mentor's uploaded UPI QR. Confirm the payee, enter the exact amount, and add your reference in the payment note."
+                : <>The payee, amount and reference are locked inside this code. It is <strong>their</strong> handle, not CodexSheet&apos;s.</>}</p>
               <div className="mkt-qr">
-                <PaymentQr
-                  ticket={ticket}
-                  uri={sellerUri}
-                  alt={`Pay ${rupees(Number(selected.price))} to ${selected.mentor_name} on UPI, reference ${reference}`}
-                  size={256}
-                  onRegenerate={regenerateQr}
-                  onExpire={() => setQrDead(true)}
-                />
+                {selected.qr_image_url
+                  ? <img src={selected.qr_image_url} alt={`${selected.mentor_name}'s uploaded UPI QR code`} width={256} height={256} />
+                  : <PaymentQr
+                      ticket={ticket}
+                      uri={sellerUri}
+                      alt={`Pay ${rupees(Number(selected.price))} to ${selected.mentor_name} on UPI, reference ${reference}`}
+                      size={256}
+                      onRegenerate={regenerateQr}
+                      onExpire={() => setQrDead(true)}
+                    />}
                 <div>
                   <span className="mkt-mono">{selected.upi_id}</span>
                   <span>{selected.payee_name}</span>

@@ -27,7 +27,7 @@ declare namespace JSX {
   interface IntrinsicElements {
     [element: string]: {
       [property: string]: unknown;
-      onChange?: (event: { target: { value: string } }) => void;
+      onChange?: (event: { target: { value: string; files?: FileList | null } }) => void;
       onSubmit?: (event: import("react").FormEvent<HTMLFormElement>) => void;
       onMouseDown?: (event: { stopPropagation(): void }) => void;
       onKeyDown?: (event: any) => void;

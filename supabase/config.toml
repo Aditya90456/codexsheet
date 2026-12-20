@@ -9,3 +9,8 @@ verify_jwt = true
 # gateway must not require a JWT or the scheduler stops being able to reach it.
 [functions.mentorship-notify]
 verify_jwt = false
+
+[db.migrations]
+schema_paths = [
+  "schemas",
+]

@@ -121,19 +121,24 @@ function renderText(groups: Map<NotificationKind, QueueItem[]>) {
 async function requeue(items: QueueItem[]) {
   const supabaseUrl = Deno.env.get("SUPABASE_URL")?.trim();
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")?.trim();
-  if (!supabaseUrl || !serviceRoleKey) return;
+  if (!supabaseUrl || !serviceRoleKey) throw new Error("Supabase credentials are missing on the server.");
+  const errors: string[] = [];
   for (const [kind, list] of itemsByKind(items)) {
     try {
-      await fetch(`${supabaseUrl}/rest/v1/rpc/mentorship_notification_retry`, {
+      const response = await fetch(`${supabaseUrl}/rest/v1/rpc/mentorship_notification_retry`, {
         method: "POST",
         headers: { apikey: serviceRoleKey, Authorization: `Bearer ${serviceRoleKey}`, "Content-Type": "application/json" },
         body: JSON.stringify({ p_kind: kind, p_item_ids: list.map((item) => item.item_id) }),
         signal: AbortSignal.timeout(8000),
       });
-    } catch {
-      // The next scheduler run picks the rows up again on its own.
+      if (!response.ok) {
+        errors.push(`${kind} notifications could not be requeued (${response.status}): ${(await response.text()).slice(0, 200)}`);
+      }
+    } catch (error) {
+      errors.push(`${kind} notifications could not be requeued: ${error instanceof Error ? error.message : "unknown error"}`);
     }
   }
+  if (errors.length) throw new Error(errors.join("; "));
 }
 
 async function rpc(supabaseUrl: string, serviceRoleKey: string, name: string, args: Record<string, unknown>, timeoutMs = 10000) {
@@ -151,12 +156,12 @@ async function rpc(supabaseUrl: string, serviceRoleKey: string, name: string, ar
 // digest. A 4xx from Resend is a bad address or an unverified sender, so the
 // row stops at failed; anything else is a blip, so it goes back to the queue.
 async function drainOutbox(supabaseUrl: string, serviceRoleKey: string, resendApiKey: string, from: string) {
-  const summary = { claimed: 0, sent: 0, failed: 0, requeued: 0, error: null as string | null };
+  const summary = { claimed: 0, sent: 0, failed: 0, requeued: 0, errors: [] as string[] };
   let letters: OutboxLetter[];
   try {
     letters = await rpc(supabaseUrl, serviceRoleKey, "email_outbox_claim", { p_limit: 6 }) as OutboxLetter[];
   } catch (error) {
-    summary.error = error instanceof Error ? error.message : "The email outbox is unavailable.";
+    summary.errors.push(error instanceof Error ? error.message : "The email outbox is unavailable.");
     return summary;
   }
   if (!letters?.length) return summary;
@@ -179,13 +184,21 @@ async function drainOutbox(supabaseUrl: string, serviceRoleKey: string, resendAp
       });
       if (response.ok) {
         summary.sent += 1;
-        await rpc(supabaseUrl, serviceRoleKey, "email_outbox_result", { p_id: letter.id, p_sent: true, p_error: "" }).catch(() => null);
+        try {
+          await rpc(supabaseUrl, serviceRoleKey, "email_outbox_result", { p_id: letter.id, p_sent: true, p_error: "" });
+        } catch (error) {
+          summary.errors.push(`Email ${letter.id} was sent, but its status could not be saved: ${error instanceof Error ? error.message : "unknown error"}`);
+        }
         continue;
       }
       const detail = (await response.text()).slice(0, 300);
       if (response.status >= 400 && response.status < 500 && response.status !== 429) {
         summary.failed += 1;
-        await rpc(supabaseUrl, serviceRoleKey, "email_outbox_result", { p_id: letter.id, p_sent: false, p_error: detail }).catch(() => null);
+        try {
+          await rpc(supabaseUrl, serviceRoleKey, "email_outbox_result", { p_id: letter.id, p_sent: false, p_error: detail });
+        } catch (error) {
+          summary.errors.push(`Email ${letter.id} failed and its status could not be saved: ${error instanceof Error ? error.message : "unknown error"}`);
+        }
       } else {
         backToQueue.push(letter.id);
       }
@@ -198,8 +211,8 @@ async function drainOutbox(supabaseUrl: string, serviceRoleKey: string, resendAp
     summary.requeued = backToQueue.length;
     try {
       await rpc(supabaseUrl, serviceRoleKey, "email_outbox_retry", { p_ids: backToQueue });
-    } catch {
-      // Rows stay queued anyway, so the next run retries them.
+    } catch (error) {
+      summary.errors.push(`Could not requeue ${backToQueue.length} email(s): ${error instanceof Error ? error.message : "unknown error"}`);
     }
   }
   return summary;
@@ -222,6 +235,9 @@ Deno.serve(async (request: Request) => {
   // on how many payment claims are sitting in the queue.
   const mentorFrom = Deno.env.get("MENTOR_MAIL_FROM")?.trim() || from;
   const outbox = await drainOutbox(supabaseUrl, serviceRoleKey, resendApiKey, mentorFrom);
+  if (outbox.errors.length) {
+    return respond({ error: "The email outbox could not record delivery state.", letters: outbox }, 502);
+  }
 
   let items: QueueItem[];
   try {
@@ -257,14 +273,24 @@ Deno.serve(async (request: Request) => {
       signal: AbortSignal.timeout(20000),
     });
   } catch (error) {
-    await requeue(items);
-    return respond({ error: `The digest mail could not be prepared. Rows returned to the queue. ${error instanceof Error ? error.message : ""}`, letters: outbox }, 502);
+    let retryError = "";
+    try {
+      await requeue(items);
+    } catch (requeueFailure) {
+      retryError = ` Requeue also failed: ${requeueFailure instanceof Error ? requeueFailure.message : "unknown error"}`;
+    }
+    return respond({ error: `The digest mail could not be prepared. ${error instanceof Error ? error.message : ""}${retryError}`, letters: outbox }, 502);
   }
 
   if (!mailResponse || !mailResponse.ok) {
     const detail = mailResponse ? (await mailResponse.text()).slice(0, 300) : "Resend could not be reached.";
-    await requeue(items);
-    return respond({ error: `The notification mail failed. Rows returned to the queue. ${detail}`, letters: outbox }, 502);
+    let retryError = "";
+    try {
+      await requeue(items);
+    } catch (requeueFailure) {
+      retryError = ` Requeue also failed: ${requeueFailure instanceof Error ? requeueFailure.message : "unknown error"}`;
+    }
+    return respond({ error: `The notification mail failed. ${detail}${retryError}`, letters: outbox }, 502);
   }
 
   const payload = await mailResponse.json() as { id?: string };

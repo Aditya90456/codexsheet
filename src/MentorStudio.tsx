@@ -9,6 +9,7 @@ import {
   Lock,
   Mail,
   Package,
+  QrCode,
   Plus,
   RefreshCw,
   ShieldCheck,
@@ -41,6 +42,7 @@ import {
   sellerUpiUri,
   slugify,
   startsAtInputValue,
+  uploadMentorQr,
   type FailedLetter,
   type MarketKind,
   type MarketOrderRow,
@@ -57,11 +59,13 @@ function emptyProfile(userId: string, name: string, email: string): MentorProfil
     user_id: userId,
     email,
     display_name: name,
+    applicant_type: "fresher",
     headline: "",
     bio: "",
     city: "",
     upi_id: "",
     payee_name: name,
+    qr_image_url: "",
     expertise: [],
     status: "pending",
     review_note: "",
@@ -124,6 +128,8 @@ export default function MentorStudio({ userId = null, userName = "", userEmail =
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState<MentorProfile>(() => emptyProfile(userId ?? "", userName, userEmail));
   const [expertiseText, setExpertiseText] = useState("");
+  const [qrFile, setQrFile] = useState<File | null>(null);
+  const [qrPreview, setQrPreview] = useState("");
   const [products, setProducts] = useState<MarketProduct[]>([]);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [sales, setSales] = useState<MarketOrderRow[]>([]);
@@ -154,6 +160,7 @@ export default function MentorStudio({ userId = null, userName = "", userEmail =
     if (nextAccount?.profile) {
       setProfile({ ...emptyProfile(userId, userName, userEmail), ...nextAccount.profile });
       setExpertiseText((nextAccount.profile.expertise ?? []).join(", "));
+      setQrPreview(nextAccount.profile.qr_image_url ?? "");
     }
     setProducts(ownProducts);
     setSales(ownSales);
@@ -171,6 +178,9 @@ export default function MentorStudio({ userId = null, userName = "", userEmail =
   }
 
   useEffect(() => { void refresh(); }, [userId]);
+  useEffect(() => () => {
+    if (qrPreview.startsWith("blob:")) URL.revokeObjectURL(qrPreview);
+  }, [qrPreview]);
 
   const pendingSales = useMemo(() => sales.filter((row) => row.status === "awaiting"), [sales]);
   const pendingStories = useMemo(() => stories.filter((story) => !story.visible), [stories]);
@@ -182,17 +192,53 @@ export default function MentorStudio({ userId = null, userName = "", userEmail =
     if (!userId) { setNotice({ ok: false, text: "Sign in first — a mentor account is tied to your login." }); return; }
     const expertise = expertiseText.split(",").map((item) => item.trim()).filter(Boolean).slice(0, 8);
     if (profile.display_name.trim().length < 2) { setNotice({ ok: false, text: "Add the name students should see." }); return; }
+    if (!approved && !profile.qr_image_url && !qrFile) {
+      setNotice({ ok: false, text: "Upload your UPI QR code before applying." });
+      return;
+    }
     if (!/^[\w.-]{2,64}@[A-Za-z][\w.-]{1,48}$/.test(profile.upi_id.trim())) {
       setNotice({ ok: false, text: "Your UPI id needs the handle form, e.g. 9876543210@paytm." }); return;
     }
     if (profile.payee_name.trim().length < 2) { setNotice({ ok: false, text: "Add the payee name that appears in your UPI link." }); return; }
     setBusy("save");
-    const error = await saveMentorProfile({ ...profile, expertise });
+    let qrImageUrl = profile.qr_image_url;
+    if (qrFile) {
+      const upload = await uploadMentorQr(userId, qrFile);
+      if (upload.error || !upload.url) {
+        setBusy(null);
+        setNotice({ ok: false, text: `Could not upload your QR code: ${upload.error ?? "No image URL was returned."}` });
+        return;
+      }
+      qrImageUrl = upload.url;
+    }
+    const updatedProfile = { ...profile, qr_image_url: qrImageUrl, expertise };
+    const error = await saveMentorProfile(updatedProfile);
     setBusy(null);
     setNotice(error
       ? { ok: false, text: `Could not file your application: ${error}` }
-      : { ok: true, text: "Application filed. Aditya reviews it, and until then your storefront stays private." });
+      : { ok: true, text: approved ? "Profile saved." : "Application submitted. Your storefront stays private until it is approved." });
+    if (!error) {
+      setProfile(updatedProfile);
+      setQrFile(null);
+      setQrPreview(qrImageUrl);
+    }
     void refresh();
+  }
+
+  function chooseQrImage(file: File | null) {
+    setQrFile(null);
+    if (!file) return;
+    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+      setNotice({ ok: false, text: "Choose a PNG, JPG or WebP QR image." });
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      setNotice({ ok: false, text: "The QR image must be 2 MB or smaller." });
+      return;
+    }
+    setQrFile(file);
+    setQrPreview(URL.createObjectURL(file));
+    setNotice(null);
   }
 
   async function saveDraft() {
@@ -291,7 +337,7 @@ export default function MentorStudio({ userId = null, userName = "", userEmail =
         <header className="mkt-studio-head">
           <span className="mkt-kicker"><Lock size={14} /> MENTOR STUDIO</span>
           <h1>Sign in to open a mentor account.</h1>
-          <p>A storefront belongs to one login, so approval, products and sales all follow your account.</p>
+          <p>Professionals and freshers can apply. Your storefront opens after approval.</p>
         </header>
       </section>
     );
@@ -302,7 +348,7 @@ export default function MentorStudio({ userId = null, userName = "", userEmail =
       <header className="mkt-studio-head">
         <span className="mkt-kicker"><Store size={14} /> MENTOR STUDIO</span>
         <h1>Your shop, <em>your products, your prices, your UPI.</em></h1>
-        <p>Register first. Once Aditya approves the account you publish services and digital products, set each price yourself, and every buyer pays your own UPI id — your QR, your statement, your money.</p>
+        <p>Professionals and freshers can apply. After approval, publish your services and products, set your prices, and collect payments directly through your UPI QR.</p>
         <div className="mkt-studio-stats">
           <span className={`mkt-stat ${account?.status ?? "none"}`}>ACCOUNT: {(account?.status ?? "none").toUpperCase()}</span>
           <span className="mkt-stat">{pendingSales.length} awaiting you</span>
@@ -327,10 +373,12 @@ export default function MentorStudio({ userId = null, userName = "", userEmail =
                 <li key={application.user_id} className="mkt-app">
                   <div>
                     <strong>{application.display_name}</strong>
+                    <span className="mkt-state">{application.applicant_type === "fresher" ? "Fresher" : "Professional"}</span>
                     <span>{application.headline || "no headline"}{application.city ? ` · ${application.city}` : ""}</span>
                     <span className="mkt-mono">{application.upi_id} · {application.payee_name}</span>
                     <span className="mkt-small">{application.email || "no email on the login"} · {application.user_id}</span>
                     <p>{application.bio || "No bio filled in."}</p>
+                    {application.qr_image_url && <a href={application.qr_image_url} target="_blank" rel="noopener noreferrer">View uploaded UPI QR</a>}
                   </div>
                   <div className="mkt-app-actions">
                     <span className={`mkt-state ${application.status}`}>{application.status}</span>
@@ -415,17 +463,23 @@ export default function MentorStudio({ userId = null, userName = "", userEmail =
       )}
 
       <section className="mkt-panel" aria-label="Your mentor account">
-        <h2>{approved ? <><BadgeCheck size={16} /> Storefront profile</> : <><Lock size={16} /> Step 1 · Register as a mentor</>}</h2>
+        <h2>{approved ? <><BadgeCheck size={16} /> Storefront profile</> : <><Lock size={16} /> {account?.status === "pending" ? "Application" : "Apply to become a mentor"}</>}</h2>
         {!approved && (
           <p className={`mkt-banner ${account?.status ?? "none"}`}>
             {account?.status === "pending"
-              ? "Your application is with Aditya. Products you save now stay private and go live the moment you are approved."
+              ? "Your application is waiting for approval. Your storefront and products remain private until approved."
               : account?.status === "suspended"
                 ? `Suspended. ${account.profile?.review_note || "Talk to Aditya before selling again."}`
-                : "Fill this in and file it. A mentor account is reviewed by hand because buyers pay you directly."}
+                : "Choose your background, add your profile and payment QR, then submit it for review."}
           </p>
         )}
         <div className="mkt-grid">
+          <label>Applying as
+            <select value={profile.applicant_type} onChange={(e) => setProfile({ ...profile, applicant_type: e.target.value as MentorProfile["applicant_type"] })}>
+              <option value="fresher">Fresher</option>
+              <option value="professional">Professional</option>
+            </select>
+          </label>
           <label>Display name<input value={profile.display_name} maxLength={80} onChange={(e) => setProfile({ ...profile, display_name: e.target.value })} placeholder="How students see you" /></label>
           <label>City<input value={profile.city} maxLength={60} onChange={(e) => setProfile({ ...profile, city: e.target.value })} placeholder="Bengaluru" /></label>
           <label className="mkt-wide">Headline<input value={profile.headline} maxLength={90} onChange={(e) => setProfile({ ...profile, headline: e.target.value })} placeholder="SDE-2 at Google · DSA mentor since 2022" /></label>
@@ -433,20 +487,25 @@ export default function MentorStudio({ userId = null, userName = "", userEmail =
           <label className="mkt-wide">About you<textarea rows={4} maxLength={1200} value={profile.bio} onChange={(e) => setProfile({ ...profile, bio: e.target.value })} placeholder="What you actually teach, and how a session runs." /></label>
           <label>Your UPI id<input value={profile.upi_id} maxLength={80} onChange={(e) => setProfile({ ...profile, upi_id: e.target.value })} placeholder="9876543210@paytm" /></label>
           <label>Payee name<input value={profile.payee_name} maxLength={50} onChange={(e) => setProfile({ ...profile, payee_name: e.target.value })} placeholder="Name on your UPI" /></label>
+          <label className="mkt-wide"><span><QrCode size={14} /> UPI QR code</span>
+            <input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => chooseQrImage(e.target.files?.[0] ?? null)} />
+          </label>
+          <p className="mkt-small mkt-wide">Upload a PNG, JPG or WebP image up to 2 MB. Make sure it belongs to the UPI ID above.</p>
+          {qrPreview && <img className="mkt-qr-preview mkt-wide" src={qrPreview} alt="Preview of your uploaded UPI QR code" />}
         </div>
         <div className="mkt-policy">
           <ShieldCheck size={17} />
           <div>
             <strong>CodexSheet never pays you.</strong>
-            <p>There is no payout, no invoice and no share to wait for, because CodexSheet takes no share. Students scan <span className="mkt-mono">{profile.upi_id || "your UPI id"}</span>, the money lands in your own UPI account, and this app only files the reference so you can tick it against your statement.</p>
+            <p>Payments go directly to <span className="mkt-mono">{profile.upi_id || "your UPI ID"}</span>. CodexSheet does not hold your money; you confirm each payment against your own statement.</p>
           </div>
         </div>
         <button type="button" className="mkt-primary" onClick={() => void submitApplication()} disabled={busy === "save"}>
-          {busy === "save" ? <LoaderCircle size={16} className="mkt-spin" /> : <Check size={16} />} {approved ? "Save profile" : account?.status === "pending" ? "Update application" : "Apply for a mentor account"}
+          {busy === "save" ? <LoaderCircle size={16} className="mkt-spin" /> : <Check size={16} />} {approved ? "Save profile" : account?.status === "pending" ? "Update application" : "Submit application"}
         </button>
       </section>
 
-      <section className="mkt-panel" aria-label="Your products">
+      {approved ? <section className="mkt-panel" aria-label="Your products">
         <h2><Package size={16} /> Step 2 · Your products</h2>
         {products.length === 0 && !draft && <p className="mkt-empty">Nothing on sale yet. Add a service — a 1:1 session, a mock interview — a live webinar at a set date, or a digital product — a workbook, a template pack, a recorded course.</p>}
         <ul className="mkt-product-list">
@@ -531,9 +590,11 @@ export default function MentorStudio({ userId = null, userName = "", userEmail =
           </button>
         )}
         {!approved && <p className="mkt-small">Publishing unlocks once Aditya approves your account.</p>}
-      </section>
+      </section> : account?.status === "pending" && (
+        <p className="mkt-empty">You can add services and products here after your application is approved.</p>
+      )}
 
-      <section className="mkt-panel" aria-label="Your sales">
+      {(approved || account?.status === "suspended") && <section className="mkt-panel" aria-label="Your sales">
         <h2><Banknote size={16} /> Step 3 · Sales to confirm</h2>
         {sales.length === 0 ? (
           <p className="mkt-empty">No claims yet. When a student pays your UPI id and records the reference, it lands here for you to tick against your statement.</p>
@@ -573,7 +634,7 @@ export default function MentorStudio({ userId = null, userName = "", userEmail =
             })}
           </ul>
         )}
-      </section>
+      </section>}
     </section>
   );
 }
