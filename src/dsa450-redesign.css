@@ -518,6 +518,80 @@
   font-size: 12px;
 }
 
+.dsa450-redesign-seo {
+  max-width: 1040px;
+  margin: 70px auto 16px;
+  padding: clamp(24px, 4vw, 42px);
+  border: 1px solid #dce6d8;
+  border-radius: 18px;
+  background: #f9fbf6;
+}
+
+.dsa450-redesign-seo-heading {
+  max-width: 720px;
+  margin: 0 auto 24px;
+  text-align: center;
+}
+
+.dsa450-redesign-seo-heading > span {
+  color: #829776;
+  font: 700 10px "DM Mono", monospace;
+  letter-spacing: .13em;
+}
+
+.dsa450-redesign-seo-heading h2 {
+  margin: 10px 0;
+  color: #20372b;
+  font-size: clamp(24px, 3.2vw, 36px);
+  font-weight: 720;
+  letter-spacing: -.045em;
+}
+
+.dsa450-redesign-seo-heading p,
+.dsa450-redesign-seo-grid p {
+  margin: 0;
+  color: #65756c;
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+.dsa450-redesign-seo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.dsa450-redesign-seo-grid article {
+  padding: 18px;
+  border: 1px solid #e1e9dd;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.dsa450-redesign-seo-grid h3 {
+  margin: 0 0 8px;
+  color: #334d3b;
+  font-size: 14px;
+  font-weight: 750;
+  letter-spacing: -.02em;
+}
+
+.dsa450-redesign-seo-grid a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 12px;
+  color: #55744f;
+  font-size: 11px;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.dsa450-redesign-seo-grid a:hover {
+  color: #31543f;
+  text-decoration: underline;
+}
+
 .dsa450-redesign-source {
   display: inline-flex;
   align-items: center;
@@ -538,6 +612,26 @@
 
 :root[data-theme="red"] .dsa450-public .dsa450-redesign-copy h1 em {
   color: #6f8e5e;
+}
+
+:root[data-theme="red"] .dsa450-public .dsa450-redesign-seo {
+  border-color: #39483f;
+  background: #18231d;
+}
+
+:root[data-theme="red"] .dsa450-public .dsa450-redesign-seo-heading h2,
+:root[data-theme="red"] .dsa450-public .dsa450-redesign-seo-grid h3 {
+  color: #edf2e8;
+}
+
+:root[data-theme="red"] .dsa450-public .dsa450-redesign-seo-heading p,
+:root[data-theme="red"] .dsa450-public .dsa450-redesign-seo-grid p {
+  color: #acb9ad;
+}
+
+:root[data-theme="red"] .dsa450-public .dsa450-redesign-seo-grid article {
+  border-color: #39483f;
+  background: #202e27;
 }
 
 :root[data-theme="red"] .dsa450-public {
@@ -814,6 +908,15 @@
   }
 
   .dsa450-redesign-offers {
+    grid-template-columns: 1fr;
+  }
+
+  .dsa450-redesign-seo {
+    margin-top: 44px;
+    padding: 22px 16px;
+  }
+
+  .dsa450-redesign-seo-grid {
     grid-template-columns: 1fr;
   }
 

@@ -283,8 +283,8 @@ export const selfHeadedViews: WorkspaceView[] = [
 
 const viewSeo: Record<WorkspaceView, { title: string; description: string }> = {
   home: {
-    title: "DSA 450 Pattern Sheet · ₹20 UPI — CodexSheet",
-    description: "Preview 50 free classic DSA questions, then unlock all 450 pattern-wise problems for a one-time ₹20 UPI payment.",
+    title: "DSA 450 Practice Sheet: 450 Questions by Pattern",
+    description: "Practice 50 free DSA interview questions, then unlock all 450 pattern-wise problems for ₹20 one-time. Track progress by topic and pattern.",
   },
   dashboard: { title: "Your DSA dashboard — CodexSheet", description: "Track streaks, weak patterns and the next problem worth your time." },
   progress: { title: "Your Supabase progress — CodexSheet", description: "Track solved DSA problems, active patterns, and synced learning progress." },
@@ -297,8 +297,8 @@ const viewSeo: Record<WorkspaceView, { title: string; description: string }> = {
     title: "AI-personalized DSA practice sheet — CodexSheet",
     description: "Tell CodexSheet AI your goal, timeline, pace, and weak patterns. Get a focused DSA practice plan built from the curated problem library.",
   },
-  "dsa-450": { title: "DSA 450 Pattern Sheet · ₹20 UPI — CodexSheet", description: "Preview 50 free classic DSA questions, then unlock all 450 pattern-wise problems for a one-time ₹20 UPI payment." },
-  "dsa-450-practice": { title: "DSA 450 pattern-wise practice — CodexSheet", description: "Browse the 50-question free trial or unlock all 450 classic DSA questions by study pattern." },
+  "dsa-450": { title: "DSA 450: 450 Interview Questions by Pattern | CodexSheet", description: "Practice 50 free DSA interview questions, then unlock all 450 pattern-wise problems for a one-time ₹20 payment. Track progress by topic and pattern." },
+  "dsa-450-practice": { title: "DSA 450 Practice: Pattern-Wise Coding Questions | CodexSheet", description: "Browse DSA interview questions by pattern, topic, company and progress. Start with 50 free questions; unlock the complete 450-question sheet for ₹20." },
   patterns: {
     title: "16 DSA patterns, each with a spoken lesson film — CodexSheet",
     description: "Every pattern behind the 250-problem DSA sheet: how to spot it, the code skeleton, an eight-week interview plan, and a lesson film that reads its own captions in eight Indian languages while the real algorithm runs step by step on screen.",
@@ -1621,6 +1621,87 @@ function AppContent() {
     setMeta('meta[name="twitter:description"]', "name", "twitter:description", seo.description);
     const canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (canonical) canonical.href = `${siteOrigin}${path}`;
+
+    const schemaId = "codexsheet-dsa450-route-schema";
+    const existingSchema = document.getElementById(schemaId);
+    if (activeView === "dsa-450" || activeView === "dsa-450-practice") {
+      const isPractice = activeView === "dsa-450-practice";
+      const pageUrl = `${siteOrigin}${path}`;
+      const productUrl = `${siteOrigin}/dsa-450`;
+      const graph: Record<string, unknown>[] = [
+        {
+          "@type": ["Organization", "EducationalOrganization"],
+          "@id": `${siteOrigin}/#organization`,
+          name: "CodexSheet",
+          url: `${siteOrigin}/`,
+          logo: `${siteOrigin}/codexsheet-primary.svg`,
+          areaServed: "IN",
+        },
+        {
+          "@type": "WebSite",
+          "@id": `${siteOrigin}/#website`,
+          url: `${siteOrigin}/`,
+          name: "CodexSheet",
+          inLanguage: "en-IN",
+          publisher: { "@id": `${siteOrigin}/#organization` },
+        },
+        {
+          "@type": "WebPage",
+          "@id": `${pageUrl}#webpage`,
+          url: pageUrl,
+          name: seo.title,
+          description: seo.description,
+          inLanguage: "en-IN",
+          isPartOf: { "@id": `${siteOrigin}/#website` },
+          breadcrumb: { "@id": `${pageUrl}#breadcrumb` },
+          mainEntity: { "@id": `${productUrl}#product` },
+        },
+        {
+          "@type": "BreadcrumbList",
+          "@id": `${pageUrl}#breadcrumb`,
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: siteOrigin },
+            { "@type": "ListItem", position: 2, name: "DSA 450 Practice Sheet", item: productUrl },
+            ...(isPractice ? [{ "@type": "ListItem", position: 3, name: "Practice", item: pageUrl }] : []),
+          ],
+        },
+      ];
+      if (!isPractice) {
+        graph.push({
+          "@type": "Product",
+          "@id": `${productUrl}#product`,
+          name: "CodexSheet DSA 450 Pattern-Wise Practice Sheet",
+          description: "A 450-question DSA practice sheet organized by interview pattern and topic. Preview 50 questions for free; unlock the full sheet with a one-time payment.",
+          category: "Online DSA interview practice",
+          brand: { "@type": "Brand", name: "CodexSheet" },
+          url: productUrl,
+          offers: {
+            "@type": "Offer",
+            priceCurrency: "INR",
+            price: "20",
+            availability: "https://schema.org/InStock",
+            url: productUrl,
+          },
+        });
+      } else {
+        graph[0].mainEntity = {
+          "@type": "CollectionPage",
+          name: "DSA 450 Pattern-Wise Practice Questions",
+          url: pageUrl,
+          isPartOf: { "@id": `${productUrl}#product` },
+        };
+      }
+      document.querySelectorAll<HTMLScriptElement>('script[type="application/ld+json"]').forEach((script) => {
+        if (script.id !== schemaId) script.remove();
+      });
+      const schema = existingSchema ?? document.createElement("script");
+      schema.id = schemaId;
+      schema.type = "application/ld+json";
+      schema.textContent = JSON.stringify({ "@context": "https://schema.org", "@graph": graph });
+      if (!schema.parentNode) document.head.appendChild(schema);
+    } else {
+      existingSchema?.remove();
+    }
   }, [activeView]);
 
   const tr = useT();

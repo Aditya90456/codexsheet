@@ -19,7 +19,7 @@ export default function Dsa450ProductPage({
     <main className="dsa450-redesign">
       <section className="dsa450-redesign-hero">
         <div className="dsa450-redesign-copy">
-          <span className="dsa450-redesign-kicker"><i /> 450 QUESTIONS · 26 PATTERNS</span>
+          <span className="dsa450-redesign-kicker"><i /> {dsa450Problems.length} QUESTIONS · {patternCount} PATTERNS</span>
           <h1>Master DSA,<br /><em>one pattern at a time.</em></h1>
           <p>Stop collecting random problems. Follow a clear pattern-wise path, practise the 450 classic questions, and build the instinct interviews reward.</p>
 
@@ -90,6 +90,29 @@ export default function Dsa450ProductPage({
           <small>Pattern-wise practice · lifetime access</small>
           <b>{hasFullAccess ? "Open practice" : "Unlock for ₹20"} <ArrowRight size={15} /></b>
         </button>
+      </section>
+
+      <section className="dsa450-redesign-seo" aria-labelledby="dsa450-sheet-details">
+        <div className="dsa450-redesign-seo-heading">
+          <span>DSA INTERVIEW PRACTICE</span>
+          <h2 id="dsa450-sheet-details">A 450-question DSA sheet, organized by pattern</h2>
+          <p>Prepare for coding interviews with a structured list of data structures and algorithms problems. Browse by study pattern or source topic, practise in the browser, and mark questions as you work through them.</p>
+        </div>
+        <div className="dsa450-redesign-seo-grid">
+          <article>
+            <h3>Learn reusable problem-solving patterns</h3>
+            <p>Explore {patternCount} patterns across {dsa450Topics.length} topic groups, including arrays, binary trees, graphs, dynamic programming, greedy algorithms, tries, and bit manipulation.</p>
+          </article>
+          <article>
+            <h3>Try the DSA 450 sheet before unlocking</h3>
+            <p>Start with 50 free practice questions. Unlock the full 450-question sheet for a one-time ₹20 payment with lifetime access.</p>
+            <a href="/dsa-450/practice">Browse the free DSA question preview <ArrowRight size={14} /></a>
+          </article>
+          <article>
+            <h3>Keep your practice moving</h3>
+            <p>Filter questions by pattern, topic, company, or status. Open the built-in JavaScript editor and keep your progress in this browser.</p>
+          </article>
+        </div>
       </section>
 
       <a className="dsa450-redesign-source" href={dsa450Source} target="_blank" rel="noreferrer">
