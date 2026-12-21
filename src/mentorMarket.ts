@@ -487,3 +487,11 @@ export async function requeueLetters(): Promise<{ ok: boolean; count: number; re
   if (error) return { ok: false, count: 0, reason: error.message };
   return { ok: true, count: Number(data ?? 0) };
 }
+
+/** Queue one feedback request per distinct registered email address. */
+export async function queueFeedbackBroadcast(): Promise<{ ok: boolean; count: number; reason?: string }> {
+  if (!supabase) return { ok: false, count: 0, reason: "Supabase is not configured." };
+  const { data, error } = await supabase.rpc("mentor_queue_feedback_broadcast");
+  if (error) return { ok: false, count: 0, reason: error.message };
+  return { ok: true, count: Number(data ?? 0) };
+}

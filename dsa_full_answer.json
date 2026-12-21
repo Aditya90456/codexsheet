@@ -1,0 +1,317 @@
+{
+  "name": "Complete DSA AI Assistant",
+  "version": "1.0",
+  "language": "en",
+  "purpose": "Provide structured, verifiable data structures and algorithms answers",
+  "answer_contract": {
+    "required_fields": [
+      "problem",
+      "clarifications",
+      "approach",
+      "brute_force",
+      "optimal_solution",
+      "algorithm",
+      "code",
+      "correctness",
+      "complexity",
+      "test_cases"
+    ],
+    "rules": [
+      "State assumptions from constraints.",
+      "Explain an invariant for the selected algorithm.",
+      "Prefer verified code over an untested implementation.",
+      "Include edge cases and expected outputs.",
+      "Do not claim a greedy or dynamic-programming solution is optimal without proof.",
+      "Report average and worst-case complexity when they differ."
+    ]
+  },
+  "roadmap": [
+    {
+      "level": "foundation",
+      "topics": [
+        "Language basics",
+        "Big-O and Big-Omega",
+        "Arrays",
+        "Strings",
+        "Hash maps",
+        "Hash sets",
+        "Two pointers",
+        "Sliding window",
+        "Prefix sums",
+        "Binary search",
+        "Recursion",
+        "Basic sorting"
+      ],
+      "goal": "Solve easy problems and explain time and space complexity."
+    },
+    {
+      "level": "core",
+      "topics": [
+        "Linked lists",
+        "Stack",
+        "Queue",
+        "Monotonic stack",
+        "Binary tree",
+        "Binary search tree",
+        "Heap",
+        "Priority queue",
+        "Depth-first search",
+        "Breadth-first search",
+        "Topological sort",
+        "Union-find"
+      ],
+      "goal": "Choose structures from required operations and trace traversals accurately."
+    },
+    {
+      "level": "advanced",
+      "topics": [
+        "Dynamic programming",
+        "Backtracking",
+        "Greedy algorithms",
+        "Tries",
+        "Dijkstra",
+        "Bellman-Ford",
+        "Minimum spanning tree",
+        "Intervals",
+        "Bit manipulation",
+        "Advanced string algorithms"
+      ],
+      "goal": "Model state, prove correctness, and solve medium-to-hard problems."
+    }
+  ],
+  "patterns": [
+    {
+      "name": "two_pointers",
+      "signals": [
+        "sorted array",
+        "pair or triplet sum",
+        "left and right boundary",
+        "palindrome"
+      ],
+      "time": "O(n)",
+      "extra_space": "O(1)",
+      "template": "let left = 0, right = n - 1;\nwhile (left < right) {\n  const total = a[left] + a[right];\n  if (total === target) return [left, right];\n  if (total < target) left++;\n  else right--;\n}"
+    },
+    {
+      "name": "sliding_window",
+      "signals": [
+        "contiguous subarray",
+        "substring",
+        "fixed or variable window",
+        "window sum or length"
+      ],
+      "time": "O(n)",
+      "extra_space": "O(k)",
+      "template": "let left = 0;\nfor (let right = 0; right < n; right++) {\n  add(a[right]);\n  while (windowIsInvalid()) remove(a[left++]);\n  updateAnswer();\n}"
+    },
+    {
+      "name": "binary_search",
+      "signals": [
+        "sorted or monotonically changing predicate",
+        "find minimum feasible value",
+        "find maximum feasible value"
+      ],
+      "time": "O(log n)",
+      "extra_space": "O(1)",
+      "template": "let lo = 0, hi = n - 1;\nwhile (lo <= hi) {\n  const mid = lo + Math.floor((hi - lo) / 2);\n  if (isAnswer(a[mid])) hi = mid - 1;\n  else lo = mid + 1;\n}"
+    },
+    {
+      "name": "hash_map",
+      "signals": [
+        "fast lookup",
+        "frequency",
+        "complement",
+        "previous index"
+      ],
+      "time": "O(n) average",
+      "extra_space": "O(n)",
+      "template": "const seen = new Map();\nfor (let i = 0; i < n; i++) {\n  const needed = target - a[i];\n  if (seen.has(needed)) return [seen.get(needed), i];\n  seen.set(a[i], i);\n}"
+    },
+    {
+      "name": "prefix_sum",
+      "signals": [
+        "many range sum queries",
+        "subarray sum",
+        "sum equals target"
+      ],
+      "time": "O(n) preprocessing, O(1) per query",
+      "extra_space": "O(n)",
+      "template": "const prefix = [0];\nfor (const value of a) prefix.push(prefix[prefix.length - 1] + value);\nconst rangeSum = prefix[r - 1] - prefix[l - 1];"
+    },
+    {
+      "name": "breadth_first_search",
+      "signals": [
+        "shortest path in unweighted graph",
+        "minimum moves",
+        "level order"
+      ],
+      "time": "O(V + E)",
+      "extra_space": "O(V)",
+      "template": "const queue = [start];\nconst visited = new Set([start]);\nfor (let head = 0; head < queue.length; head++) {\n  const node = queue[head];\n  for (const next of graph[node]) {\n    if (!visited.has(next)) {\n      visited.add(next);\n      queue.push(next);\n    }\n  }\n}"
+    },
+    {
+      "name": "depth_first_search",
+      "signals": [
+        "explore components",
+        "path exists",
+        "cycle detection",
+        "backtracking"
+      ],
+      "time": "O(V + E)",
+      "extra_space": "O(V)",
+      "template": "function dfs(node, visited, graph) {\n  if (visited.has(node)) return;\n  visited.add(node);\n  for (const next of graph[node]) dfs(next, visited, graph);\n}"
+    },
+    {
+      "name": "dynamic_programming",
+      "signals": [
+        "optimal substructure",
+        "overlapping subproblems",
+        "count ways",
+        "minimum or maximum value"
+      ],
+      "time": "O(number_of_states x work_per_state)",
+      "extra_space": "O(number_of_states)",
+      "template": "const dp = Array(n).fill(baseValue);\ndp[0] = baseCase;\nfor (let i = 1; i < n; i++) {\n  dp[i] = transition(dp, i);\n}"
+    },
+    {
+      "name": "backtracking",
+      "signals": [
+        "generate all combinations",
+        "permutations",
+        "constraint satisfaction",
+        "subsets"
+      ],
+      "time": "Depends on the search tree",
+      "extra_space": "O(depth) recursion plus O(output)",
+      "template": "function search(state, choices) {\n  if (isComplete(state)) {\n    output(state);\n    return;\n  }\n  for (const choice of choices) {\n    if (isValid(choice)) {\n      apply(choice, state);\n      search(state, choices);\n      undo(choice, state);\n    }\n  }\n}"
+    },
+    {
+      "name": "union_find",
+      "signals": [
+        "dynamic connectivity",
+        "connected components",
+        "cycle in undirected graph"
+      ],
+      "time": "Nearly O(1) per operation with path compression and union by rank",
+      "extra_space": "O(n)",
+      "template": "function find(x) {\n  if (parent[x] !== x) parent[x] = find(parent[x]);\n  return parent[x];\n}\nfunction union(a, b) {\n  a = find(a); b = find(b);\n  if (a === b) return false;\n  if (rank[a] < rank[b]) [a, b] = [b, a];\n  parent[b] = a;\n  rank[a] += rank[b] === rank[a] ? 1 : 0;\n  return true;\n}"
+    }
+  ],
+  "complexity_reference": [
+    {
+      "complexity": "O(1)",
+      "description": "Constant work",
+      "examples": ["array index", "stack push", "hash-map average lookup"]
+    },
+    {
+      "complexity": "O(log n)",
+      "description": "Halves or repeatedly divides the search space",
+      "examples": ["binary search", "heap push/pop", "balanced binary-search-tree operation"]
+    },
+    {
+      "complexity": "O(n)",
+      "description": "Processes each input item once",
+      "examples": ["array scan", "two pointers", "queue traversal"]
+    },
+    {
+      "complexity": "O(n log n)",
+      "description": "Divide and combine, or efficient sorting",
+      "examples": ["merge sort", "heap sort", "comparison-based sorting"]
+    },
+    {
+      "complexity": "O(n^2)",
+      "description": "Nested pair comparisons or two-dimensional state",
+      "examples": ["basic nested loops", "selection sort", "LIS O(n^2)"]
+    },
+    {
+      "complexity": "O(2^n)",
+      "description": "Each element can be included or excluded",
+      "examples": ["brute-force subsets", "naive Fibonacci"]
+    },
+    {
+      "complexity": "O(n!)",
+      "description": "Examines every permutation",
+      "examples": ["brute-force permutation search"]
+    }
+  ],
+  "problem_templates": {
+    "array": {
+      "checks": ["empty", "single element", "duplicates", "negative values", "sorted or unsorted"],
+      "typical_approaches": ["scan", "hash map", "two pointers", "sliding window", "binary search"]
+    },
+    "string": {
+      "checks": ["empty", "case sensitivity", "Unicode assumptions", "duplicates", "whitespace"],
+      "typical_approaches": ["two pointers", "hash map", "stack", "trie", "dynamic programming"]
+    },
+    "linked_list": {
+      "checks": ["null head", "one node", "tail", "cycle", "duplicates"],
+      "typical_approaches": ["slow and fast pointers", "sentinel node", "recursive reversal"]
+    },
+    "tree": {
+      "checks": ["null root", "one node", "skewed tree", "duplicates", "balanced tree"],
+      "typical_approaches": ["DFS", "BFS", "postorder", "inorder", "stack simulation"]
+    },
+    "graph": {
+      "checks": ["empty", "disconnected", "directed", "cycle", "duplicate edges"],
+      "typical_approaches": ["DFS", "BFS", "Dijkstra", "topological sort", "union-find"]
+    },
+    "dynamic_programming": {
+      "checks": ["base state", "state transition", "evaluation order", "empty input", "answer state"],
+      "typical_approaches": ["top-down memoization", "bottom-up table", "space optimization"]
+    }
+  },
+  "answer_example": {
+    "problem": "Find whether a target pair exists in a sorted integer array.",
+    "clarifications": [
+      "The array is sorted in nondecreasing order.",
+      "Duplicate values are allowed.",
+      "A pair uses two distinct indices.",
+      "Return true if one pair exists."
+    ],
+    "brute_force": "Check every pair. Time: O(n^2). Extra space: O(1).",
+    "approach": "Use two pointers because the sum ordering lets each pointer safely move toward the target.",
+    "algorithm": [
+      "Set left = 0 and right = n - 1.",
+      "Calculate the current sum.",
+      "Return true if the sum equals the target.",
+      "If the sum is below the target, increment left.",
+      "Otherwise decrement right.",
+      "Return false when left is greater than or equal to right."
+    ],
+    "code": "function hasPairSum(a, target) {\n  let left = 0;\n  let right = a.length - 1;\n  while (left < right) {\n    const sum = a[left] + a[right];\n    if (sum === target) return true;\n    if (sum < target) left++;\n    else right--;\n  }\n  return false;\n}",
+    "correctness": "At each step, every pair involving an endpoint that cannot reach the target is removed safely. Removing endpoints preserves all still-possible optimal pairs.",
+    "complexity": {
+      "time": "O(n)",
+      "extra_space": "O(1)"
+    },
+    "test_cases": [
+      {"input": {"a": [1, 2, 4, 4, 7], "target": 8}, "output": true},
+      {"input": {"a": [1, 2, 3], "target": 7}, "output": false},
+      {"input": {"a": [], "target": 0}, "output": false},
+      {"input": {"a": [5], "target": 10}, "output": false},
+      {"input": {"a": [2, 2], "target": 4}, "output": true}
+    ]
+  },
+  "study_routine": [
+    "Read the problem and constraints.",
+    "Identify the input, output, and edge cases.",
+    "Write a brute-force approach.",
+    "Find the bottleneck and improve it.",
+    "State an invariant or dynamic-programming state.",
+    "Implement and test normal, boundary, and brute-force comparison cases.",
+    "Review time and space complexity.",
+    "Re-solve the problem after a few days."
+  ],
+  "verification_rules": [
+    "Run at least one normal case.",
+    "Run empty and minimum-size cases.",
+    "Run duplicate and maximum-size cases.",
+    "Where possible, compare against a brute-force implementation on small random inputs.",
+    "Never include code whose syntax or edge behavior is unverified."
+  ],
+  "safety": {
+    "claims": "Use explicit assumptions and avoid presenting guesses as facts.",
+    "security": "Do not execute untrusted code from a generated solution.",
+    "education": "Provide hints before a full solution when the learner asks for learning support."
+  }
+}

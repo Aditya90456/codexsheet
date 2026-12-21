@@ -12,6 +12,7 @@ import {
   QrCode,
   Plus,
   RefreshCw,
+  Send,
   ShieldCheck,
   Store,
   Trash2,
@@ -34,6 +35,7 @@ import {
   marketReference,
   marketStatusBadge,
   qrImageUrl,
+  queueFeedbackBroadcast,
   requeueLetters,
   reviewMentorApplication,
   rupees,
@@ -136,7 +138,7 @@ export default function MentorStudio({ userId = null, userName = "", userEmail =
   const [applications, setApplications] = useState<MentorProfile[]>([]);
   const [stories, setStories] = useState<ExperienceRow[]>([]);
   const [letters, setLetters] = useState<FailedLetter[]>([]);
-  const [busy, setBusy] = useState<"save" | "product" | "sale" | "review" | "delete" | "letter" | null>(null);
+  const [busy, setBusy] = useState<"save" | "product" | "sale" | "review" | "delete" | "letter" | "broadcast" | null>(null);
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const [saleNotes, setSaleNotes] = useState<Record<string, string>>({});
@@ -311,6 +313,18 @@ export default function MentorStudio({ userId = null, userName = "", userEmail =
     void refresh();
   }
 
+  async function sendFeedbackBroadcast() {
+    setBusy("broadcast");
+    const result = await queueFeedbackBroadcast();
+    setBusy(null);
+    setNotice(result.ok
+      ? { ok: true, text: result.count > 0
+        ? `${result.count} feedback request${result.count === 1 ? "" : "s"} queued for registered users. The mail scheduler will send them.`
+        : "No new feedback emails were queued. Every registered address has already received this request." }
+      : { ok: false, text: result.reason ?? "The feedback broadcast could not be queued." });
+    void refresh();
+  }
+
   // Publishing is the only move a mentor has on someone else's story: the words
   // belong to the candidate and the DB trigger refuses every other edit.
   async function publishStory(id: number, visible: boolean) {
@@ -389,6 +403,16 @@ export default function MentorStudio({ userId = null, userName = "", userEmail =
               ))}
             </ul>
           )}
+        </section>
+      )}
+
+      {account?.platform_mentor && (
+        <section className="mkt-panel" aria-label="Feedback email broadcast">
+          <h2><Send size={16} /> Ask users for feedback</h2>
+          <p className="mkt-small">Queue one feedback-request email for each distinct registered email address. Re-running this action skips addresses that already have a feedback-request email in the outbox.</p>
+          <button type="button" className="mkt-primary" onClick={() => void sendFeedbackBroadcast()} disabled={busy === "broadcast"}>
+            {busy === "broadcast" ? <LoaderCircle size={15} className="mkt-spin" /> : <Send size={15} />} Queue feedback emails
+          </button>
         </section>
       )}
 

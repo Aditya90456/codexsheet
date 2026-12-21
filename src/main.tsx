@@ -25,6 +25,7 @@ import "./progress-dashboard.css";
 import "./tribute-page.css";
 import "./dsa-ai-roadmap.css";
 import "./ai-builder.css";
+import "./ai-training.css";
 import "./pattern-wise-sheet.css";
 import "./full-app-ui.css";
 import "./nav-redesign.css";
