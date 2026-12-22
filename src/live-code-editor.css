@@ -15,12 +15,18 @@
 .live-code-workbench{display:grid;grid-template-columns:minmax(340px,1fr) minmax(360px,.92fr);height:calc(100% - 74px);overflow:hidden;border:1px solid #27342a;border-radius:0 0 14px 14px;background:#101510;box-shadow:0 18px 50px #2835271f}
 .live-code-pane{position:relative;display:grid;grid-template-rows:48px 32px minmax(0,1fr) 27px;min-width:0;border-right:1px solid #303c31}
 .live-code-files{display:flex;align-items:flex-end;padding:0 10px;border-bottom:1px solid #29362b;background:#181f19}
+.live-code-files{overflow-x:auto;white-space:nowrap}
+.live-code-files .live-code-folder-entry{display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 9px;color:#879984;font:9px "DM Mono",monospace}
+.live-code-files .live-code-add-file{display:inline-flex;align-items:center;gap:5px;height:30px;margin:0 3px 4px;padding:0 8px;border:1px solid #334234;border-radius:6px;color:#aab9a5;background:#202a21;font-size:9px;cursor:pointer}
+.live-code-files .live-code-add-file:hover{border-color:#8aa47a;color:#e5f0dc}
 .live-code-files button{position:relative;height:38px;padding:0 12px;border:0;border-right:1px solid #2a352b;color:#9da99a;background:transparent;font-size:10px;font-weight:700;cursor:pointer}
 .live-code-files button.active{height:39px;color:#e5eee1;background:#101510}
 .live-code-files button.active::after{content:"";position:absolute;right:9px;bottom:-1px;left:9px;height:2px;background:#b6cf9d}
 .file-dot{display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;background:#e67f7f}.file-dot.css{background:#78aee8}.file-dot.javascript{background:#e7c96e}
 .live-code-editor-label{display:flex;align-items:center;justify-content:space-between;padding:0 12px;border-bottom:1px solid #263029;color:#b5c1b1;background:#131914;font:9px "DM Mono",monospace}
 .live-code-editor-label small{color:#6f8070}
+.live-code-editor-label button{display:grid;place-items:center;width:25px;height:25px;margin-left:auto;border:1px solid #303c31;border-radius:6px;color:#aebba9;background:#1b241d;cursor:pointer}
+.live-code-editor-label button:hover{border-color:#8aa47a;color:#e5f0dc}
 .live-code-status{display:flex;align-items:center;justify-content:flex-end;gap:18px;padding:0 10px;border-top:1px solid #29362b;color:#829083;background:#172019;font:8px "DM Mono",monospace}
 .live-code-status span:first-child{display:flex;align-items:center;gap:6px;margin-right:auto}.live-code-status i{width:6px;height:6px;border-radius:50%;background:#94b87b}
 .live-code-preview-pane{display:grid;grid-template-rows:48px minmax(260px,1fr) 145px;min-width:0;background:#eef2ea}
@@ -61,6 +67,23 @@
 .live-code-template-list p{margin:0;color:#95a294;font-size:10px;line-height:1.5}
 .live-code-template-list article>button{flex:none;padding:9px 11px;border:1px solid #a9c891;border-radius:7px;color:#263722;background:#c1dba8;font-size:10px;font-weight:800}
 .live-code-template-empty{padding:18px;text-align:center;color:#95a294;font-size:12px}
+.live-code-cli-dialog>p{margin:0;color:#a5b2a0;font-size:12px;line-height:1.65}
+.live-code-cli-list{display:grid;gap:7px}
+.live-code-cli-list button{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 12px;border:1px solid #303d32;border-radius:8px;color:#c1d0ba;background:#111814;text-align:left;cursor:pointer}
+.live-code-cli-list button:hover{border-color:#8aa47a}
+.live-code-cli-list code{font:11px "DM Mono",monospace}
+.live-code-cli-list span{color:#9db98a;font-size:9px;font-weight:800}
+.live-code-cli-dialog>a{color:#b9d5a3;font-size:11px;text-decoration:none}
+.live-code-project-dialog{grid-template-rows:auto auto auto auto}
+.live-code-project-name{display:grid;gap:7px;color:#b9c9b3;font-size:10px;font-weight:700}
+.live-code-project-name input{height:42px;padding:0 11px;border:1px solid #39483b;border-radius:9px;outline:0;color:#e2eadf;background:#111814;font:12px "DM Mono",monospace}
+.live-code-project-dialog>p{margin:0;color:#95a294;font-size:10px;line-height:1.5}
+.live-code-project-dialog>footer{display:flex;justify-content:flex-end;gap:8px}
+.live-code-project-dialog>footer button{padding:9px 12px;border:1px solid #39483b;border-radius:8px;color:#bac8b4;background:#202a21;font-size:10px;font-weight:750;cursor:pointer}
+.live-code-project-dialog>footer button[type="submit"]{border-color:#a9c891;color:#263722;background:#c1dba8}
+.live-code-workbench.editor-expanded{position:fixed;z-index:1500;inset:0;display:block;width:100vw;height:100dvh;min-height:0;border:0;border-radius:0;box-shadow:none}
+.live-code-workbench.editor-expanded .live-code-pane{width:100%;height:100%;grid-template-rows:48px 34px minmax(0,1fr) 27px;border:0}
+.live-code-workbench.editor-expanded .live-code-preview-pane{display:none}
 @media(max-width:900px){
   .live-code-editor{height:auto;min-height:calc(100vh - 64px);padding:10px}
   .live-code-header{height:auto;min-height:74px;gap:12px}
@@ -111,4 +134,397 @@
   .live-code-template-dialog>header h2{font-size:19px}
   .live-code-template-list article{align-items:flex-start;padding:12px}
   .live-code-template-list article>button{align-self:center}
+}
+
+/* VS Code inspired workbench */
+.code-editor-public {
+  min-height: 100dvh;
+  color: #cccccc;
+  background: #1e1e1e;
+}
+.live-code-editor {
+  display: grid;
+  grid-template-rows: 54px minmax(0,1fr);
+  height: 100dvh;
+  min-height: 560px;
+  padding: 0;
+  color: #cccccc;
+  background: #1e1e1e;
+}
+.live-code-header {
+  height: 54px;
+  min-height: 54px;
+  padding: 0 16px;
+  border: 0;
+  border-bottom: 1px solid #303030;
+  border-radius: 0;
+  background: #181818;
+}
+.live-code-brand { gap: 10px; }
+.live-code-brand > span {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 7px;
+  color: #fff;
+  background: #007acc;
+}
+.live-code-brand small { color: #858585; font-size: 8px; }
+.live-code-brand h1 { color: #e4e4e4; font-size: 14px; letter-spacing: 0; }
+.live-code-actions { gap: 6px; }
+.live-code-actions button {
+  height: 30px;
+  padding: 0 9px;
+  border-color: #3c3c3c;
+  border-radius: 4px;
+  color: #cccccc;
+  background: #252526;
+  font-size: 10px;
+}
+.live-code-actions button:hover { border-color: #555; color: #fff; background: #2a2d2e; }
+.live-code-actions .live-code-run,
+.live-code-actions .live-code-run:hover {
+  border-color: #1177bb;
+  color: #fff;
+  background: #0e639c;
+}
+.live-code-actions kbd { color: #d6eaff; background: #164f73; }
+.live-code-saved { color: #9da3a8; }
+.live-code-workbench {
+  grid-template-columns: minmax(0,1.08fr) minmax(360px,.92fr);
+  height: auto;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  background: #1e1e1e;
+  box-shadow: none;
+}
+.live-code-pane { border-color: #303030; }
+.live-code-files {
+  align-items: stretch;
+  padding: 0;
+  border-color: #303030;
+  background: #181818;
+}
+.live-code-files .live-code-folder-entry { color: #8b8b8b; }
+.live-code-files button {
+  height: 42px;
+  padding: 0 14px;
+  border-right: 1px solid #303030;
+  color: #969696;
+  background: #2d2d2d;
+  font-size: 11px;
+  font-weight: 500;
+}
+.live-code-files button.active {
+  height: 42px;
+  color: #fff;
+  background: #1e1e1e;
+}
+.live-code-files button.active::after { right: 0; left: 0; height: 2px; background: #007acc; }
+.live-code-files .live-code-add-file {
+  height: 28px;
+  align-self: center;
+  border-color: transparent;
+  color: #a8a8a8;
+  background: transparent;
+}
+.live-code-files .live-code-add-file:hover { border-color: #454545; color: #fff; background: #2a2d2e; }
+.file-dot { background: #e37979; }
+.file-dot.css { background: #519aba; }
+.file-dot.javascript { background: #dbc56b; }
+.live-code-editor-label {
+  border-color: #303030;
+  color: #c5c5c5;
+  background: #1e1e1e;
+}
+.live-code-editor-label small { color: #858585; }
+.live-code-editor-label button { border-color: #3c3c3c; color: #b5b5b5; background: #252526; }
+.live-code-editor-label button:hover { border-color: #555; color: #fff; }
+.live-code-status {
+  border-color: #303030;
+  color: #aeb6bd;
+  background: #007acc;
+}
+.live-code-status i { background: #b7e3ff; }
+.live-code-preview-pane { background: #1e1e1e; }
+.live-code-preview-header {
+  border-color: #303030;
+  color: #cccccc;
+  background: #181818;
+}
+.live-code-preview-header button { border-color: #3c3c3c; color: #aaa; background: #252526; }
+.live-code-preview-header button.active { border-color: #1177bb; color: #fff; background: #094771; }
+.live-code-preview-stage { background: #252526; }
+.live-code-frame { border-color: #3c3c3c; border-radius: 2px; box-shadow: 0 8px 24px #0005; }
+.live-code-console { border-color: #303030; color: #cccccc; background: #181818; }
+.live-code-console header { border-color: #303030; color: #aaa; background: #181818; }
+.live-code-console header button { color: #9da3a8; }
+.live-code-console > div > p { color: #858585; }
+.live-code-console > div > div { border-color: #2d2d2d; }
+.live-code-console b { color: #4fc1ff; }
+.live-code-console .info b { color: #75beff; }
+.live-code-console .warn b { color: #cca700; }
+.live-code-console .error b { color: #f48771; }
+@media(max-width:900px) {
+  .live-code-editor { height: auto; min-height: calc(100dvh - 62px); grid-template-rows: auto minmax(0,1fr); padding: 0; }
+  .live-code-header { min-height: 54px; gap: 8px; padding: 0 12px; }
+  .live-code-workbench { grid-template-columns: 1fr; height: auto; min-height: 760px; }
+  .live-code-pane { height: 430px; border-bottom: 1px solid #303030; }
+  .live-code-preview-pane { height: 430px; }
+}
+@media(max-width:620px) {
+  .live-code-editor { height: calc(100svh - 62px); min-height: 0; grid-template-rows: 58px minmax(0,1fr); padding: 0; background: #1e1e1e; }
+  .live-code-header { min-height: 58px; padding: 0 10px; border-color: #303030; }
+  .live-code-brand h1 { font-size: 13px; }
+  .live-code-brand small { font-size: 7px; }
+  .live-code-workbench { height: calc(100% - 62px); min-height: 0; border: 0; }
+  .live-code-pane { height: 100%; border: 0; }
+  .live-code-files { padding: 0 4px; }
+  .live-code-files button, .live-code-files button.active { height: 48px; }
+  .live-code-status { background: #007acc; }
+  .live-code-preview-pane { height: 100%; background: #1e1e1e; }
+  .live-code-preview-stage { background: #252526; }
+  .live-code-console { background: #181818; }
+  .live-code-mobile-tabs { border-color: #303030; background: #181818; }
+  .live-code-mobile-tabs button { color: #9da3a8; }
+  .live-code-mobile-tabs button.active { color: #fff; background: #094771; }
+  .live-code-mobile-tabs .live-code-mobile-run { color: #fff; background: #0e639c; }
+}
+
+/* File tabs use filenames and a clear active state. */
+.live-code-files {
+  align-items: stretch;
+  gap: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #555 #181818;
+}
+.live-code-files button,
+.live-code-files button.active {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  min-width: 108px;
+  padding: 0 14px;
+  border: 0;
+  border-right: 1px solid #303030;
+  color: #a5a5a5;
+  background: #252526;
+  font-size: 11px;
+  font-weight: 450;
+  text-align: left;
+}
+.live-code-files button.active {
+  color: #f1f1f1;
+  background: #1e1e1e;
+}
+.live-code-files button.active::after {
+  top: 0;
+  right: 0;
+  bottom: auto;
+  left: 0;
+  width: auto;
+  height: 2px;
+  background: #007acc;
+}
+.live-code-files button:hover:not(.active) { color: #e0e0e0; background: #2a2d2e; }
+.file-dot {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 14px;
+  height: 15px;
+  margin: 0;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  background: transparent;
+  font: 700 7px/1 "Segoe UI", sans-serif;
+}
+.file-dot::after { content: "TXT"; }
+.file-dot.html { color: #e37979; }
+.file-dot.html::after { content: "H"; }
+.file-dot.css { color: #75beff; }
+.file-dot.css::after { content: "C"; }
+.file-dot.javascript { color: #dbc56b; }
+.file-dot.javascript::after { content: "JS"; font-size: 6px; }
+.file-dot.tsx, .file-dot.ts { color: #4fc1ff; }
+.file-dot.tsx::after, .file-dot.ts::after { content: "TS"; font-size: 6px; }
+.file-dot.jsx { color: #c586c0; }
+.file-dot.jsx::after { content: "JS"; font-size: 6px; }
+.live-code-files .live-code-folder-entry {
+  flex: 0 0 auto;
+  align-self: center;
+  height: auto;
+  margin-left: 8px;
+  padding: 0 8px;
+  border-left: 1px solid #3a3a3a;
+  color: #858585;
+  font: 10px "DM Mono", monospace;
+}
+.live-code-files .live-code-add-file { flex: 0 0 auto; min-width: auto; }
+@media(max-width:620px) {
+  .live-code-files button,
+  .live-code-files button.active { min-width: 104px; height: 48px; }
+}
+
+/* Explorer and editor tabs are separate, like a desktop IDE. */
+.live-code-pane {
+  display: grid;
+  grid-template-columns: 190px minmax(0,1fr);
+  grid-template-rows: minmax(0,1fr);
+  min-height: 0;
+}
+.live-code-explorer {
+  display: grid;
+  grid-template-rows: 36px minmax(0,1fr);
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-right: 1px solid #303030;
+  background: #181818;
+}
+.live-code-explorer-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px 0 14px;
+  color: #bbbbbb;
+  font: 10px "Segoe UI", sans-serif;
+  letter-spacing: .08em;
+}
+.live-code-explorer-heading > div { display: flex; gap: 2px; }
+.live-code-explorer-heading button {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  color: #a5a5a5;
+  background: transparent;
+  cursor: pointer;
+}
+.live-code-explorer-heading button:hover { color: #fff; background: #2a2d2e; }
+.live-code-files {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1px;
+  overflow: auto;
+  padding: 4px 0 10px;
+  border: 0;
+  background: #181818;
+}
+.live-code-files button,
+.live-code-files button.active {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 0;
+  color: #bdbdbd;
+  background: transparent;
+  font-size: 11px;
+  text-align: left;
+}
+.live-code-files button.active { color: #fff; background: #37373d; }
+.live-code-files button:hover:not(.active) { color: #e8e8e8; background: #2a2d2e; }
+.live-code-files button.active::after { display: none; }
+.live-code-files .live-code-folder-entry {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 27px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  color: #a8a8a8;
+  font: 11px "Segoe UI", sans-serif;
+}
+.live-code-files .file-dot { width: 13px; height: 14px; }
+.live-code-files .live-code-add-file { display: none; }
+.live-code-edit-area {
+  display: grid;
+  grid-template-rows: 42px 32px minmax(0,1fr) 27px;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.live-code-tabs {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-bottom: 1px solid #303030;
+  background: #181818;
+  scrollbar-width: thin;
+  scrollbar-color: #555 #181818;
+}
+.live-code-tabs button {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  min-width: 112px;
+  padding: 0 14px;
+  border: 0;
+  border-right: 1px solid #303030;
+  color: #a5a5a5;
+  background: #252526;
+  font-size: 11px;
+  font-weight: 450;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.live-code-tabs button:hover:not(.active) { color: #dedede; background: #2a2d2e; }
+.live-code-tabs button.active { color: #f1f1f1; background: #1e1e1e; }
+.live-code-tabs button.active::after {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 2px;
+  background: #007acc;
+  content: "";
+}
+.live-code-edit-area .live-code-editor-label { min-width: 0; }
+.live-code-console-tabs { display:flex; height:100%; gap:14px; }
+.live-code-preview-pane:has(.live-code-console.terminal-open) { grid-template-rows:48px minmax(220px,1fr) 190px; }
+.live-code-folder-entry { display:flex; align-items:center; gap:7px; min-height:27px; padding:2px 8px 2px 12px; color:#c5c5c5; font:12px "Segoe UI",sans-serif; }
+.live-code-folder-entry > span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.live-code-folder-entry button { display:grid; place-items:center; width:23px; height:23px; padding:0; border:0; color:#999; background:transparent; cursor:pointer; }
+.live-code-folder-entry button:hover { color:#fff; background:#2a2d2e; }
+.live-code-console-tabs button { height:100%; padding:0 2px; border:0; border-bottom:1px solid transparent; color:#999; background:transparent; font:700 8px "DM Mono",monospace; letter-spacing:.1em; cursor:pointer; }
+.live-code-console-tabs button.active { color:#ddd; border-bottom-color:#007acc; }
+.live-code-terminal-body { display:grid; grid-template-rows:minmax(0,1fr) 36px 19px; height:155px; padding:5px 12px 2px; color:#ccc; background:#181818; font:12px/1.55 Consolas,"DM Mono",monospace; }
+.live-code-terminal-output { overflow:auto; }
+.live-code-terminal-output p { margin:2px 0; white-space:pre-wrap; overflow-wrap:anywhere; }
+.live-code-terminal-body form { display:flex; align-items:center; gap:8px; border-top:1px solid #303030; }
+.live-code-terminal-body form span { color:#4fc1ff; }
+.live-code-terminal-body input { flex:1; min-width:0; border:0; outline:0; color:#eee; background:transparent; font:inherit; }
+.live-code-terminal-body form button { padding:2px 8px; border:1px solid #404040; border-radius:3px; color:#ddd; background:#252526; cursor:pointer; font:inherit; }
+.live-code-terminal-body small { color:#858585; font:10px/19px "Segoe UI",sans-serif; }
+@media(max-width:620px) { .live-code-preview-pane:has(.live-code-console.terminal-open) { grid-template-rows:48px minmax(0,1fr); } .live-code-mobile-console .live-code-terminal-body { height:100%; grid-template-rows:minmax(0,1fr) 42px 20px; padding:8px 12px; } }
+@media(max-width:900px) {
+  .live-code-pane { grid-template-columns: 155px minmax(0,1fr); grid-template-rows: minmax(0,1fr); }
+}
+@media(max-width:620px) {
+  .live-code-pane { display: block; height: 100%; }
+  .live-code-explorer { display: none; }
+  .live-code-edit-area { height: 100%; grid-template-rows: 48px 34px minmax(0,1fr) 28px; }
+  .live-code-tabs button { height: 48px; min-width: 104px; }
 }

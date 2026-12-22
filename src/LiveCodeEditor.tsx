@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import type { FormEvent } from "react";
 import Editor, { type OnMount } from "@monaco-editor/react";
-import { Code2, House, LayoutTemplate, Monitor, Play, RotateCcw, Save, Search, Smartphone, Tablet, Trash2, X } from "lucide-react";
+import { Code2, Expand, FilePlus2, FolderPlus, House, LayoutTemplate, Minimize2, Monitor, Play, RotateCcw, Save, Search, Smartphone, Tablet, Terminal, Trash2, X } from "lucide-react";
+import { supabase } from "./lib/supabase";
 
-type FileKind = "html" | "css" | "javascript";
+type FileKind = string;
 type ConsoleEntry = { type: "log" | "info" | "warn" | "error"; text: string };
 
 const defaults: Record<FileKind, string> = {
@@ -59,10 +61,33 @@ button {
   button.style.background = "#f1cb74";
   console.log("Button clicked");
 });`,
+  typescript: `const heading = document.querySelector<HTMLHeadingElement>("h1");
+if (heading) heading.title = "Typed with TypeScript";`,
+  jsx: `function Greeting() {
+  return <h2 className="greeting">Hello from JSX 👋</h2>;
+}
+document.body.appendChild(Greeting());`,
+  tsx: `type CardProps = { title: string; detail: string };
+function Card({ title, detail }: CardProps) {
+  return <article className="demo-card"><h2>{title}</h2><p>{detail}</p></article>;
+}
+document.body.appendChild(<Card title="TSX is ready" detail="Typed components in your browser preview." />);`,
+  express: `import express from "express";
+
+const app = express();
+const port = Number(process.env.PORT ?? 3000);
+
+app.get("/api/hello", (_request, response) => {
+  response.json({ message: "Hello from Express" });
+});
+
+app.listen(port, () => {
+  console.log(\`API server listening on http://localhost:\${port}\`);
+});`,
 };
 
 type TemplateCategory = "Landing page" | "Dashboard" | "Portfolio" | "Form";
-type CodeTemplate = { name: string; category: TemplateCategory; description: string; files: Record<FileKind, string> };
+type CodeTemplate = { name: string; category: TemplateCategory; description: string; files: Partial<Record<FileKind, string>> };
 
 const templates: CodeTemplate[] = [
   {
@@ -136,30 +161,82 @@ const fileMeta: Record<FileKind, { label: string; language: string; extension: s
   html: { label: "HTML", language: "html", extension: "index.html" },
   css: { label: "CSS", language: "css", extension: "styles.css" },
   javascript: { label: "JavaScript", language: "javascript", extension: "script.js" },
+  typescript: { label: "TypeScript", language: "typescript", extension: "script.ts" },
+  jsx: { label: "JSX", language: "javascript", extension: "component.jsx" },
+  tsx: { label: "TSX", language: "typescript", extension: "component.tsx" },
+  express: { label: "Express", language: "typescript", extension: "server.ts" },
 };
 
-export default function LiveCodeEditor({ onNavigateHome }: { onNavigateHome?: () => void }) {
+export default function LiveCodeEditor({ onNavigateHome, userId = null }: { onNavigateHome?: () => void; userId?: string | null }) {
   const [activeFile, setActiveFile] = useState<FileKind>("html");
   const [mobilePanel, setMobilePanel] = useState<"code" | "preview" | "console">("code");
   const [templateBrowserOpen, setTemplateBrowserOpen] = useState(false);
   const [templateCategory, setTemplateCategory] = useState<(typeof templateCategories)[number]>("All");
   const [templateSearch, setTemplateSearch] = useState("");
   const [files, setFiles] = useState<Record<FileKind, string>>(defaults);
+  const [folders, setFolders] = useState<string[]>([]);
+  const [supabaseHelpOpen, setSupabaseHelpOpen] = useState(false);
+  const [projectDialog, setProjectDialog] = useState<"file" | "folder" | null>(null);
+  const [newPath, setNewPath] = useState("");
   const [preview, setPreview] = useState("");
   const [consoleEntries, setConsoleEntries] = useState<ConsoleEntry[]>([]);
   const [previewWidth, setPreviewWidth] = useState<"desktop" | "tablet" | "mobile">("desktop");
+  const [editorExpanded, setEditorExpanded] = useState(false);
   const [saveMessage, setSaveMessage] = useState("Saved locally");
   const [previewKey, setPreviewKey] = useState(0);
+  const [terminalOpen, setTerminalOpen] = useState(false);
+  const [terminalCommand, setTerminalCommand] = useState("");
+  const [terminalRunning, setTerminalRunning] = useState(false);
+  const [terminalLines, setTerminalLines] = useState<string[]>(["Browser terminal · npm command guide", "Try: npm install, npm run dev, npm run build"]);
   const runRef = useRef<() => void>(() => undefined);
+  const openTabsRef = useRef<HTMLElement | null>(null);
+  const cloudReadyRef = useRef(false);
+
+  useEffect(() => {
+    openTabsRef.current?.querySelector<HTMLButtonElement>('[aria-current="page"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [activeFile]);
 
   useEffect(() => {
     try {
       const saved = localStorage.getItem("codexsheet-live-code-editor");
-      if (saved) setFiles(JSON.parse(saved));
+      if (saved) setFiles({ ...defaults, ...JSON.parse(saved) });
+      const savedFolders = localStorage.getItem("codexsheet-live-code-folders");
+      if (savedFolders) setFolders(JSON.parse(savedFolders));
     } catch {
       setSaveMessage("Browser storage unavailable");
     }
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    cloudReadyRef.current = !userId || !supabase;
+    if (!userId || !supabase) return () => { cancelled = true; };
+    void supabase.from("live_code_workspaces").select("files,folders").eq("user_id", userId).maybeSingle().then(({ data, error }) => {
+      if (cancelled) return;
+      if (error) { setSaveMessage("Cloud save unavailable"); cloudReadyRef.current = true; return; }
+      if (data) {
+        const cloudFiles = data.files && typeof data.files === "object" && !Array.isArray(data.files) ? data.files as Record<string, string> : {};
+        const cloudFolders = Array.isArray(data.folders) ? data.folders.filter((path): path is string => typeof path === "string") : [];
+        const merged = { ...defaults, ...cloudFiles };
+        setFiles(merged);
+        setFolders(cloudFolders);
+        try { localStorage.setItem("codexsheet-live-code-editor", JSON.stringify(merged)); localStorage.setItem("codexsheet-live-code-folders", JSON.stringify(cloudFolders)); } catch { /* cloud copy remains available */ }
+      }
+      cloudReadyRef.current = true;
+      setSaveMessage("Synced to Supabase");
+    });
+    return () => { cancelled = true; };
+  }, [userId]);
+
+  useEffect(() => {
+    const client = supabase;
+    if (!userId || !client || !cloudReadyRef.current) return;
+    const timer = window.setTimeout(() => {
+      void client.from("live_code_workspaces").upsert({ user_id: userId, files, folders, updated_at: new Date().toISOString() }, { onConflict: "user_id" })
+        .then(({ error }) => setSaveMessage(error ? "Saved locally · cloud sync failed" : "Saved to Supabase"));
+    }, 900);
+    return () => window.clearTimeout(timer);
+  }, [files, folders, userId]);
 
   const srcDoc = useMemo(() => {
     const consoleBridge = `<script>
@@ -222,15 +299,80 @@ export default function LiveCodeEditor({ onNavigateHome }: { onNavigateHome?: ()
 
   function resetCode() {
     setFiles(defaults);
+    setFolders([]);
     try { localStorage.setItem("codexsheet-live-code-editor", JSON.stringify(defaults)); } catch { /* optional */ }
+    try { localStorage.removeItem("codexsheet-live-code-folders"); } catch { /* optional */ }
     setSaveMessage("Reset complete");
   }
 
   function clearCode() {
-    setFiles({ html: "", css: "", javascript: "" });
+    setFiles({ html: "", css: "", javascript: "", typescript: "", jsx: "", tsx: "", express: "" });
     setConsoleEntries([]);
     setSaveMessage("Files cleared");
   }
+
+  function addProjectFile() {
+    const path = newPath.trim().replace(/^\/+|\/+$/g, "");
+    if (!path || path.endsWith("/") || path.split("/").some((part) => !part || part === "." || part === "..")) return;
+    if (Object.prototype.hasOwnProperty.call(files, path)) { setSaveMessage("That file already exists"); return; }
+    setFiles((current) => {
+      const next = { ...current, [path]: "" };
+      try { localStorage.setItem("codexsheet-live-code-editor", JSON.stringify(next)); } catch { setSaveMessage("Could not save"); }
+      return next;
+    });
+    const parentFolders = path.split("/").slice(0, -1).map((_, index, parts) => parts.slice(0, index + 1).join("/"));
+    setFolders((current) => {
+      const next = [...new Set([...current, ...parentFolders])];
+      try { localStorage.setItem("codexsheet-live-code-folders", JSON.stringify(next)); } catch { /* optional */ }
+      return next;
+    });
+    setActiveFile(path);
+    setMobilePanel("code");
+    setProjectDialog(null);
+  }
+
+  async function runTerminalCommand(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const command = terminalCommand.trim();
+    if (!command || terminalRunning) return;
+    setTerminalRunning(true);
+    setTerminalLines((lines) => [...lines.slice(-18), `› ${command}`, "Running…"]);
+    setTerminalCommand("");
+    try {
+      const response = await fetch("/__codex/terminal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ command }) });
+      const result = await response.json() as { code?: number; output?: string; error?: string };
+      const lines = (result.output || result.error || "Command finished with no output.").replace(/\r/g, "").split("\n");
+      if (result.code !== undefined) lines.push(`Process exited with code ${result.code}.`);
+      setTerminalLines((current) => [...current.slice(0, -1), ...lines].slice(-20));
+    } catch (error) {
+      setTerminalLines((current) => [...current.slice(0, -1), error instanceof Error ? error.message : "Could not reach the local terminal service."]);
+    } finally {
+      setTerminalRunning(false);
+    }
+  }
+
+  function addProjectFolder() {
+    const path = newPath.trim().replace(/^\/+|\/+$/g, "");
+    if (!path || path.split("/").some((part) => !part || part === "." || part === "..")) return;
+    const parentFolders = path.split("/").map((_, index, parts) => parts.slice(0, index + 1).join("/"));
+    setFolders((current) => {
+      const next = [...new Set([...current, ...parentFolders])];
+      try { localStorage.setItem("codexsheet-live-code-folders", JSON.stringify(next)); setSaveMessage("Folder saved locally"); } catch { setSaveMessage("Could not save folder"); }
+      return next;
+    });
+    setProjectDialog(null);
+  }
+
+  const metaFor = (path: string) => {
+    if (fileMeta[path]) return fileMeta[path];
+    const extension = path.split(".").pop()?.toLowerCase() ?? "text";
+    const language = ({ ts: "typescript", tsx: "typescript", js: "javascript", jsx: "javascript", json: "json", html: "html", css: "css", sql: "sql", md: "markdown", py: "python" } as Record<string, string>)[extension] ?? "plaintext";
+    return { label: path.split("/").pop() ?? path, language, extension: path };
+  };
+  const projectEntries = [
+    ...folders.map((path) => ({ path, folder: true })),
+    ...Object.keys(files).map((path) => ({ path, folder: false })),
+  ].sort((a, b) => a.path.localeCompare(b.path) || Number(b.folder) - Number(a.folder));
 
   const visibleTemplates = templates.filter((template) => {
     const matchesCategory = templateCategory === "All" || template.category === templateCategory;
@@ -239,12 +381,13 @@ export default function LiveCodeEditor({ onNavigateHome }: { onNavigateHome?: ()
   });
 
   function applyTemplate(template: CodeTemplate) {
-    setFiles(template.files);
+    const mergedFiles = Object.fromEntries(Object.entries({ ...defaults, ...template.files }).filter((entry): entry is [string, string] => typeof entry[1] === "string"));
+    setFiles(mergedFiles);
     setActiveFile("html");
     setMobilePanel("code");
     setTemplateBrowserOpen(false);
     try {
-      localStorage.setItem("codexsheet-live-code-editor", JSON.stringify(template.files));
+      localStorage.setItem("codexsheet-live-code-editor", JSON.stringify(mergedFiles));
       setSaveMessage(`Loaded ${template.name}`);
     } catch {
       setSaveMessage("Template loaded; could not save");
@@ -264,12 +407,12 @@ export default function LiveCodeEditor({ onNavigateHome }: { onNavigateHome?: ()
         { token: "number", foreground: "bba1d8" },
       ],
       colors: {
-        "editor.background": "#101510",
-        "editor.foreground": "#e2e9de",
-        "editorLineNumber.foreground": "#667267",
-        "editorLineNumber.activeForeground": "#b8c9b1",
-        "editorCursor.foreground": "#bcd49d",
-        "editor.selectionBackground": "#526b4a88",
+        "editor.background": "#1e1e1e",
+        "editor.foreground": "#d4d4d4",
+        "editorLineNumber.foreground": "#858585",
+        "editorLineNumber.activeForeground": "#c6c6c6",
+        "editorCursor.foreground": "#aeafad",
+        "editor.selectionBackground": "#264f78",
         "editor.lineHighlightBackground": "#ffffff08",
       },
     });
@@ -288,47 +431,66 @@ export default function LiveCodeEditor({ onNavigateHome }: { onNavigateHome?: ()
           <span className="live-code-saved"><Save size={13} /> {saveMessage}</span>
           {onNavigateHome && <button type="button" onClick={onNavigateHome} title="Go to home"><House size={14} /> Home</button>}
           <button type="button" className="live-code-template-toggle" onClick={() => setTemplateBrowserOpen(true)} title="Browse starter templates"><LayoutTemplate size={14} /> Templates</button>
+          <button type="button" onClick={() => setSupabaseHelpOpen(true)} title="Supabase CLI commands"><Terminal size={14} /> Supabase CLI</button>
           <button type="button" onClick={resetCode} title="Restore starter code"><RotateCcw size={14} /> Reset</button>
           <button type="button" className="live-code-clear" onClick={clearCode} title="Clear all files"><Trash2 size={14} /> Clear</button>
           <button type="button" className="live-code-run" onClick={runCode}><Play size={15} /> Run <kbd>Ctrl ↵</kbd></button>
         </div>
       </header>
 
-      <div className={`live-code-workbench live-code-mobile-${mobilePanel}`}>
+      <div className={`live-code-workbench live-code-mobile-${mobilePanel}${editorExpanded ? " editor-expanded" : ""}`}>
         <div className="live-code-pane">
-          <nav className="live-code-files" aria-label="Code files">
-            {(Object.keys(fileMeta) as FileKind[]).map((kind) => (
-              <button type="button" key={kind} className={activeFile === kind ? "active" : ""} onClick={() => setActiveFile(kind)}>
-                <i className={`file-dot ${kind}`} /> {fileMeta[kind].label}
+          <aside className="live-code-explorer">
+            <header className="live-code-explorer-heading"><span>EXPLORER</span><div>
+              <button type="button" onClick={() => { setNewPath("src/new-file.tsx"); setProjectDialog("file"); }} title="Create file" aria-label="Create file"><FilePlus2 size={14} /></button>
+              <button type="button" onClick={() => { setNewPath("src/components"); setProjectDialog("folder"); }} title="Create folder" aria-label="Create folder"><FolderPlus size={14} /></button>
+            </div></header>
+            <nav className="live-code-files" aria-label="Project files">
+              {projectEntries.map(({ path, folder }) => folder ? (
+                <span key={`folder:${path}`} className="live-code-folder-entry" title={path}><FolderPlus size={13} /> <span>{path.split("/").pop()}</span><button type="button" title={`Create file in ${path}`} aria-label={`Create file in ${path}`} onClick={() => { setNewPath(`${path}/new-file.tsx`); setProjectDialog("file"); }}><FilePlus2 size={12}/></button></span>
+              ) : (
+                <button type="button" key={path} title={path} className={activeFile === path ? "active" : ""} onClick={() => setActiveFile(path)}>
+                  <i className={`file-dot ${path.split(".").pop()}`} aria-hidden="true" /> {metaFor(path).extension.split("/").pop()}
+                </button>
+              ))}
+            </nav>
+          </aside>
+          <div className="live-code-edit-area">
+            <nav ref={openTabsRef} className="live-code-tabs" aria-label="Open files">
+              {Object.keys(files).map((path) => <button key={path} type="button" className={activeFile === path ? "active" : ""} aria-current={activeFile === path ? "page" : undefined} onClick={() => setActiveFile(path)}>
+                <i className={`file-dot ${path.split(".").pop()}`} aria-hidden="true" />{metaFor(path).extension.split("/").pop()}
+              </button>)}
+            </nav>
+            <div className="live-code-editor-label">
+              <span>{metaFor(activeFile).extension}</span>
+              <small>{metaFor(activeFile).language}</small>
+              <button type="button" onClick={() => setEditorExpanded((expanded) => !expanded)} aria-label={editorExpanded ? "Exit expanded editor" : "Expand editor"} title={editorExpanded ? "Exit expanded editor" : "Expand editor"}>
+                {editorExpanded ? <Minimize2 size={14} /> : <Expand size={14} />}
               </button>
-            ))}
-          </nav>
-          <div className="live-code-editor-label">
-            <span>{fileMeta[activeFile].extension}</span>
-            <small>{fileMeta[activeFile].language}</small>
+            </div>
+            <Editor
+              height="100%"
+              language={metaFor(activeFile).language}
+              value={files[activeFile] ?? ""}
+              onChange={updateFile}
+              onMount={handleMount}
+              theme="codex-live-dark"
+              options={{
+                automaticLayout: true,
+                minimap: { enabled: false },
+                fontFamily: "'DM Mono', Consolas, monospace",
+                fontSize: 13,
+                lineHeight: 22,
+                tabSize: 2,
+                insertSpaces: true,
+                bracketPairColorization: { enabled: true },
+                scrollBeyondLastLine: false,
+                padding: { top: 16, bottom: 16 },
+                wordWrap: "on",
+              }}
+            />
+            <footer className="live-code-status"><span><i /> {activeFile === "express" || activeFile.endsWith("server.ts") ? "Node server · edit only" : ["typescript", "jsx", "tsx"].includes(activeFile) ? "Preview runs JavaScript only" : "Ready"}</span><span>Ln 1, Col 1</span><span>{metaFor(activeFile).language}</span></footer>
           </div>
-          <Editor
-            height="100%"
-            language={fileMeta[activeFile].language}
-            value={files[activeFile]}
-            onChange={updateFile}
-            onMount={handleMount}
-            theme="codex-live-dark"
-            options={{
-              automaticLayout: true,
-              minimap: { enabled: false },
-              fontFamily: "'DM Mono', Consolas, monospace",
-              fontSize: 13,
-              lineHeight: 22,
-              tabSize: 2,
-              insertSpaces: true,
-              bracketPairColorization: { enabled: true },
-              scrollBeyondLastLine: false,
-              padding: { top: 16, bottom: 16 },
-              wordWrap: "on",
-            }}
-          />
-          <footer className="live-code-status"><span><i /> Ready</span><span>Ln 1, Col 1</span><span>{fileMeta[activeFile].language}</span></footer>
         </div>
 
         <div className="live-code-preview-pane">
@@ -349,13 +511,13 @@ export default function LiveCodeEditor({ onNavigateHome }: { onNavigateHome?: ()
               className={`live-code-frame ${previewWidth}`}
             />
           </div>
-          <section className="live-code-console" aria-label="Console">
-            <header><span>CONSOLE</span><button type="button" onClick={() => setConsoleEntries([])}>Clear</button></header>
-            <div>
+          <section className={`live-code-console${terminalOpen ? " terminal-open" : ""}`} aria-label={terminalOpen ? "Terminal" : "Console"}>
+            <header><div className="live-code-console-tabs"><button type="button" className={!terminalOpen ? "active" : ""} onClick={() => setTerminalOpen(false)}>CONSOLE</button><button type="button" className={terminalOpen ? "active" : ""} onClick={() => setTerminalOpen(true)}>TERMINAL</button></div><button type="button" onClick={() => terminalOpen ? setTerminalLines([]) : setConsoleEntries([])}>Clear</button></header>
+            {terminalOpen ? <div className="live-code-terminal-body"><div className="live-code-terminal-output">{terminalLines.map((line, index) => <p key={`${index}-${line}`}>{line}</p>)}</div><form onSubmit={runTerminalCommand}><span>›</span><input value={terminalCommand} onChange={(event) => setTerminalCommand(event.target.value)} aria-label="npm command" placeholder="npm run build" autoComplete="off" disabled={terminalRunning}/><button type="submit" disabled={terminalRunning}>{terminalRunning ? "Running…" : "Run"}</button></form><small>Local npm commands: npm --version · npm install · npm run build</small></div> : <div>
               {consoleEntries.length ? consoleEntries.map((entry, index) => (
                 <div className={entry.type} key={`${index}-${entry.text}`}><b>{entry.type}</b><span>{entry.text}</span></div>
               )) : <p>Console output appears here.</p>}
-            </div>
+            </div>}
           </section>
         </div>
       </div>
@@ -386,6 +548,30 @@ export default function LiveCodeEditor({ onNavigateHome }: { onNavigateHome?: ()
               {!visibleTemplates.length && <p className="live-code-template-empty">No templates match your search.</p>}
             </div>
           </section>
+        </div>
+      )}
+      {supabaseHelpOpen && (
+        <div className="live-code-template-backdrop" onClick={() => setSupabaseHelpOpen(false)}>
+          <section className="live-code-template-dialog live-code-cli-dialog" role="dialog" aria-modal="true" aria-labelledby="live-code-cli-title" onClick={(event) => event.stopPropagation()}>
+            <header><div><small>LOCAL PROJECT TOOLING</small><h2 id="live-code-cli-title">Supabase CLI</h2></div><button type="button" onClick={() => setSupabaseHelpOpen(false)} aria-label="Close Supabase CLI help"><X size={18} /></button></header>
+            <p>Run these commands from your project directory in a terminal with the Supabase CLI installed. The browser editor can save and edit project files, but it cannot run a local CLI process.</p>
+            <div className="live-code-cli-list">
+              {["npx supabase start", "npx supabase migration list --local", "npx supabase migration new add_your_change", "npx supabase db reset"].map((command) => (
+                <button type="button" key={command} onClick={() => void navigator.clipboard?.writeText(command)}><code>{command}</code><span>Copy</span></button>
+              ))}
+            </div>
+            <a href="https://supabase.com/docs/guides/cli" target="_blank" rel="noreferrer">Supabase CLI documentation ↗</a>
+          </section>
+        </div>
+      )}
+      {projectDialog && (
+        <div className="live-code-template-backdrop" onClick={() => setProjectDialog(null)}>
+          <form className="live-code-template-dialog live-code-project-dialog" role="dialog" aria-modal="true" aria-labelledby="live-code-project-title" onClick={(event) => event.stopPropagation()} onSubmit={(event) => { event.preventDefault(); projectDialog === "file" ? addProjectFile() : addProjectFolder(); }}>
+            <header><div><small>PROJECT EXPLORER</small><h2 id="live-code-project-title">Create {projectDialog}</h2></div><button type="button" onClick={() => setProjectDialog(null)} aria-label="Close create dialog"><X size={18} /></button></header>
+            <label className="live-code-project-name">{projectDialog === "file" ? "File path" : "Folder path"}<input autoFocus value={newPath} onChange={(event) => setNewPath(event.target.value)} placeholder={projectDialog === "file" ? "src/components/Card.tsx" : "src/components"} /></label>
+            <p>Use / to create nested folders. Your project is saved in this browser.</p>
+            <footer><button type="button" onClick={() => setProjectDialog(null)}>Cancel</button><button type="submit">Create {projectDialog}</button></footer>
+          </form>
         </div>
       )}
     </section>

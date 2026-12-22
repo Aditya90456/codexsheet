@@ -436,28 +436,36 @@ function AiTopNav({
   return (
     <header className={`ai-topnav${variant === "dashboard" ? " dashboard-topnav" : ""}${mobileOpen ? " menu-open" : ""}`}>
       <button className="ai-topnav-brand" type="button" onClick={() => navigate("home")} aria-label="CodexSheet home">
-        <img src="/codexsheet-primary.svg" alt="CodexSheet" />
+        <img src="/codexsheet-primary-reversed.svg" alt="CodexSheet" />
       </button>
       <button className="ai-topnav-toggle" type="button" aria-expanded={mobileOpen} aria-controls="workspace-main-navigation" aria-label={mobileOpen ? "Close navigation" : "Open navigation"} onClick={() => setMobileOpen((open) => !open)}>
         {mobileOpen ? <X size={20} /> : <Menu size={20} />}
       </button>
       <nav className="ai-topnav-links" id="workspace-main-navigation" aria-label="Main navigation">
-        <button className={`ai-topnav-link ai-topnav-dsa${activeView === "dsa-450" || activeView === "dsa-450-practice" || activeView === "ai-sheet" ? " active" : ""}`} type="button" aria-current={activeView === "dsa-450" || activeView === "dsa-450-practice" || activeView === "ai-sheet" ? "page" : undefined} onClick={() => navigate("dsa-450")}><CodeXml size={16} /><span>450 DSA Sheet</span></button>
-        <button className={`ai-topnav-link ai-topnav-articles${activeView === "articles" || activeView === "dsa-lab" ? " active" : ""}`} type="button" aria-current={activeView === "articles" || activeView === "dsa-lab" ? "page" : undefined} onClick={() => navigate("articles")}><BookOpen size={16} /><span>Articles</span></button>
-        <button className={`ai-topnav-link ai-topnav-mentorship${activeView === "mentorship" ? " active" : ""}`} type="button" aria-current={activeView === "mentorship" ? "page" : undefined} onClick={() => navigate("mentorship")}><GraduationCap size={16} /><span>Mentorship</span></button>
-        <button className={`ai-topnav-link ai-topnav-mentor-studio${activeView === "studio" || activeView === "marketplace" ? " active" : ""}`} type="button" aria-current={activeView === "studio" || activeView === "marketplace" ? "page" : undefined} onClick={() => navigate("studio")}><Store size={16} /><span>Mentor Studio</span></button>
-        <details className={`ai-topnav-group ai-topnav-build${buildMenuItems.some((item) => item.view === activeView) ? " active" : ""}`}>
-          <summary className="ai-topnav-link" aria-label="Build menu" aria-current={buildMenuItems.some((item) => item.view === activeView) ? "page" : undefined}>
-            <Code2 size={16} /><span>Build</span><ChevronDown size={14} />
-          </summary>
-          <div className="ai-topnav-dropdown" aria-label="Build tools">
-            <div className="ai-topnav-dropdown-heading"><span>BUILD TOOLS</span><small>Choose your workspace</small></div>
-            {buildMenuItems.map((item) => {
-              const Icon = item.icon;
-              return <button key={item.view} type="button" className={`ai-topnav-menu-item${activeView === item.view ? " active" : ""}`} aria-current={activeView === item.view ? "page" : undefined} onClick={() => navigate(item.view)}><Icon size={17} /><span><strong>{item.label}</strong><small>{item.description}</small></span></button>;
-            })}
-          </div>
-        </details>
+        {authenticated && <div className="ai-sidebar-section"><span className="ai-sidebar-section-label">WORKSPACE</span>
+          <button className={`ai-topnav-link${activeView === "dashboard" ? " active" : ""}`} type="button" aria-current={activeView === "dashboard" ? "page" : undefined} onClick={() => navigate("dashboard")}><LayoutDashboard size={16} /><span>Dashboard</span></button>
+        </div>}
+        <div className="ai-sidebar-section"><span className="ai-sidebar-section-label">LEARN</span>
+          <button className={`ai-topnav-link ai-topnav-dsa${activeView === "dsa-450" || activeView === "dsa-450-practice" || activeView === "ai-sheet" ? " active" : ""}`} type="button" aria-current={activeView === "dsa-450" || activeView === "dsa-450-practice" || activeView === "ai-sheet" ? "page" : undefined} onClick={() => navigate("dsa-450")}><CodeXml size={16} /><span>450 DSA Sheet</span></button>
+          <button className={`ai-topnav-link ai-topnav-articles${activeView === "articles" || activeView === "dsa-lab" ? " active" : ""}`} type="button" aria-current={activeView === "articles" || activeView === "dsa-lab" ? "page" : undefined} onClick={() => navigate("articles")}><BookOpen size={16} /><span>Articles</span></button>
+        </div>
+        <div className="ai-sidebar-section"><span className="ai-sidebar-section-label">COMMUNITY</span>
+          <button className={`ai-topnav-link ai-topnav-mentorship${activeView === "mentorship" ? " active" : ""}`} type="button" aria-current={activeView === "mentorship" ? "page" : undefined} onClick={() => navigate("mentorship")}><GraduationCap size={16} /><span>Mentorship</span></button>
+          <button className={`ai-topnav-link ai-topnav-mentor-studio${activeView === "studio" || activeView === "marketplace" ? " active" : ""}`} type="button" aria-current={activeView === "studio" || activeView === "marketplace" ? "page" : undefined} onClick={() => navigate("studio")}><Store size={16} /><span>Mentor Studio</span></button>
+        </div>
+        <div className="ai-sidebar-section"><span className="ai-sidebar-section-label">BUILD</span>
+          <details className={`ai-topnav-group ai-topnav-build${buildMenuItems.some((item) => item.view === activeView) ? " active" : ""}`}>
+            <summary className="ai-topnav-link" aria-label="Build menu" aria-current={buildMenuItems.some((item) => item.view === activeView) ? "page" : undefined}>
+              <Code2 size={16} /><span>Developer tools</span><ChevronDown size={14} />
+            </summary>
+            <div className="ai-topnav-dropdown" aria-label="Build tools">
+              {buildMenuItems.map((item) => {
+                const Icon = item.icon;
+                return <button key={item.view} type="button" className={`ai-topnav-menu-item${activeView === item.view ? " active" : ""}`} aria-current={activeView === item.view ? "page" : undefined} onClick={() => navigate(item.view)}><Icon size={17} /><span><strong>{item.label}</strong><small>{item.description}</small></span></button>;
+              })}
+            </div>
+          </details>
+        </div>
       </nav>
       <div className="ai-topnav-account">
         <LanguagePicker placement="navbar" />
@@ -1623,7 +1631,7 @@ function AppContent() {
     if (canonical) canonical.href = `${siteOrigin}${path}`;
 
     const schemaId = "codexsheet-dsa450-route-schema";
-    const existingSchema = document.getElementById(schemaId);
+    const existingSchema = document.getElementById(schemaId) as HTMLScriptElement | null;
     if (activeView === "dsa-450" || activeView === "dsa-450-practice") {
       const isPractice = activeView === "dsa-450-practice";
       const pageUrl = `${siteOrigin}${path}`;
@@ -2879,7 +2887,7 @@ function AppContent() {
       return <main className="human-ai-public ui-scope"><AiTopNav activeView={activeView} onNavigate={navigateToView} /><DsaIde problems={problems.map(({ number, title, pattern, difficulty }) => ({ number, title, pattern, difficulty }))} userId={null} focusProblem={editorProblem} /><StudentFooter /></main>;
     }
     if (activeView === "code-editor") {
-      return <main className="code-editor-public ui-scope"><AiTopNav activeView={activeView} onNavigate={navigateToView} /><LiveCodeEditor onNavigateHome={() => navigateToView("home")} /><StudentFooter /></main>;
+      return <main className="code-editor-public ui-scope"><AiTopNav activeView={activeView} onNavigate={navigateToView} /><LiveCodeEditor userId={user?.id ?? null} onNavigateHome={() => navigateToView("home")} /><StudentFooter /></main>;
     }
     if (activeView === "android-studio") {
       return <main className="android-studio-public ui-scope"><AiTopNav activeView={activeView} onNavigate={navigateToView} /><AndroidStudioEditor /><StudentFooter /></main>;
