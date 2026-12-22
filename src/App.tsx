@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
   SignUpButton,
+  SignInButton,
   UserButton,
   useAuth,
-  useClerk,
   useUser,
 } from "@clerk/clerk-react";
 import {
@@ -89,6 +89,7 @@ import { uiLanguages, useT, type MessageKey } from "./i18n";
 import { mentorProfile, rupees, topmateSessionUrl } from "./mentorship";
 import adityaPortrait from "./assets/aditya-bakshi.jpg";
 import { interviewResearch, productById, railLabel, soldProducts, type CodexSheetProduct, type ProductId } from "./products";
+import WebDevelopmentRoadmap from "./WebDevelopmentRoadmap";
 import { unlocksRail, useUnlocks } from "./entitlements";
 import { gitLogCommand, parseCommitSubjects, studentRepoCloneCommand, studentRepoUrl, topicFolderFor } from "./studentRepo";
 import { rewardVoice, sheetModeVoice, sheetVoice } from "./sheetVoice";
@@ -113,16 +114,11 @@ const ReactAsync = React as unknown as {
 };
 
 function SignInAction({ children }: { children: ReactNode }) {
-  const clerk = useClerk();
+  return <SignInButton mode="modal" forceRedirectUrl={window.location.href}>{children}</SignInButton>;
+}
 
-  return (
-    <span
-      style={{ display: "contents" }}
-      onClick={() => clerk.openSignIn({ forceRedirectUrl: window.location.href })}
-    >
-      {children}
-    </span>
-  );
+function ClerkAuthGate() {
+  return <main className="auth-gate"><div className="auth-gate-card"><div className="auth-gate-copy"><img className="auth-gate-logo" src="/codexsheet-primary-reversed.svg" alt="CodexSheet" /><span className="auth-gate-kicker">CODEXSHEET · AI LEARNING WORKSPACE</span><h1>Learn AI.<br/><em>Build real things.</em></h1><p>Sign in or create an account to continue to any part of CodexSheet.</p><div className="auth-gate-features"><span>AI learning paths</span><span>Build with AI</span><span>Track your progress</span></div><div className="auth-gate-actions"><SignInAction><button type="button" className="auth-gate-primary">Sign in <ArrowRight size={16}/></button></SignInAction><SignUpButton mode="modal" forceRedirectUrl={window.location.href}><button type="button" className="auth-gate-secondary">Create student account</button></SignUpButton></div><small>After authentication, you’ll return to the page you requested.</small></div><div className="auth-gate-art" aria-hidden="true"><div className="auth-gate-orbit auth-gate-orbit-one"/><div className="auth-gate-orbit auth-gate-orbit-two"/><div className="auth-gate-code"><span>YOUR NEXT STEP</span><strong>Learn →<br/>Build →<br/><i>Share.</i></strong><small>AI · CODE · PROJECTS</small></div><b>✳</b></div></div><StudentFooter /></main>;
 }
 
 const DsaIde = ReactAsync.lazy(() => import("./DsaIde"));
@@ -215,7 +211,7 @@ function sheetGroupHint(group: Problem[], mode: SheetGroupMode) {
   const members = new Set(group.map((problem) => problem.pattern));
   return `${members.size} ${members.size === 1 ? "pattern" : "patterns"} · ${mustKnow} must-know`;
 }
-export type WorkspaceView = "home" | "dashboard" | "progress" | "ai-sheet" | "ai-builder" | "ai-learning" | "code-review" | "code-editor" | "android-studio" | "problems" | "dsa-450" | "dsa-450-practice" | "patterns" | "companies" | "dsa-ide" | "dsa-course" | "dsa-editor" | "dsa-lab" | "personal-profile" | "dsa-voice" | "vibe-coding" | "programming-basics" | "leaderboard" | "certificate" | "verify" | "calendar" | "roadmap" | "dsa-roadmap" | "dsa-ai-roadmap" | "lld" | "whiteboard" | "chat" | "doubt-ai" | "notes" | "articles" | "resume" | "mentorship" | "mentees" | "marketplace" | "studio" | "experiences" | "radar" | "interviews" | "network" | "arena" | "tournament" | "mahima-tribute" | "striver-tribute" | "saumya-tribute";
+export type WorkspaceView = "home" | "dashboard" | "progress" | "ai-sheet" | "ai-builder" | "ai-learning" | "code-review" | "code-editor" | "android-studio" | "problems" | "dsa-450" | "dsa-450-practice" | "patterns" | "companies" | "dsa-ide" | "dsa-course" | "dsa-editor" | "dsa-lab" | "personal-profile" | "dsa-voice" | "vibe-coding" | "programming-basics" | "leaderboard" | "certificate" | "verify" | "calendar" | "roadmap" | "dsa-roadmap" | "dsa-ai-roadmap" | "web-development-roadmap" | "lld" | "whiteboard" | "chat" | "doubt-ai" | "notes" | "articles" | "resume" | "mentorship" | "mentees" | "marketplace" | "studio" | "experiences" | "radar" | "interviews" | "network" | "arena" | "tournament" | "mahima-tribute" | "striver-tribute" | "saumya-tribute";
 
 export const viewPaths: Record<WorkspaceView, string> = {
   home: "/",
@@ -247,6 +243,7 @@ export const viewPaths: Record<WorkspaceView, string> = {
   roadmap: "/roadmap",
   "dsa-roadmap": "/dsa-roadmap",
   "dsa-ai-roadmap": "/roadmap/dsa-ai",
+  "web-development-roadmap": "/web-development-roadmap",
   lld: "/roadmap/lld",
   whiteboard: "/whiteboard/lld",
   chat: "/chat",
@@ -278,7 +275,7 @@ const siteOrigin = "https://www.codexsheet.in";
 export const selfHeadedViews: WorkspaceView[] = [
   "home", "dashboard", "leaderboard", "certificate", "verify", "patterns", "progress",
   "companies", "articles", "resume", "radar", "interviews", "experiences",
-  "mentorship", "mentees", "marketplace", "studio", "network", "dsa-course", "dsa-editor", "personal-profile", "dsa-voice", "vibe-coding", "ai-builder", "ai-learning", "code-review", "programming-basics", "arena", "tournament", "dsa-roadmap",
+  "mentorship", "mentees", "marketplace", "studio", "network", "dsa-course", "dsa-editor", "personal-profile", "dsa-voice", "vibe-coding", "web-development-roadmap", "ai-builder", "ai-learning", "code-review", "programming-basics", "arena", "tournament", "dsa-roadmap",
 ];
 
 const viewSeo: Record<WorkspaceView, { title: string; description: string }> = {
@@ -313,6 +310,7 @@ const viewSeo: Record<WorkspaceView, { title: string; description: string }> = {
   "personal-profile": { title: "Aditya Bakshi — Founder of CodexSheet", description: "Software developer, competitive programmer and founder of CodexSheet. Explore projects, learning tools and mentoring." },
   "dsa-voice": { title: "DSA Voice Practice with Priya — CodexSheet Pass · ₹101", description: "Practice DSA in a JavaScript coding workspace while talking through problems with Priya. Included with the one-time CodexSheet Pass." },
   "vibe-coding": { title: "Vibe Coding — Build and Share a Website with AI | ₹199", description: "Build a real website with AI-generated code, refine it, preview it and copy a shareable preview link." },
+  "web-development-roadmap": { title: "Web Development Roadmap for Beginners | CodexSheet", description: "A free preview and practical eight-phase web development roadmap from HTML and CSS to React, Next.js, and shipping a portfolio. Unlock the full guide for ₹10." },
   "programming-basics": { title: "Programming basics in Python, Java & C++ — CodexSheet", description: "A hands-on beginner course covering programming foundations in Python, Java, and C++, with runnable examples and short lessons." },
   leaderboard: {
     title: "CodexSheet DSA leaderboard — who has solved the 250",
@@ -417,7 +415,7 @@ const buildMenuItems: NavMenuItem[] = [
 function AiTopNav({
   activeView,
   onNavigate,
-  authenticated = false,
+  authenticated,
   variant = "standard",
 }: {
   activeView: WorkspaceView;
@@ -425,6 +423,8 @@ function AiTopNav({
   authenticated?: boolean;
   variant?: "standard" | "articles" | "dashboard";
 }) {
+  const { isSignedIn } = useAuth();
+  const showAccount = authenticated ?? Boolean(isSignedIn);
   const [mobileOpen, setMobileOpen] = useState(false);
   useEffect(() => setMobileOpen(false), [activeView]);
   const navigate = (view: WorkspaceView) => {
@@ -442,11 +442,12 @@ function AiTopNav({
         {mobileOpen ? <X size={20} /> : <Menu size={20} />}
       </button>
       <nav className="ai-topnav-links" id="workspace-main-navigation" aria-label="Main navigation">
-        {authenticated && <div className="ai-sidebar-section"><span className="ai-sidebar-section-label">WORKSPACE</span>
+        {showAccount && <div className="ai-sidebar-section"><span className="ai-sidebar-section-label">WORKSPACE</span>
           <button className={`ai-topnav-link${activeView === "dashboard" ? " active" : ""}`} type="button" aria-current={activeView === "dashboard" ? "page" : undefined} onClick={() => navigate("dashboard")}><LayoutDashboard size={16} /><span>Dashboard</span></button>
         </div>}
         <div className="ai-sidebar-section"><span className="ai-sidebar-section-label">LEARN</span>
           <button className={`ai-topnav-link ai-topnav-dsa${activeView === "dsa-450" || activeView === "dsa-450-practice" || activeView === "ai-sheet" ? " active" : ""}`} type="button" aria-current={activeView === "dsa-450" || activeView === "dsa-450-practice" || activeView === "ai-sheet" ? "page" : undefined} onClick={() => navigate("dsa-450")}><CodeXml size={16} /><span>450 DSA Sheet</span></button>
+          <button className={`ai-topnav-link${activeView === "web-development-roadmap" ? " active" : ""}`} type="button" aria-current={activeView === "web-development-roadmap" ? "page" : undefined} onClick={() => navigate("web-development-roadmap")}><MapIcon size={16} /><span>Web Development Roadmap</span></button>
           <button className={`ai-topnav-link ai-topnav-articles${activeView === "articles" || activeView === "dsa-lab" ? " active" : ""}`} type="button" aria-current={activeView === "articles" || activeView === "dsa-lab" ? "page" : undefined} onClick={() => navigate("articles")}><BookOpen size={16} /><span>Articles</span></button>
         </div>
         <div className="ai-sidebar-section"><span className="ai-sidebar-section-label">COMMUNITY</span>
@@ -469,7 +470,7 @@ function AiTopNav({
       </nav>
       <div className="ai-topnav-account">
         <LanguagePicker placement="navbar" />
-        {authenticated ? <UserButton /> : <SignInAction><button type="button">Sign in</button></SignInAction>}
+        {showAccount ? <UserButton /> : <SignInAction><button type="button">Sign in</button></SignInAction>}
       </div>
     </header>
   );
@@ -1562,7 +1563,7 @@ function AppContent() {
   const unlocks = useUnlocks(userId ?? null);
   const hasDsa450Access = unlocks.loaded && unlocksRail(unlocks, "dsa450");
   // A lock panel sends checkout to the exact product the student was viewing.
-  const [checkoutProduct, setCheckoutProduct] = useState<ProductId>("codexsheet-pass");
+  const [checkoutProduct, setCheckoutProduct] = useState<ProductId>("dsa450");
   const lockedFor = (product: ProductId) => !unlocksRail(unlocks, product);
   function openCheckout(product: ProductId) {
     setCheckoutProduct(product);
@@ -2773,6 +2774,10 @@ function AppContent() {
     return <main className="auth-gate"><div className="auth-gate-card auth-gate-loading"><img className="auth-gate-logo" src="/codexsheet-primary-reversed.svg" alt="CodexSheet" /><span>CODEXSHEET · DSA WORKSPACE</span><h1>Preparing your workspace…</h1></div></main>;
   }
 
+  // Require a Clerk session before rendering any site route or its protected data.
+  // Clerk's modal actions keep the current URL so sign-in returns to the requested page.
+  if (!isSignedIn) return <ClerkAuthGate />;
+
   if (activeView === "mahima-tribute") {
     return <TributePage person="mahima" />;
   }
@@ -2835,11 +2840,7 @@ function AppContent() {
 
   // Students can enter the course and practice without signing in; account-only
   // workspace pages continue through the normal sign-in gate.
-  const publicView = activeView === "dsa-lab" || activeView === "articles" || activeView === "code-editor" || activeView === "android-studio" || (!isSignedIn && (activeView === "mentorship" || activeView === "marketplace" || activeView === "studio" || activeView === "experiences" || activeView === "verify" || activeView === "patterns" || activeView === "radar" || activeView === "interviews" || activeView === "dsa-ide" || activeView === "dsa-course" || activeView === "dsa-editor" || activeView === "personal-profile" || activeView === "dsa-voice" || activeView === "vibe-coding" || activeView === "dsa-roadmap"));
-
-  if (!isSignedIn && !publicView) {
-    return <main className="auth-gate"><div className="auth-gate-card"><div className="auth-gate-copy"><img className="auth-gate-logo" src="/codexsheet-primary-reversed.svg" alt="CodexSheet" /><span className="auth-gate-kicker">CODEXSHEET · AI LEARNING WORKSPACE</span><h1>Learn AI.<br/><em>Build real things.</em></h1><p>Sign in to continue to your learning workspace, projects and progress.</p><div className="auth-gate-features"><span>AI learning paths</span><span>Build with AI</span><span>Track your progress</span></div><div className="auth-gate-actions"><SignInAction><button className="auth-gate-primary">Sign in <ArrowRight size={16}/></button></SignInAction><SignUpButton mode="modal" forceRedirectUrl={window.location.href}><button className="auth-gate-secondary">Create student account</button></SignUpButton></div><small>Your workspace opens automatically after sign in.</small></div><div className="auth-gate-art" aria-hidden="true"><div className="auth-gate-orbit auth-gate-orbit-one"/><div className="auth-gate-orbit auth-gate-orbit-two"/><div className="auth-gate-code"><span>YOUR NEXT STEP</span><strong>Learn →<br/>Build →<br/><i>Share.</i></strong><small>AI · CODE · PROJECTS</small></div><b>✳</b></div></div><StudentFooter /></main>;
-  }
+  const publicView = activeView === "dsa-lab" || activeView === "articles" || activeView === "code-editor" || activeView === "android-studio" || activeView === "web-development-roadmap" || (!isSignedIn && (activeView === "mentorship" || activeView === "marketplace" || activeView === "studio" || activeView === "experiences" || activeView === "verify" || activeView === "patterns" || activeView === "radar" || activeView === "interviews" || activeView === "dsa-ide" || activeView === "dsa-course" || activeView === "dsa-editor" || activeView === "personal-profile" || activeView === "dsa-voice" || activeView === "vibe-coding" || activeView === "dsa-roadmap"));
 
   if (publicView) {
     if (activeView === "vibe-coding") {
@@ -2910,7 +2911,10 @@ function AppContent() {
     if (activeView === "dsa-roadmap") {
       return <div className="career-roadmap-public ui-scope"><AiTopNav activeView={activeView} onNavigate={navigateToView} /><DsaCareerRoadmap onOpenPractice={() => navigateToView("problems")} /><StudentFooter /></div>;
     }
-    return <main className="mentorship-public ui-scope"><AiTopNav activeView={activeView} onNavigate={navigateToView} /><MentorshipPayments singleOffer="dsa450" signInSlot={(
+    if (activeView === "web-development-roadmap") {
+      return <main className="wd-roadmap-public ui-scope"><AiTopNav activeView={activeView} onNavigate={navigateToView} /><WebDevelopmentRoadmap hasPurchased={unlocksRail(unlocks, "web-development-roadmap")} checking={Boolean(userId) && !unlocks.loaded} onBuy={() => openCheckout("web-development-roadmap")} /><StudentFooter /></main>;
+    }
+    return <main className="mentorship-public ui-scope"><AiTopNav activeView={activeView} onNavigate={navigateToView} /><MentorshipPayments singleOffer={checkoutProduct} signInSlot={(
       <div className="mentorship-auth-actions">
         <SignInAction><button type="button" className="mentorship-secondary">Sign in</button></SignInAction>
         <SignUpButton mode="modal" forceRedirectUrl={window.location.href}><button type="button" className="mentorship-primary">Create account</button></SignUpButton>
@@ -3009,7 +3013,7 @@ function AppContent() {
       </section>}
       {activeView === "vibe-coding" && <VibeCodingCourse bookingSlot={vibeCodingBooking} />}
       {activeView === "resume" && <ResumeBuilder />}
-      {activeView === "mentorship" && <MentorshipPayments userId={user?.id ?? null} userName={clerkDisplayName} userEmail={user?.email ?? ""} initialProduct={checkoutProduct} singleOffer="dsa450" unlocks={unlocks} />}
+      {activeView === "mentorship" && <MentorshipPayments userId={user?.id ?? null} userName={clerkDisplayName} userEmail={user?.email ?? ""} initialProduct={checkoutProduct} singleOffer={checkoutProduct} unlocks={unlocks} />}
       {activeView === "mentees" && <MenteeSpace userId={user?.id ?? null} userEmail={user?.email ?? ""} />}
       {activeView === "marketplace" && <Marketplace userId={user?.id ?? null} userName={clerkDisplayName} userEmail={user?.email ?? ""} onOpenStudio={() => navigateToView("studio")} onNavigateHome={() => navigateToView("mentorship")} />}
       {activeView === "studio" && <MentorStudio userId={user?.id ?? null} userName={clerkDisplayName} userEmail={user?.email ?? ""} />}

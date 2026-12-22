@@ -14,7 +14,7 @@
 
 import { rupees } from "./mentorship";
 
-export type ProductId = "dsa250" | "interview-research" | "roadmap" | "patterns" | "battle" | "session" | "vibe-coding-session" | "codexsheet-pass" | "javascript-course" | "dsa450";
+export type ProductId = "dsa250" | "interview-research" | "roadmap" | "patterns" | "battle" | "session" | "vibe-coding-session" | "codexsheet-pass" | "javascript-course" | "dsa450" | "web-development-roadmap";
 
 export type CodexSheetProduct = {
   id: ProductId;
@@ -72,6 +72,24 @@ export const codexSheetProducts: CodexSheetProduct[] = [
       "Refund inside 5 days of the confirmed payment if it was not worth it",
     ],
     gate: ["dsa-450"],
+    repeatable: false,
+    sold: true,
+  },
+  {
+    id: "web-development-roadmap",
+    name: "Web Development Roadmap",
+    cadence: "one payment · keep forever",
+    price: 10,
+    tag: "WEB DEV ROADMAP",
+    oneLine: "A practical, project-first path from HTML and CSS to React, APIs, Next.js, and a deployed portfolio. Start with the free preview, then unlock the complete plan for ₹10.",
+    includes: [
+      "Free preview of the first two learning phases",
+      "Six more phases covering JavaScript, Git, React, TypeScript, APIs, auth, Next.js, and deployment",
+      "A practical project outcome at every stage",
+      "One-time ₹10 UPI purchase",
+      "Complete roadmap emailed to the address on the payment claim",
+    ],
+    gate: [],
     repeatable: false,
     sold: true,
   },
@@ -240,6 +258,7 @@ export const gateLabels: Record<WorkspaceGate, string> = {
 
 /** What buying this product opens, or the delivery promise when it buys a service. */
 export function railLabel(product: CodexSheetProduct): string {
+  if (product.id === "web-development-roadmap") return "the complete roadmap, unlocked on your account and emailed after purchase";
   if (!product.gate.length) return "the delivery Aditya sends you";
   return product.gate.map((gate) => gateLabels[gate]).join(", ");
 }

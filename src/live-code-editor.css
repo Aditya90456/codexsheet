@@ -510,7 +510,7 @@
 .live-code-folder-entry button:hover { color:#fff; background:#2a2d2e; }
 .live-code-console-tabs button { height:100%; padding:0 2px; border:0; border-bottom:1px solid transparent; color:#999; background:transparent; font:700 8px "DM Mono",monospace; letter-spacing:.1em; cursor:pointer; }
 .live-code-console-tabs button.active { color:#ddd; border-bottom-color:#007acc; }
-.live-code-terminal-body { display:grid; grid-template-rows:minmax(0,1fr) 36px 19px; height:155px; padding:5px 12px 2px; color:#ccc; background:#181818; font:12px/1.55 Consolas,"DM Mono",monospace; }
+.live-code-terminal-body { display:grid; grid-template-rows:minmax(0,1fr) 36px 24px 19px; height:155px; padding:5px 12px 2px; color:#ccc; background:#181818; font:12px/1.55 Consolas,"DM Mono",monospace; }
 .live-code-terminal-output { overflow:auto; }
 .live-code-terminal-output p { margin:2px 0; white-space:pre-wrap; overflow-wrap:anywhere; }
 .live-code-terminal-body form { display:flex; align-items:center; gap:8px; border-top:1px solid #303030; }
@@ -518,7 +518,23 @@
 .live-code-terminal-body input { flex:1; min-width:0; border:0; outline:0; color:#eee; background:transparent; font:inherit; }
 .live-code-terminal-body form button { padding:2px 8px; border:1px solid #404040; border-radius:3px; color:#ddd; background:#252526; cursor:pointer; font:inherit; }
 .live-code-terminal-body small { color:#858585; font:10px/19px "Segoe UI",sans-serif; }
-@media(max-width:620px) { .live-code-preview-pane:has(.live-code-console.terminal-open) { grid-template-rows:48px minmax(0,1fr); } .live-code-mobile-console .live-code-terminal-body { height:100%; grid-template-rows:minmax(0,1fr) 42px 20px; padding:8px 12px; } }
+.live-code-terminal-hosted-hint { align-self:center; margin:0; color:#a8b0bb; font:11px "Segoe UI",sans-serif; }
+.live-code-terminal-starters { display:flex; align-items:center; gap:6px; color:#858585; font:10px "Segoe UI",sans-serif; }
+.live-code-terminal-starters button { padding:2px 7px; border:1px solid #414141; border-radius:3px; color:#ccc; background:#252526; font:10px "Segoe UI",sans-serif; cursor:pointer; }
+.live-code-terminal-starters button:hover { border-color:#007acc; color:white; }
+.live-code-stackblitz-overlay { position:fixed; z-index:1000; inset:4vh 3vw; display:grid; grid-template-rows:54px minmax(0,1fr); overflow:hidden; border:1px solid #39424f; border-radius:9px; background:#17191f; box-shadow:0 22px 90px #000b; }
+.live-code-stackblitz-overlay > header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:0 16px; border-bottom:1px solid #30343d; background:#20232a; }
+.live-code-stackblitz-overlay > header > div { display:flex; align-items:center; gap:14px; min-width:0; }
+.live-code-stackblitz-overlay strong { color:#f1f3f5; font:600 13px "Segoe UI",sans-serif; }
+.live-code-stackblitz-overlay small { overflow:hidden; color:#a5abb5; font:11px "Segoe UI",sans-serif; text-overflow:ellipsis; white-space:nowrap; }
+.live-code-stackblitz-overlay > header button { display:flex; align-items:center; gap:7px; padding:7px 10px; border:1px solid #414752; border-radius:5px; color:#e4e8ef; background:#292d35; font:12px "Segoe UI",sans-serif; cursor:pointer; }
+.live-code-stackblitz-actions { display:flex; align-items:center; gap:8px; }
+.live-code-stackblitz-actions a { color:#9bb9ff; font:12px "Segoe UI",sans-serif; text-decoration:none; }
+.live-code-stackblitz-actions a:hover { text-decoration:underline; }
+.live-code-stackblitz-frame { min-height:0; background:#17191f; }
+.live-code-stackblitz-frame iframe { width:100%; height:100%; border:0; }
+@media(max-width:620px) { .live-code-preview-pane:has(.live-code-console.terminal-open) { grid-template-rows:48px minmax(0,1fr); } .live-code-mobile-console .live-code-terminal-body { height:100%; grid-template-rows:minmax(0,1fr) 42px 28px 20px; padding:8px 12px; } }
+@media(max-width:620px) { .live-code-stackblitz-overlay { inset:0; border:0; border-radius:0; grid-template-rows:54px minmax(0,1fr); } .live-code-stackblitz-overlay > header { padding:0 10px; } .live-code-stackblitz-overlay small { max-width:46vw; } }
 @media(max-width:900px) {
   .live-code-pane { grid-template-columns: 155px minmax(0,1fr); grid-template-rows: minmax(0,1fr); }
 }

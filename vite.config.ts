@@ -1,6 +1,8 @@
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import { spawn } from "node:child_process";
+import { existsSync } from "node:fs";
+import { resolve, sep } from "node:path";
 import codeReviewHandler from "./api/code-review.js";
 
 const localTerminalDevApi = {
@@ -49,36 +51,66 @@ const localTerminalDevApi = {
           res.end(JSON.stringify({ code: 0, output: "Vite is already running for this editor. The preview updates when you click Run." }));
           return;
         }
+        let executable = process.platform === "win32" ? "npm.cmd" : "npm";
         let args;
         let timeoutMs = 60_000;
-        if (normalized === "npm --version") args = ["--version"];
+        const viteProject = normalized.match(/^npm create vite@latest ([a-z0-9][a-z0-9._-]{0,39}) -- --template react-ts --no-interactive$/i);
+        const nextProject = normalized.match(/^npx create-next-app@latest ([a-z0-9][a-z0-9._-]{0,39}) --typescript --eslint --app --src-dir --use-npm --yes$/i);
+        if (viteProject || nextProject) {
+          const projectName = (viteProject ?? nextProject)[1];
+          const projectPath = resolve(process.cwd(), projectName);
+          if (projectName === "." || projectName === ".." || projectPath.startsWith(`${resolve(process.cwd())}${sep}`) === false) {
+            res.statusCode = 400;
+            res.end(JSON.stringify({ error: "Choose a project name inside this workspace." }));
+            return;
+          }
+          if (existsSync(projectPath)) {
+            res.statusCode = 409;
+            res.end(JSON.stringify({ error: `The folder ${projectName} already exists. Choose another name.` }));
+            return;
+          }
+          if (nextProject) executable = process.platform === "win32" ? "npx.cmd" : "npx";
+          args = nextProject
+            ? ["create-next-app@latest", projectName, "--typescript", "--eslint", "--app", "--src-dir", "--use-npm", "--yes"]
+            : ["create", "vite@latest", projectName, "--", "--template", "react-ts", "--no-interactive"];
+          timeoutMs = 180_000;
+        } else if (normalized === "npm --version") args = ["--version"];
         else if (normalized === "npm run") args = ["run"];
         else if (normalized === "npm install") { args = ["install"]; timeoutMs = 120_000; }
         else if (normalized === "npm run build") args = ["run", "build"];
         else {
           res.statusCode = 400;
-          res.end(JSON.stringify({ error: "Supported commands: npm --version, npm run, npm install, npm run dev, npm run build." }));
+          res.end(JSON.stringify({ error: "Supported: npm --version, npm run, npm install, npm run dev, npm run build, Vite React TypeScript scaffold, Next.js TypeScript scaffold." }));
           return;
         }
-        const child = spawn(process.platform === "win32" ? "npm.cmd" : "npm", args, {
+        res.setHeader("Content-Type", "text/plain; charset=utf-8");
+        res.setHeader("Cache-Control", "no-store");
+        res.write(`$ ${normalized}\n`);
+        const child = spawn(executable, args, {
           cwd: process.cwd(),
           shell: process.platform === "win32",
           windowsHide: true,
           env: { ...process.env, CI: "true", FORCE_COLOR: "0" },
         });
-        let output = "";
+        let outputSize = 0;
         let timedOut = false;
-        const append = (chunk) => { output = (output + chunk.toString()).slice(-24_000); };
+        const append = (chunk) => {
+          if (res.writableEnded || res.destroyed) return;
+          const text = chunk.toString();
+          outputSize += Buffer.byteLength(text);
+          if (outputSize <= 24_000) res.write(text);
+          else if (outputSize - Buffer.byteLength(text) <= 24_000) { res.write("\n[output truncated]\n"); child.kill(); }
+        };
         child.stdout.on("data", append);
         child.stderr.on("data", append);
         const timer = setTimeout(() => { timedOut = true; child.kill(); }, timeoutMs);
         child.on("error", (error) => {
           clearTimeout(timer);
-          if (!res.writableEnded) { res.statusCode = 500; res.end(JSON.stringify({ code: 1, output: error.message })); }
+          if (!res.writableEnded) { res.write(`\n${error.message}\n[process exited with code 1]\n`); res.end(); }
         });
         child.on("close", (code) => {
           clearTimeout(timer);
-          if (!res.writableEnded) res.end(JSON.stringify({ code: timedOut ? 124 : code ?? 1, output: `${output}${timedOut ? "\nCommand timed out." : ""}` }));
+          if (!res.writableEnded && !res.destroyed) res.end(`\n${timedOut ? "[command timed out]" : `[process exited with code ${code ?? 1}]`}\n`);
         });
       });
     });

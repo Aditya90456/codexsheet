@@ -77,6 +77,7 @@ function productPath(plan: string): string | null {
   if (plan === "codexsheet-pass") return "/learn/dsa/voice";
   if (plan === "javascript-course") return "/learn/dsa";
   if (plan === "dsa450") return "/dsa-450/practice";
+  if (plan === "web-development-roadmap") return "/web-development-roadmap";
   if (plan === "vibe-coding-session") return "/mentees";
   if (plan === "family" || plan === "dsa250") return "/problems";
   if (plan === "interview-research") return "/interviews";
@@ -87,6 +88,7 @@ function productPath(plan: string): string | null {
 }
 
 function productEntitlement(plan: string): ProductId | null {
+  if (plan === "web-development-roadmap") return "web-development-roadmap";
   if (plan === "codexsheet-pass") return "codexsheet-pass";
   if (plan === "javascript-course") return "javascript-course";
   if (plan === "dsa450") return "dsa450";
@@ -344,7 +346,7 @@ export default function MentorshipPayments({
     setSaving(false);
     // A repeatable product can be bought again, so only the once-off products
     // can hit the "already owns" rule — and that is not an error.
-    const alreadyOwns = !outcome.ok && /already owns the CodexSheet/i.test(outcome.reason);
+    const alreadyOwns = !outcome.ok && /already owns the /i.test(outcome.reason);
     setSaved(outcome.ok
       ? sessionCheckout
         ? { ok: true, message: `Booking request ${reference} recorded. Your requested time is not confirmed until Aditya replies; after checking the payment, he will confirm a Google Meet slot and email the invite.` }

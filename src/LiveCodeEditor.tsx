@@ -3,6 +3,7 @@ import type { FormEvent } from "react";
 import Editor, { type OnMount } from "@monaco-editor/react";
 import { Code2, Expand, FilePlus2, FolderPlus, House, LayoutTemplate, Minimize2, Monitor, Play, RotateCcw, Save, Search, Smartphone, Tablet, Terminal, Trash2, X } from "lucide-react";
 import { supabase } from "./lib/supabase";
+import StackBlitzWorkspace from "./StackBlitzWorkspace";
 
 type FileKind = string;
 type ConsoleEntry = { type: "log" | "info" | "warn" | "error"; text: string };
@@ -187,6 +188,7 @@ export default function LiveCodeEditor({ onNavigateHome, userId = null }: { onNa
   const [terminalOpen, setTerminalOpen] = useState(false);
   const [terminalCommand, setTerminalCommand] = useState("");
   const [terminalRunning, setTerminalRunning] = useState(false);
+  const [stackBlitzFramework, setStackBlitzFramework] = useState<"vite" | "next" | null>(null);
   const [terminalLines, setTerminalLines] = useState<string[]>(["Browser terminal · npm command guide", "Try: npm install, npm run dev, npm run build"]);
   const runRef = useRef<() => void>(() => undefined);
   const openTabsRef = useRef<HTMLElement | null>(null);
@@ -340,10 +342,28 @@ export default function LiveCodeEditor({ onNavigateHome, userId = null }: { onNa
     setTerminalCommand("");
     try {
       const response = await fetch("/__codex/terminal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ command }) });
-      const result = await response.json() as { code?: number; output?: string; error?: string };
-      const lines = (result.output || result.error || "Command finished with no output.").replace(/\r/g, "").split("\n");
-      if (result.code !== undefined) lines.push(`Process exited with code ${result.code}.`);
-      setTerminalLines((current) => [...current.slice(0, -1), ...lines].slice(-20));
+      if (!response.ok) {
+        const result = await response.json() as { error?: string };
+        throw new Error(result.error || `Command failed (${response.status}).`);
+      }
+      if (!response.body) throw new Error("The local command output stream is unavailable.");
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      const history = terminalLines.slice(-18, -2);
+      let output = "";
+      const displayOutput = () => {
+        const lines = output.replace(/\r/g, "").split("\n");
+        if (lines[lines.length - 1] === "") lines.pop();
+        setTerminalLines([...history, `› ${command}`, ...lines].slice(-28));
+      };
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        output += decoder.decode(value, { stream: true });
+        displayOutput();
+      }
+      output += decoder.decode();
+      displayOutput();
     } catch (error) {
       setTerminalLines((current) => [...current.slice(0, -1), error instanceof Error ? error.message : "Could not reach the local terminal service."]);
     } finally {
@@ -513,7 +533,7 @@ export default function LiveCodeEditor({ onNavigateHome, userId = null }: { onNa
           </div>
           <section className={`live-code-console${terminalOpen ? " terminal-open" : ""}`} aria-label={terminalOpen ? "Terminal" : "Console"}>
             <header><div className="live-code-console-tabs"><button type="button" className={!terminalOpen ? "active" : ""} onClick={() => setTerminalOpen(false)}>CONSOLE</button><button type="button" className={terminalOpen ? "active" : ""} onClick={() => setTerminalOpen(true)}>TERMINAL</button></div><button type="button" onClick={() => terminalOpen ? setTerminalLines([]) : setConsoleEntries([])}>Clear</button></header>
-            {terminalOpen ? <div className="live-code-terminal-body"><div className="live-code-terminal-output">{terminalLines.map((line, index) => <p key={`${index}-${line}`}>{line}</p>)}</div><form onSubmit={runTerminalCommand}><span>›</span><input value={terminalCommand} onChange={(event) => setTerminalCommand(event.target.value)} aria-label="npm command" placeholder="npm run build" autoComplete="off" disabled={terminalRunning}/><button type="submit" disabled={terminalRunning}>{terminalRunning ? "Running…" : "Run"}</button></form><small>Local npm commands: npm --version · npm install · npm run build</small></div> : <div>
+            {terminalOpen ? <div className="live-code-terminal-body"><div className="live-code-terminal-output">{terminalLines.map((line, index) => <p key={`${index}-${line}`}>{line}</p>)}</div>{import.meta.env.DEV ? <form onSubmit={runTerminalCommand}><span>›</span><input value={terminalCommand} onChange={(event) => setTerminalCommand(event.target.value)} aria-label="local npm command" placeholder="npm run build" autoComplete="off" disabled={terminalRunning}/><button type="submit" disabled={terminalRunning}>{terminalRunning ? "Running…" : "Run"}</button></form> : <p className="live-code-terminal-hosted-hint">Use a browser workspace below for a real npm terminal.</p>}<div className="live-code-terminal-starters"><span>New browser project:</span><button type="button" onClick={() => setStackBlitzFramework("vite")}>Vite + React</button><button type="button" onClick={() => setStackBlitzFramework("next")}>Next.js</button></div><small>Runs in your browser · no desktop editor download</small></div> : <div>
               {consoleEntries.length ? consoleEntries.map((entry, index) => (
                 <div className={entry.type} key={`${index}-${entry.text}`}><b>{entry.type}</b><span>{entry.text}</span></div>
               )) : <p>Console output appears here.</p>}
@@ -574,6 +594,7 @@ export default function LiveCodeEditor({ onNavigateHome, userId = null }: { onNa
           </form>
         </div>
       )}
+      {stackBlitzFramework && <StackBlitzWorkspace framework={stackBlitzFramework} onClose={() => setStackBlitzFramework(null)} />}
     </section>
   );
 }
