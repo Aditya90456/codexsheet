@@ -29,34 +29,39 @@ async function responseError(response: Response, fallback: string) {
 }
 
 export default function JobApplicationAgent() {
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState("developer jobs");
   const [location, setLocation] = useState("");
+  const [country, setCountry] = useState("us");
   const [jobs, setJobs] = useState<JobListing[]>([]);
+  const [cursor, setCursor] = useState("");
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
   const [profile, setProfile] = useState("");
   const [draft, setDraft] = useState<ApplicationDraft | null>(null);
   const [searching, setSearching] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [drafting, setDrafting] = useState(false);
   const [error, setError] = useState("");
   const selectedJob = jobs.find((job) => job.id === selectedJobId) ?? null;
 
-  async function searchJobs(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!query.trim()) {
-      setError("Enter a role, skill, or company to search.");
-      return;
-    }
-
-    setSearching(true);
+  async function searchJobs(event?: FormEvent<HTMLFormElement>, pageCursor = "") {
+    event?.preventDefault();
+    const nextPage = Boolean(pageCursor);
+    const searchQuery = query.trim() || "software jobs";
+    setQuery(searchQuery);
+    if (nextPage) setLoadingMore(true);
+    else setSearching(true);
     setError("");
-    setJobs([]);
-    setSelectedJobId(null);
-    setDraft(null);
+    if (!nextPage) {
+      setJobs([]);
+      setCursor("");
+      setSelectedJobId(null);
+      setDraft(null);
+    }
     try {
       const response = await fetch("/api/job-search", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query: query.trim(), location: location.trim() }),
+        body: JSON.stringify({ query: searchQuery, location: location.trim(), country, cursor: pageCursor }),
       });
       if (!response.ok) throw new Error(await responseError(response, "Could not search jobs."));
       const body: unknown = await response.json();
@@ -64,11 +69,16 @@ export default function JobApplicationAgent() {
         !Array.isArray(body.jobs) || !body.jobs.every((job) => typeof job === "object" && job !== null)) {
         throw new Error("The job search returned an invalid response.");
       }
-      setJobs(body.jobs as JobListing[]);
+      const incoming = body.jobs as JobListing[];
+      setJobs((current) => nextPage
+        ? [...current, ...incoming.filter((job) => !current.some((existing) => existing.id === job.id))]
+        : incoming);
+      setCursor("cursor" in body && typeof body.cursor === "string" ? body.cursor : "");
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Could not search jobs. Try again shortly.");
     } finally {
-      setSearching(false);
+      if (nextPage) setLoadingMore(false);
+      else setSearching(false);
     }
   }
 
@@ -110,28 +120,31 @@ export default function JobApplicationAgent() {
     <main className="jobs-page job-agent-page">
       <section className="jobs-hero job-agent-hero">
         <div className="jobs-hero-copy">
-          <span className="jobs-kicker"><BriefcaseBusiness size={14} /> AI APPLICATION COPILOT</span>
-          <h2>Find a role.<br /><em>Make your case.</em></h2>
-          <p>Search live roles, then turn your real experience into a tailored application draft. You review every word and apply yourself.</p>
+          <span className="jobs-kicker"><BriefcaseBusiness size={14} /> CODEXSHEET JOBS NEWS</span>
+          <h2>Find your next role.<br /><em>Start here.</em></h2>
+          <p>Browse current software and technology openings, internships, and remote roles. Search listings, open the original posting, and prepare an application draft from your own experience.</p>
           <div className="jobs-hero-meta"><span><i /> HUMAN REVIEW REQUIRED</span><span>NO AUTO-SUBMISSIONS</span></div>
         </div>
         <div className="job-agent-hero-note">
-          <span><Sparkles size={16} /> YOUR APPLICATION WORKFLOW</span>
-          <strong>Search → Select → Review → Apply</strong>
-          <small>Your profile stays in this tab unless you ask for a draft.</small>
+          <span><Sparkles size={16} /> LIVE LISTINGS · JSEARCH</span>
+          <strong>Search → Compare → Apply</strong>
+          <small>Listings come from JSearch. Applications always open on the employer’s posting.</small>
         </div>
       </section>
 
       <section className="jobs-board job-agent-board" aria-labelledby="job-agent-search-title">
         <header className="jobs-board-heading">
-          <div><span className="jobs-kicker">LIVE JOB SEARCH</span><h3 id="job-agent-search-title">Find your next opportunity.</h3><p>Listings come from JSearch. Check the employer page for current details.</p></div>
+          <div><span className="jobs-kicker">CURRENT OPENINGS</span><h3 id="job-agent-search-title">Jobs across software and tech.</h3><p>Search across roles or narrow the feed by title, company, skill, and location. Check the employer page for the latest details.</p></div>
           {jobs.length > 0 && <span className="jobs-live-count"><i />{jobs.length} MATCHES</span>}
         </header>
         <form className="jobs-search-panel job-agent-search" onSubmit={(event) => void searchJobs(event)}>
           <label className="jobs-search-field"><Search size={17} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Role, company, or skill" aria-label="Search jobs" maxLength={160} /></label>
-          <label className="jobs-search-field"><MapPin size={17} /><input value={location} onChange={(event) => setLocation(event.target.value)} placeholder="City, country, or remote" aria-label="Job location" maxLength={100} /></label>
-          <button className="jobs-search-button" type="submit" disabled={searching}>{searching ? <LoaderCircle size={15} className="job-agent-spinner" /> : <Search size={15} />}{searching ? "Searching…" : "Search roles"}<ArrowRight size={15} /></button>
+          <label className="jobs-search-field"><MapPin size={17} /><input value={location} onChange={(event) => setLocation(event.target.value)} placeholder="City or remote (optional)" aria-label="Job location" maxLength={100} /></label>
+          <label className="jobs-search-country"><span>Country</span><select value={country} onChange={(event) => setCountry(event.target.value)} aria-label="Job country"><option value="us">United States</option><option value="in">India</option><option value="gb">United Kingdom</option><option value="ca">Canada</option><option value="au">Australia</option><option value="de">Germany</option></select></label>
+          <button className="jobs-search-button" type="submit" disabled={searching}>{searching ? <LoaderCircle size={15} className="job-agent-spinner" /> : <Search size={15} />}{searching ? "Searching…" : "Browse all jobs"}<ArrowRight size={15} /></button>
         </form>
+
+        <div className="job-agent-quick-searches" aria-label="Popular job searches">{["Software jobs", "Frontend developer", "Backend developer", "Full stack developer", "Internships", "Data analyst"].map((role) => <button key={role} type="button" onClick={() => setQuery(role)}>{role}</button>)}</div>
 
         {error && <p className="job-agent-error" role="alert">{error}</p>}
         {searching && <p className="job-agent-status" role="status"><LoaderCircle size={16} className="job-agent-spinner" /> Looking for matching roles…</p>}
@@ -158,6 +171,7 @@ export default function JobApplicationAgent() {
             ))}
           </div>
         )}
+        {cursor && <button className="job-agent-load-more" type="button" onClick={() => void searchJobs(undefined, cursor)} disabled={loadingMore || searching}>{loadingMore ? <LoaderCircle size={15} className="job-agent-spinner" /> : <ArrowRight size={15} />}{loadingMore ? "Loading more jobs…" : "Load more jobs"}</button>}
       </section>
 
       {selectedJob && (

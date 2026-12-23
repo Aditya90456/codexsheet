@@ -5,8 +5,10 @@
 .job-agent-hero-note>strong { color:#2b4235; font:500 clamp(18px,2vw,24px) Georgia,serif; }
 .job-agent-hero-note>small { color:#77867f; font-size:10px; line-height:1.55; }
 .job-agent-board { padding-top:14px; }
-.job-agent-search { grid-template-columns:minmax(0,1fr) minmax(0,.8fr) auto; gap:8px; }
+.job-agent-search { grid-template-columns:minmax(0,1fr) minmax(0,.8fr) minmax(125px,.48fr) auto; gap:8px; }
 .job-agent-search .jobs-search-field { border:1px solid #edf0ed; border-radius:7px; }
+.jobs-search-country { display:grid; align-content:center; gap:3px; min-width:0; padding:6px 10px; border:1px solid #edf0ed; border-radius:7px; color:#7b8980; background:white; font-size:8px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+.jobs-search-country select { width:100%; min-width:0; border:0; outline:0; color:#35473a; background:transparent; font:600 11px inherit; text-transform:none; }
 .job-agent-search .jobs-search-button { min-height:44px; }
 .job-agent-search .jobs-search-button:disabled { opacity:.7; cursor:wait; }
 .job-agent-status,.job-agent-error { display:flex; align-items:center; gap:8px; margin:14px 0 0; font-size:12px; }
@@ -49,10 +51,18 @@
 .job-agent-draft ul { display:grid; gap:5px; margin:0; padding-left:18px; }
 .job-agent-draft textarea { min-height:190px; }
 .job-agent-final-review { padding:9px 11px; border-left:3px solid #709879; background:#eff5ee; }
+.job-agent-quick-searches { display:flex; flex-wrap:wrap; gap:7px; margin-top:12px; }
+.job-agent-quick-searches button { padding:7px 10px; border:1px solid #dce6de; border-radius:999px; color:#426453; background:#f5f8f5; font:600 10px/1.2 inherit; cursor:pointer; }
+.job-agent-quick-searches button:hover { border-color:#89ac91; color:#24553b; background:#eaf3eb; }
+.job-agent-load-more { display:flex; align-items:center; justify-content:center; gap:8px; min-height:40px; margin:16px auto 0; padding:0 16px; border:1px solid #d7e3d9; border-radius:8px; color:#2e775d; background:#f7faf7; font-size:11px; font-weight:750; cursor:pointer; }
+.job-agent-load-more:hover { border-color:#8cac94; background:#eef5ef; }
+.job-agent-load-more:disabled { opacity:.65; cursor:wait; }
 :root[data-theme="red"] .job-agent-hero-note { border-color:#2a2021; background:#140f10e8; }
 :root[data-theme="red"] .job-agent-hero-note>strong,:root[data-theme="red"] .job-agent-draft-panel>header h3 { color:#f4e3e5; }
 :root[data-theme="red"] .job-agent-hero-note>small,:root[data-theme="red"] .job-agent-draft-panel>header p { color:#c0aeb1; }
 :root[data-theme="red"] .job-agent-search .jobs-search-field { border-color:#392729; }
+:root[data-theme="red"] .jobs-search-country { border-color:#392729; color:#a99296; background:#130f10; }
+:root[data-theme="red"] .jobs-search-country select { color:#f0e3e5; }
 :root[data-theme="red"] .job-agent-error { border-color:#61333a; color:#ffc0c7; background:#231315; }
 :root[data-theme="red"] .job-agent-card,:root[data-theme="red"] .job-agent-draft-panel { border-color:#2b2022; background:#151011; }
 :root[data-theme="red"] .job-agent-company-mark { color:#f08090; background:#251719; }
@@ -69,6 +79,10 @@
 :root[data-theme="red"] .job-agent-draft section { border-color:#332629; background:#100c0d; }
 :root[data-theme="red"] .job-agent-draft p,:root[data-theme="red"] .job-agent-draft li { color:#d5c1c4; }
 :root[data-theme="red"] .job-agent-final-review { border-color:#77404a; background:#1b1415; }
+:root[data-theme="red"] .job-agent-quick-searches button { border-color:#392729; color:#e5b8c0; background:#1a1214; }
+:root[data-theme="red"] .job-agent-quick-searches button:hover { border-color:#78434c; color:#ffe1e5; background:#26181b; }
+:root[data-theme="red"] .job-agent-load-more { border-color:#392729; color:#f0a0ac; background:#171112; }
+:root[data-theme="red"] .job-agent-load-more:hover { border-color:#79444c; background:#241719; }
 @media(max-width:720px) {
   .job-agent-hero { grid-template-columns:1fr; gap:18px; }
   .job-agent-search { grid-template-columns:1fr; }

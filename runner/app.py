@@ -1368,17 +1368,29 @@ def job_search():
         return jsonify({"error": "Send a job query as JSON."}), 400
     query = data.get("query")
     location = data.get("location", "")
+    country = data.get("country", "us")
+    cursor = data.get("cursor", "")
     if not isinstance(query, str) or not query.strip() or len(query.strip()) > 160:
         return jsonify({"error": "Enter a role, company, or skill in 1 to 160 characters."}), 400
     if not isinstance(location, str) or len(location.strip()) > 100:
         return jsonify({"error": "Location must be 100 characters or fewer."}), 400
+    if not isinstance(country, str) or not re.fullmatch(r"[a-zA-Z]{2}", country.strip()):
+        return jsonify({"error": "Choose a valid two-letter country code."}), 400
+    if not isinstance(cursor, str) or len(cursor) > 4000:
+        return jsonify({"error": "The job page cursor is invalid."}), 400
     if rate_limited(job_search_request_times[request.remote_addr or "local"], 10):
         return jsonify({"error": "Job search is rate limited. Wait a minute and try again."}), 429
 
     search_query = f"{query.strip()} in {location.strip()}" if location.strip() else query.strip()
-    params = urlencode({"query": search_query, "page": "1", "num_pages": "1", "country": "IN"})
+    params = urlencode({
+        "query": search_query,
+        "num_pages": "1",
+        "country": country.strip().lower(),
+        "date_posted": "all",
+        **({"cursor": cursor} if cursor else {}),
+    })
     api_request = Request(
-        f"https://jsearch.p.rapidapi.com/search?{params}",
+        f"https://jsearch.p.rapidapi.com/search-v2?{params}",
         headers={
             "X-RapidAPI-Key": api_key,
             "X-RapidAPI-Host": "jsearch.p.rapidapi.com",
@@ -1398,7 +1410,8 @@ def job_search():
         app.logger.warning("JSearch request failed: %s", exc)
         return jsonify({"error": "Could not reach the job provider. Please try again shortly."}), 502
 
-    results = result.get("data") if isinstance(result, dict) else None
+    payload = result.get("data") if isinstance(result, dict) else None
+    results = payload.get("jobs") if isinstance(payload, dict) else payload
     if not isinstance(results, list):
         app.logger.warning("JSearch returned an invalid response shape")
         return jsonify({"error": "The job provider returned an invalid response."}), 502
@@ -1428,7 +1441,8 @@ def job_search():
             "applyUrl": apply_url,
             "description": clean_listing_text(item.get("job_description"), 6000),
         })
-    return jsonify({"jobs": jobs})
+    cursor = payload.get("cursor") if isinstance(payload, dict) and isinstance(payload.get("cursor"), str) else ""
+    return jsonify({"jobs": jobs, "cursor": cursor})
 
 
 @app.post("/api/job-draft")
