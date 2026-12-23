@@ -65,5 +65,6 @@ export function useUnlocks(userId: string | null, verifiedEmail = false): Unlock
 
 /** Does this account get the rail the product opens? Mentors and old all-access payers always do. */
 export function unlocksRail(unlocks: Unlocks, product: ProductId): boolean {
+  if (product === "dsa450") return true;
   return unlocks.mentor || unlocks.owned[product];
 }

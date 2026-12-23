@@ -284,8 +284,8 @@ export const selfHeadedViews: WorkspaceView[] = [
 
 const viewSeo: Record<WorkspaceView, { title: string; description: string }> = {
   home: {
-    title: "DSA 450 Practice Sheet: 450 Questions by Pattern",
-    description: "Practice 50 free DSA interview questions, then unlock all 450 pattern-wise problems for ₹20 one-time. Track progress by topic and pattern.",
+    title: "Free DSA 450 Practice Sheet: 450 Questions by Pattern",
+    description: "Practice all 450 DSA interview questions for free, organized by pattern, topic, company, and progress.",
   },
   dashboard: { title: "Your DSA dashboard — CodexSheet", description: "Track streaks, weak patterns and the next problem worth your time." },
   progress: { title: "Your Supabase progress — CodexSheet", description: "Track solved DSA problems, active patterns, and synced learning progress." },
@@ -299,8 +299,8 @@ const viewSeo: Record<WorkspaceView, { title: string; description: string }> = {
     title: "AI-personalized DSA practice sheet — CodexSheet",
     description: "Tell CodexSheet AI your goal, timeline, pace, and weak patterns. Get a focused DSA practice plan built from the curated problem library.",
   },
-  "dsa-450": { title: "DSA 450: 450 Interview Questions by Pattern | CodexSheet", description: "Practice 50 free DSA interview questions, then unlock all 450 pattern-wise problems for a one-time ₹20 payment. Track progress by topic and pattern." },
-  "dsa-450-practice": { title: "DSA 450 Practice: Pattern-Wise Coding Questions | CodexSheet", description: "Browse DSA interview questions by pattern, topic, company and progress. Start with 50 free questions; unlock the complete 450-question sheet for ₹20." },
+  "dsa-450": { title: "DSA 450: 450 Free Interview Questions by Pattern | CodexSheet", description: "Practice all 450 DSA interview questions for free, organized by pattern, topic, company, and progress." },
+  "dsa-450-practice": { title: "DSA 450 Practice: 450 Free Pattern-Wise Coding Questions | CodexSheet", description: "Browse and practise all 450 DSA interview questions for free by pattern, topic, company, and status." },
   patterns: {
     title: "16 DSA patterns, each with a spoken lesson film — CodexSheet",
     description: "Every pattern behind the 250-problem DSA sheet: how to spot it, the code skeleton, an eight-week interview plan, and a lesson film that reads its own captions in eight Indian languages while the real algorithm runs step by step on screen.",
@@ -1569,7 +1569,6 @@ function AppContent() {
   // One definer-side RPC answers product entitlements for this account and
   // tells us whether it is a mentor. With Supabase missing the dev build never locks.
   const unlocks = useUnlocks(userId ?? null);
-  const hasDsa450Access = unlocks.loaded && unlocksRail(unlocks, "dsa450");
   // A lock panel sends checkout to the exact product the student was viewing.
   const [checkoutProduct, setCheckoutProduct] = useState<ProductId>("dsa450");
   const lockedFor = (product: ProductId) => !unlocksRail(unlocks, product);
@@ -1688,7 +1687,7 @@ function AppContent() {
           "@type": "Product",
           "@id": `${productUrl}#product`,
           name: "CodexSheet DSA 450 Pattern-Wise Practice Sheet",
-          description: "A 450-question DSA practice sheet organized by interview pattern and topic. Preview 50 questions for free; unlock the full sheet with a one-time payment.",
+      description: "The complete 450-question DSA practice sheet, free to use and organized by interview pattern and topic.",
           category: "Online DSA interview practice",
           brand: { "@type": "Brand", name: "CodexSheet" },
           url: productUrl,
@@ -2801,19 +2800,19 @@ function AppContent() {
   }
 
   if (activeView === "dsa-450") {
-    return <div className="dsa450-public ui-scope"><AiTopNav activeView={activeView} onNavigate={navigateToView} authenticated={Boolean(isSignedIn)} /><Dsa450ProductPage hasFullAccess={hasDsa450Access} onPayNow={() => openCheckout("dsa450")} onPractice={() => navigateToView("dsa-450-practice")} /><StudentFooter compact /></div>;
+    return <div className="dsa450-public ui-scope"><AiTopNav activeView={activeView} onNavigate={navigateToView} authenticated={Boolean(isSignedIn)} /><Dsa450ProductPage onPractice={() => navigateToView("dsa-450-practice")} /><StudentFooter compact /></div>;
   }
   if (activeView === "home") {
-    return <div className="dsa450-public ui-scope"><AiTopNav activeView={activeView} onNavigate={navigateToView} authenticated={Boolean(isSignedIn)} /><Dsa450HomePage hasFullAccess={hasDsa450Access} onPayNow={() => openCheckout("dsa450")} onPractice={() => navigateToView("dsa-450-practice")} /><StudentFooter compact /></div>;
+    return <div className="dsa450-public ui-scope"><AiTopNav activeView={activeView} onNavigate={navigateToView} authenticated={Boolean(isSignedIn)} /><Dsa450HomePage onPractice={() => navigateToView("dsa-450-practice")} /><StudentFooter compact /></div>;
   }
   if (activeView === "dsa-450-practice") {
-    return <div className="dsa450-public ui-scope"><AiTopNav activeView={activeView} onNavigate={navigateToView} authenticated={Boolean(isSignedIn)} /><Dsa450PracticePage hasFullAccess={hasDsa450Access} onPayNow={() => openCheckout("dsa450")} /><StudentFooter /></div>;
+    return <div className="dsa450-public ui-scope"><AiTopNav activeView={activeView} onNavigate={navigateToView} authenticated={Boolean(isSignedIn)} /><Dsa450PracticePage /><StudentFooter /></div>;
   }
   if (activeView === "ai-sheet") {
     return (
       <div className="ai-sheet-dsa450 ui-scope">
         <AiTopNav activeView={activeView} onNavigate={navigateToView} authenticated={Boolean(isSignedIn)} />
-        <Dsa450PracticePage hasFullAccess={hasDsa450Access} onPayNow={() => openCheckout("dsa450")} />
+        <Dsa450PracticePage />
         <StudentFooter />
       </div>
     );

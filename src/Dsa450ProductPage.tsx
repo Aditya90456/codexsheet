@@ -5,16 +5,10 @@ import "./dsa450-redesign.css";
 const patternCount = new Set(dsa450Problems.map((problem) => problem.pattern)).size;
 
 export default function Dsa450ProductPage({
-  hasFullAccess,
-  onPayNow,
   onPractice,
 }: {
-  hasFullAccess: boolean;
-  onPayNow: () => void;
   onPractice: () => void;
 }) {
-  const onPrimaryAction = hasFullAccess ? onPractice : onPayNow;
-
   return (
     <main className="dsa450-redesign">
       <section className="dsa450-redesign-hero">
@@ -30,14 +24,14 @@ export default function Dsa450ProductPage({
           </div>
 
           <div className="dsa450-redesign-actions">
-            <button type="button" className="dsa450-redesign-primary" onClick={onPrimaryAction}>
-              {hasFullAccess ? "Open DSA 450 practice" : "Unlock all 450"} <ArrowRight size={17} />
+            <button type="button" className="dsa450-redesign-primary" onClick={onPractice}>
+              Start free DSA 450 practice <ArrowRight size={17} />
             </button>
           </div>
 
           <div className="dsa450-redesign-promise">
             <ShieldCheck size={16} />
-            <span>{hasFullAccess ? "Full access active · Lifetime access" : "One-time ₹20 · UPI checkout · Lifetime access"}</span>
+            <span>All 450 questions free · Progress saved in your browser</span>
           </div>
         </div>
 
@@ -59,11 +53,11 @@ export default function Dsa450ProductPage({
                 <small>+ {patternCount - 4} more patterns</small>
               </div>
               <div className="dsa450-redesign-list">
-                <div className="dsa450-redesign-list-head"><span>FREE TRIAL</span><b>01–50</b></div>
+                <div className="dsa450-redesign-list-head"><span>FREE FULL SHEET</span><b>01–450</b></div>
                 <div><i>01</i><span><strong>Reverse the array</strong><small>Arrays · Two pointers</small></span><Check size={14} /></div>
                 <div><i>02</i><span><strong>Find maximum and minimum</strong><small>Arrays · One pass</small></span><span className="dsa450-redesign-circle" /></div>
                 <div><i>03</i><span><strong>Sort 0s, 1s and 2s</strong><small>Arrays · Three-way partition</small></span><span className="dsa450-redesign-circle" /></div>
-                <div className="dsa450-redesign-progress"><span /><small>50-question free preview</small></div>
+                <div className="dsa450-redesign-progress"><span /><small>All 450 questions are free</small></div>
               </div>
             </div>
             <div className="dsa450-redesign-window-foot">
@@ -84,11 +78,11 @@ export default function Dsa450ProductPage({
       </section>
 
       <section className="dsa450-redesign-offers" aria-label="DSA sheet offers">
-        <button type="button" className="dsa450-redesign-offer dsa450-redesign-offer-featured" onClick={onPrimaryAction}>
+        <button type="button" className="dsa450-redesign-offer dsa450-redesign-offer-featured" onClick={onPractice}>
           <span>COMPLETE SHEET</span>
           <strong>All 450 questions</strong>
           <small>Pattern-wise practice · lifetime access</small>
-          <b>{hasFullAccess ? "Open practice" : "Unlock for ₹20"} <ArrowRight size={15} /></b>
+          <b>Start free practice <ArrowRight size={15} /></b>
         </button>
       </section>
 
@@ -104,9 +98,9 @@ export default function Dsa450ProductPage({
             <p>Explore {patternCount} patterns across {dsa450Topics.length} topic groups, including arrays, binary trees, graphs, dynamic programming, greedy algorithms, tries, and bit manipulation.</p>
           </article>
           <article>
-            <h3>Try the DSA 450 sheet before unlocking</h3>
-            <p>Start with 50 free practice questions. Unlock the full 450-question sheet for a one-time ₹20 payment with lifetime access.</p>
-            <a href="/dsa-450/practice">Browse the free DSA question preview <ArrowRight size={14} /></a>
+            <h3>All 450 questions are free</h3>
+            <p>Browse the complete pattern-wise sheet and practice every question without a purchase.</p>
+            <a href="/dsa-450/practice">Open all 450 DSA questions <ArrowRight size={14} /></a>
           </article>
           <article>
             <h3>Keep your practice moving</h3>

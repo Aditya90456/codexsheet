@@ -34,7 +34,7 @@ function nextStatus(status: ProblemStatus): ProblemStatus {
   return status === "Todo" ? "In progress" : status === "In progress" ? "Solved" : "Todo";
 }
 
-export default function Dsa450Sheet({ hasFullAccess, onPayNow }: { hasFullAccess: boolean; onPayNow: () => void }) {
+export default function Dsa450Sheet() {
   const [progress, setProgress] = useState<StatusMap>(readProgress);
   const [query, setQuery] = useState("");
   const [pattern, setPattern] = useState("All patterns");
@@ -152,21 +152,6 @@ export default function Dsa450Sheet({ hasFullAccess, onPayNow }: { hasFullAccess
       setFeedbackReady(true);
     }
 
-    if (!hasFullAccess) {
-      return (
-        <main className="dsa450-page">
-          <a className="dsa450-return-link" href="/dsa-450">← DSA 450 overview</a>
-          <section className="dsa450-trial-unlock dsa450-full-lock">
-            <div>
-              <span className="dsa450-eyebrow">FULL 450-QUESTION SHEET</span>
-              <strong>Unlock the complete DSA 450 sheet</strong>
-              <small>Pay ₹20 once to open all 450 pattern-wise questions and save your progress.</small>
-            </div>
-            <button type="button" className="dsa450-pay-cta" onClick={onPayNow}>Unlock for ₹20 <ArrowRight size={14} /></button>
-          </section>
-        </main>
-      );
-    }
   }
 
   return (

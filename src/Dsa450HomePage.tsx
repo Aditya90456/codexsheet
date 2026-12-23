@@ -5,16 +5,10 @@ import "./dsa450-home.css";
 const patternCount = new Set(dsa450Problems.map((problem) => problem.pattern)).size;
 
 export default function Dsa450HomePage({
-  hasFullAccess,
-  onPayNow,
   onPractice,
 }: {
-  hasFullAccess: boolean;
-  onPayNow: () => void;
   onPractice: () => void;
 }) {
-  const onPrimaryAction = hasFullAccess ? onPractice : onPayNow;
-
   return (
     <main className="dsa450-home">
       <section className="dsa450-home-hero">
@@ -22,8 +16,8 @@ export default function Dsa450HomePage({
         <h1>Crack DSA around <em>your schedule.</em></h1>
         <p>Get a clear pattern-wise plan, practise 450 classic questions, and track every step in one place.</p>
         <div className="dsa450-home-actions">
-          <button type="button" onClick={onPrimaryAction}>
-            {hasFullAccess ? "Open DSA 450 practice" : <>Unlock full sheet <b>₹20</b></>}
+          <button type="button" onClick={onPractice}>
+            Open all 450 questions free
           </button>
         </div>
       </section>
@@ -70,17 +64,17 @@ export default function Dsa450HomePage({
         <div><strong>{dsa450Problems.length}</strong><span>curated questions</span></div>
         <div><strong>{patternCount}</strong><span>study patterns</span></div>
         <div><strong>{dsa450Topics.length}</strong><span>topic groups</span></div>
-        <div><strong>₹20</strong><span>one-time access</span></div>
+        <div><strong>FREE</strong><span>complete DSA 450 sheet</span></div>
       </section>
 
       <section className="dsa450-home-offer">
         <div>
-          <span>{hasFullAccess ? "ACCESS ACTIVE" : "ONE-TIME OFFER"}</span>
-          <h2>{hasFullAccess ? "Your complete 450 DSA sheet is ready." : "Unlock the complete 450 DSA sheet."}</h2>
-          <p>Pattern-wise practice, lifetime access, and progress saved in your browser.</p>
+          <span>FREE FOR EVERY STUDENT</span>
+          <h2>The complete 450 DSA sheet is ready.</h2>
+          <p>Practice by pattern and save progress in your browser, with no payment required.</p>
         </div>
-        <button type="button" onClick={onPrimaryAction}>
-          {hasFullAccess ? "Open practice" : "Unlock for ₹20"} <ArrowRight size={16} />
+        <button type="button" onClick={onPractice}>
+          Open free practice <ArrowRight size={16} />
         </button>
       </section>
     </main>
