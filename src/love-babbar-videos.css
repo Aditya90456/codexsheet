@@ -1,0 +1,15 @@
+.love-babbar-videos-page{max-width:1240px;margin:0 auto;padding:34px 26px 72px;color:#f8f4f5}
+.love-babbar-videos-hero{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:32px;min-height:300px;overflow:hidden;padding:42px;border:1px solid rgba(255,141,162,.18);border-radius:22px;background:radial-gradient(ellipse at 84% 18%,rgba(233,65,95,.2),transparent 38%),linear-gradient(135deg,#181014,#0d0c10 76%);box-shadow:0 26px 72px #0004}
+.love-babbar-videos-copy{position:relative;z-index:1;max-width:720px}
+.love-babbar-videos-kicker{display:inline-flex;align-items:center;gap:8px;color:#ff9bad;font-size:11px;font-weight:800;letter-spacing:.16em}
+.love-babbar-videos-hero h1{margin:20px 0 12px;color:#fff;font-size:clamp(42px,7vw,76px);line-height:.98;letter-spacing:-.075em}
+.love-babbar-videos-hero h1 em{color:#ff91a3;font-family:Georgia,serif;font-weight:500;letter-spacing:-.06em}
+.love-babbar-videos-hero p{max-width:620px;margin:0;color:#c6b9bd;font-size:15px;line-height:1.7}
+.love-babbar-videos-stats{display:flex;flex-wrap:wrap;gap:20px;margin-top:25px;color:#cbbfc2;font-size:12px}
+.love-babbar-videos-stats span{display:inline-flex;align-items:center;gap:7px}
+.love-babbar-videos-stats strong{color:#fff;font-size:15px}
+.love-babbar-videos-source{position:relative;z-index:1;display:inline-flex;flex:none;align-items:center;gap:8px;padding:12px 15px;border:1px solid #ffffff26;border-radius:10px;background:#ffffff0b;color:#fff;text-decoration:none;font-size:12px;font-weight:700;transition:background .2s,border-color .2s}
+.love-babbar-videos-source:hover{border-color:#ff91a3;background:#ffffff15}
+.love-babbar-videos-mark{position:absolute;right:8%;top:14%;display:grid;width:106px;height:106px;place-items:center;border:1px solid #ff91a333;border-radius:30px;background:#ef40611a;color:#ff91a3;transform:rotate(12deg)}
+.love-babbar-videos-page>.lesson-videos{margin-top:22px}
+@media(max-width:700px){.love-babbar-videos-page{padding:18px 12px 48px}.love-babbar-videos-hero{display:block;min-height:0;padding:26px 20px}.love-babbar-videos-mark{right:20px;top:20px;width:58px;height:58px;border-radius:17px}.love-babbar-videos-mark svg{width:22px}.love-babbar-videos-copy{padding-top:35px}.love-babbar-videos-hero h1{font-size:48px}.love-babbar-videos-source{margin-top:22px}}

@@ -138,6 +138,7 @@ const DsaCareerRoadmap = ReactAsync.lazy(() => import("./DsaCareerRoadmap"));
 const AiPracticeSheet = ReactAsync.lazy(() => import("./AiPracticeSheet"));
 const DoubtAI = ReactAsync.lazy(() => import("./DoubtAI"));
 const Dsa450PracticePage = ReactAsync.lazy(() => import("./Dsa450PracticePage"));
+const LoveBabbarVideosPage = ReactAsync.lazy(() => import("./LoveBabbarVideosPage"));
 const Dsa450ProductPage = ReactAsync.lazy(() => import("./Dsa450ProductPage"));
 const Dsa450HomePage = ReactAsync.lazy(() => import("./Dsa450HomePage"));
 const TributePage = ReactAsync.lazy(() => import("./TributePage"));
@@ -213,7 +214,7 @@ function sheetGroupHint(group: Problem[], mode: SheetGroupMode) {
   const members = new Set(group.map((problem) => problem.pattern));
   return `${members.size} ${members.size === 1 ? "pattern" : "patterns"} · ${mustKnow} must-know`;
 }
-export type WorkspaceView = "home" | "dashboard" | "progress" | "ai-sheet" | "ai-builder" | "ai-learning" | "ai-course" | "code-review" | "code-editor" | "android-studio" | "problems" | "dsa-450" | "dsa-450-practice" | "patterns" | "companies" | "dsa-ide" | "dsa-course" | "dsa-editor" | "dsa-lab" | "personal-profile" | "dsa-voice" | "vibe-coding" | "programming-basics" | "leaderboard" | "certificate" | "verify" | "calendar" | "roadmap" | "dsa-roadmap" | "dsa-ai-roadmap" | "web-development-roadmap" | "jobs" | "lld" | "whiteboard" | "chat" | "doubt-ai" | "notes" | "articles" | "resume" | "mentorship" | "mentees" | "marketplace" | "studio" | "experiences" | "radar" | "interviews" | "network" | "arena" | "tournament" | "mahima-tribute" | "striver-tribute" | "saumya-tribute";
+export type WorkspaceView = "home" | "dashboard" | "progress" | "ai-sheet" | "ai-builder" | "ai-learning" | "ai-course" | "code-review" | "code-editor" | "android-studio" | "problems" | "dsa-450" | "dsa-450-practice" | "love-babbar-sheet" | "patterns" | "companies" | "dsa-ide" | "dsa-course" | "dsa-editor" | "dsa-lab" | "personal-profile" | "dsa-voice" | "vibe-coding" | "programming-basics" | "leaderboard" | "certificate" | "verify" | "calendar" | "roadmap" | "dsa-roadmap" | "dsa-ai-roadmap" | "web-development-roadmap" | "jobs" | "lld" | "whiteboard" | "chat" | "doubt-ai" | "notes" | "articles" | "resume" | "mentorship" | "mentees" | "marketplace" | "studio" | "experiences" | "radar" | "interviews" | "network" | "arena" | "tournament" | "mahima-tribute" | "striver-tribute" | "saumya-tribute";
 
 export const viewPaths: Record<WorkspaceView, string> = {
   home: "/",
@@ -229,6 +230,7 @@ export const viewPaths: Record<WorkspaceView, string> = {
   problems: "/problems",
   "dsa-450": "/dsa-450",
   "dsa-450-practice": "/dsa-450/practice",
+  "love-babbar-sheet": "/love-babbar-videos",
   patterns: "/patterns",
   companies: "/companies",
   "dsa-ide": "/ide/cody",
@@ -278,7 +280,7 @@ const siteOrigin = "https://www.codexsheet.in";
 // wrong. Anything not listed here is a plain rail and gets the band.
 export const selfHeadedViews: WorkspaceView[] = [
   "home", "dashboard", "leaderboard", "certificate", "verify", "patterns", "progress",
-  "companies", "articles", "resume", "jobs", "radar", "interviews", "experiences",
+  "companies", "articles", "resume", "jobs", "love-babbar-sheet", "radar", "interviews", "experiences",
   "mentorship", "mentees", "marketplace", "studio", "network", "dsa-course", "dsa-editor", "personal-profile", "dsa-voice", "vibe-coding", "web-development-roadmap", "ai-builder", "ai-learning", "ai-course", "code-review", "programming-basics", "arena", "tournament", "dsa-roadmap",
 ];
 
@@ -301,6 +303,7 @@ const viewSeo: Record<WorkspaceView, { title: string; description: string }> = {
   },
   "dsa-450": { title: "DSA 450: 450 Free Interview Questions by Pattern | CodexSheet", description: "Practice all 450 DSA interview questions for free, organized by pattern, topic, company, and progress." },
   "dsa-450-practice": { title: "DSA 450 Practice: 450 Free Pattern-Wise Coding Questions | CodexSheet", description: "Browse and practise all 450 DSA interview questions for free by pattern, topic, company, and status." },
+  "love-babbar-sheet": { title: "Love Babbar DSA Videos | CodexSheet", description: "Watch the Love Babbar and CodeHelp DSA placement series in CodexSheet. Browse lessons by topic and play videos in the page." },
   patterns: {
     title: "16 DSA patterns, each with a spoken lesson film — CodexSheet",
     description: "Every pattern behind the 250-problem DSA sheet: how to spot it, the code skeleton, an eight-week interview plan, and a lesson film that reads its own captions in eight Indian languages while the real algorithm runs step by step on screen.",
@@ -453,6 +456,7 @@ function AiTopNav({
         </div>}
         <div className="ai-sidebar-section"><span className="ai-sidebar-section-label">LEARN</span>
           <button className={`ai-topnav-link ai-topnav-dsa${activeView === "dsa-450" || activeView === "dsa-450-practice" || activeView === "ai-sheet" ? " active" : ""}`} type="button" aria-current={activeView === "dsa-450" || activeView === "dsa-450-practice" || activeView === "ai-sheet" ? "page" : undefined} onClick={() => navigate("dsa-450")}><CodeXml size={16} /><span>450 DSA Sheet</span></button>
+          <button className={`ai-topnav-link${activeView === "love-babbar-sheet" ? " active" : ""}`} type="button" aria-current={activeView === "love-babbar-sheet" ? "page" : undefined} onClick={() => navigate("love-babbar-sheet")}><Play size={16} /><span>Love Babbar Videos</span></button>
           <button className={`ai-topnav-link${activeView === "web-development-roadmap" ? " active" : ""}`} type="button" aria-current={activeView === "web-development-roadmap" ? "page" : undefined} onClick={() => navigate("web-development-roadmap")}><MapIcon size={16} /><span>Web Development Roadmap</span></button>
           <button className={`ai-topnav-link${activeView === "jobs" ? " active" : ""}`} type="button" aria-current={activeView === "jobs" ? "page" : undefined} onClick={() => navigate("jobs")}><Briefcase size={16} /><span>Jobs News</span></button>
           <button className={`ai-topnav-link${activeView === "ai-course" ? " active" : ""}`} type="button" aria-current={activeView === "ai-course" ? "page" : undefined} onClick={() => navigate("ai-course")}><Play size={16} /><span>AI Video Course</span></button>
@@ -2807,6 +2811,9 @@ function AppContent() {
   }
   if (activeView === "dsa-450-practice") {
     return <div className="dsa450-public ui-scope"><AiTopNav activeView={activeView} onNavigate={navigateToView} authenticated={Boolean(isSignedIn)} /><Dsa450PracticePage /><StudentFooter /></div>;
+  }
+  if (activeView === "love-babbar-sheet") {
+    return <div className="dsa450-public ui-scope"><AiTopNav activeView={activeView} onNavigate={navigateToView} authenticated={Boolean(isSignedIn)} /><LoveBabbarVideosPage /><StudentFooter /></div>;
   }
   if (activeView === "ai-sheet") {
     return (
