@@ -5,6 +5,7 @@ import DsaCourseStudio from "./DsaCourseStudio";
 import { devaTestCaseCount, devaTestCases } from "./deva-test-cases";
 import { parseTestLiteral, splitTestArguments } from "./deva-judge";
 import { starterFor, starters } from "./deva-starters";
+import { detectIntent, detectLevel, detectPattern, teachOffline, type MentorTurn } from "./dsa-mentor-brain";
 import { supabase } from "./lib/supabase";
 
 type Language = "JavaScript";
@@ -308,7 +309,7 @@ export default function DsaCodingWorkspace({ problems, userId, focusProblem, voi
   const [saveMessage, setSaveMessage] = useState("Saved locally");
   const [aiOpen, setAiOpen] = useState(false);
   const [aiQuestion, setAiQuestion] = useState("");
-  const [aiReply, setAiReply] = useState("");
+  const [aiMessages, setAiMessages] = useState<Array<{ role: "user" | "assistant"; content: string; offline?: boolean }>>([]);
   const [aiError, setAiError] = useState("");
   const [aiBusy, setAiBusy] = useState(false);
   const [codyPanel, setCodyPanel] = useState<"explorer" | "search" | "problems" | "ai">("explorer");
@@ -365,20 +366,98 @@ export default function DsaCodingWorkspace({ problems, userId, focusProblem, voi
   async function askDevaAi(question: string) {
     const prompt = question.trim();
     if (!prompt || aiBusy) return;
-    setAiBusy(true); setAiError(""); setAiReply("");
-    const context = `Problem: ${problem?.title ?? "DSA problem"} (${problem?.pattern ?? ""}, ${problem?.difficulty ?? ""})\nLanguage: ${language}\nStudent request: ${prompt}\n\nCurrent code:\n${code.slice(0, 1_350)}`;
+    setAiBusy(true);
+    setAiError("");
+    setAiOpen(true);
+
+    const failureContext = submission?.error
+      ? `\nSubmission error: ${submission.error}`
+      : submission && submission.passed < submission.total
+        ? `\nFailed tests: ${submission.passed}/${submission.total} passed (${submission.details[0] ?? ""})`
+        : runOutput?.error || runOutput?.stderr
+          ? `\nRun error: ${runOutput.error ?? runOutput.stderr}`
+          : "";
+
+    const contextPrompt = `Problem #${problem?.number ?? 1}: ${problem?.title ?? "DSA problem"} (Pattern: ${problem?.pattern ?? "General"}, Difficulty: ${problem?.difficulty ?? "Easy"})\nLanguage: ${language}${failureContext}\n\nStudent doubt: ${prompt}\n\nCurrent code:\n\`\`\`javascript\n${code.slice(0, 1_100)}\n\`\`\``;
+
+    const historyForApi = [
+      ...aiMessages.slice(-6).map((m) => ({ role: m.role, content: m.content.slice(0, 900) })),
+      { role: "user" as const, content: contextPrompt.slice(0, 1_200) },
+    ];
+
+    setAiMessages((prev) => [...prev, { role: "user", content: prompt }, { role: "assistant", content: "" }]);
+    setAiQuestion("");
+
     try {
-      const response = await fetch("/api/tutor", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ model: "gemini-3.6-flash", messages: [{ role: "user", content: context }] }),
-        signal: AbortSignal.timeout(45_000),
+      const response = await fetch("/api/doubt-ai", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ persona: "tutor", language: "en", stream: true, messages: historyForApi }),
+        signal: AbortSignal.timeout(15_000),
       });
-      const data = await readJsonResponse<{ answer?: string; error?: string }>(response);
-      if (!response.ok) throw new Error(data.error ?? "Gemini could not respond. Try again.");
-      setAiReply(data.answer ?? "No response returned."); setAiQuestion("");
-    } catch (error) {
-      setAiError(error instanceof Error ? error.message : "Could not reach Google Gemini. Try again.");
-    } finally { setAiBusy(false); }
+      if (!response.ok) {
+        const body = await readJsonResponse<{ error?: string }>(response).catch(() => ({ error: undefined }));
+        throw new Error(body.error ?? "Doubt AI could not answer just now.");
+      }
+      if (!response.headers.get("content-type")?.includes("text/event-stream") || !response.body) {
+        throw new Error("Doubt AI returned an unreadable stream.");
+      }
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      let received = false;
+
+      const appendChunk = (text: string) => {
+        received = true;
+        setAiMessages((prev) =>
+          prev.map((m, idx) => (idx === prev.length - 1 ? { ...m, content: m.content + text } : m)),
+        );
+      };
+
+      const consumeEvent = (rawEvent: string) => {
+        const lines = rawEvent.split(/\r?\n/);
+        const eventType = lines.find((l) => l.startsWith("event:"))?.slice(6).trim();
+        const data = lines.filter((l) => l.startsWith("data:")).map((l) => l.slice(5).trim()).join("\n");
+        if (!data) return;
+        const payload = JSON.parse(data) as { text?: string; error?: string };
+        if (eventType === "error") throw new Error(payload.error ?? "Doubt AI stream failed.");
+        if (typeof payload.text === "string") appendChunk(payload.text);
+      };
+
+      while (true) {
+        const { value, done } = await reader.read();
+        buffer += decoder.decode(value, { stream: !done });
+        const events = buffer.split(/\r?\n\r?\n/);
+        buffer = events.pop() ?? "";
+        events.forEach(consumeEvent);
+        if (done) {
+          if (buffer.trim()) consumeEvent(buffer);
+          break;
+        }
+      }
+      if (!received) throw new Error("Empty response from Doubt AI.");
+    } catch {
+      const detected = detectPattern(`${problem?.pattern ?? ""} ${problem?.title ?? ""} ${prompt}`);
+      const turn: MentorTurn | null = detected
+        ? {
+            pattern: detected,
+            intent: detectIntent(prompt),
+            level: detectLevel(prompt),
+            problem: problem?.title ?? prompt.slice(0, 140),
+          }
+        : null;
+      const fallbackText = turn
+        ? teachOffline(turn, 0).join(" ")
+        : `Focus on the ${problem?.pattern ?? "core"} pattern for "${problem?.title ?? "this problem"}". Check your base cases, loop boundaries, and whether a hash map or two pointers can reduce repeated work.`;
+      setAiMessages((prev) =>
+        prev.map((m, idx) =>
+          idx === prev.length - 1 && !m.content ? { ...m, content: fallbackText, offline: true } : m,
+        ),
+      );
+    } finally {
+      setAiBusy(false);
+    }
   }
 
   async function saveCurrentCode() {
@@ -569,10 +648,19 @@ export default function DsaCodingWorkspace({ problems, userId, focusProblem, voi
             {codyPanel === "explorer" && <><div className="cody-side-heading"><span>EXPLORER</span><strong>CODEXSHEET</strong></div><div className="cody-file-tree"><button type="button" className="open"><ChevronLeft size={12}/> <FolderTree size={14}/> CODY WORKSPACE</button><button type="button" className="active"><ChevronRight size={12}/> <FileCode2 size={14}/> solution.js <i/></button><button type="button"><ChevronRight size={12}/> <BookOpen size={14}/> problem.md</button></div></>}
             {codyPanel === "search" && <><div className="cody-side-heading"><span>SEARCH</span></div><label className="cody-search"><Search size={14}/><input value={librarySearch} onChange={(event) => setLibrarySearch(event.target.value)} placeholder="Search problems"/></label><div className="cody-search-results">{challenges.filter((item) => `${item.title} ${item.pattern}`.toLowerCase().includes(librarySearch.toLowerCase())).slice(0, 12).map((item) => <button type="button" key={item.number} onClick={() => setProblemNumber(item.number)}><span>{String(item.number).padStart(2, "0")}</span><strong>{item.title}</strong></button>)}</div></>}
             {codyPanel === "problems" && <><div className="cody-side-heading"><span>PROBLEMS</span><strong>{submission?.error || submission && submission.passed < submission.total ? "1" : "0"} ITEMS</strong></div><div className="cody-problems">{submission?.error ? <div><TriangleAlert size={14}/><span><strong>Submission issue</strong><small>{submission.error}</small></span></div> : submission && submission.passed < submission.total ? <div><TriangleAlert size={14}/><span><strong>{submission.total - submission.passed} test cases failed</strong><small>{submission.details[0] ?? "Review the failed test."}</small></span></div> : <p><Check size={14}/> No problems detected</p>}</div></>}
-            {codyPanel === "ai" && <><div className="cody-side-heading"><span>CODY AI</span><strong>GEMINI</strong></div><p className="cody-ai-copy">Ask about this problem, explain the current approach, or request a debugging hint.</p></>}
+            {codyPanel === "ai" && <>
+              <div className="cody-side-heading"><span>CODY AI DOUBT</span><strong>RAG + OFFLINE</strong></div>
+              <p className="cody-ai-copy">Stuck on <strong>{problem?.title ?? "this problem"}</strong>? Pick a quick doubt prompt or ask anything in the AI panel.</p>
+              <div className="cody-ai-quick">
+                <button type="button" onClick={() => void askDevaAi("Give me a gentle first hint for this problem without giving away the full code.")}>Hint for this problem</button>
+                <button type="button" onClick={() => void askDevaAi("Help me debug my current code and check for edge cases.")}>Debug my code</button>
+                <button type="button" onClick={() => void askDevaAi("Explain the optimal pattern and approach for this problem.")}>Explain approach</button>
+                <button type="button" onClick={() => void askDevaAi("What is the time and space complexity of my current solution?")}>Check complexity</button>
+              </div>
+            </>}
           </aside>
           <div className="cody-editor-column">
-        <div className="pattern-editor-shell deva-pattern-editor"><div className="pattern-editor-toolbar"><span><i/><i/><i/></span><strong>solution.js</strong><label className="deva-pattern-language"><span>JavaScript</span></label><span className="deva-pattern-saved"><i/> {saveMessage}</span><button type="button" onClick={() => setAiOpen((open) => !open)}><Sparkles size={12}/> AI help</button><button type="button" onClick={() => void saveCurrentCode()}><Save size={12}/> Save</button><button type="button" onClick={() => { editCode(starterFor(language, problem)); setCursor({ line: 1, column: 1 }); }}><RotateCcw size={12}/> Reset</button></div>{aiOpen && <section className="deva-ai-panel" aria-label="Cody AI help"><header><div><strong><Sparkles size={14}/> Ask Gemini 3.6 Flash</strong><small>Get a hint, explain your approach, or debug the current code.</small></div><button type="button" aria-label="Close AI help" onClick={() => setAiOpen(false)}><X size={15}/></button></header>{aiReply && <p className="deva-ai-reply">{aiReply}</p>}{aiError && <p className="deva-ai-error" role="alert">{aiError}</p>}<form onSubmit={(event) => { event.preventDefault(); void askDevaAi(aiQuestion); }}><input value={aiQuestion} onChange={(event) => setAiQuestion(event.target.value)} placeholder="e.g. Give me a hint for this problem" maxLength={300} disabled={aiBusy}/><button type="submit" disabled={aiBusy || !aiQuestion.trim()}>{aiBusy ? <LoaderCircle className="deva-spinner" size={14}/> : <Send size={14}/>} {aiBusy ? "Thinking…" : "Ask"}</button></form></section>}<div className="deva-source-editor deva-codemirror"><Editor
+        <div className="pattern-editor-shell deva-pattern-editor"><div className="pattern-editor-toolbar"><span><i/><i/><i/></span><strong>solution.js</strong><label className="deva-pattern-language"><span>JavaScript</span></label><span className="deva-pattern-saved"><i/> {saveMessage}</span><button type="button" onClick={() => setAiOpen((open) => !open)}><Sparkles size={12}/> AI doubt</button><button type="button" onClick={() => void saveCurrentCode()}><Save size={12}/> Save</button><button type="button" onClick={() => { editCode(starterFor(language, problem)); setCursor({ line: 1, column: 1 }); }}><RotateCcw size={12}/> Reset</button></div>{aiOpen && <section className="deva-ai-panel" aria-label="Cody AI doubt support"><header><div><strong><Sparkles size={14}/> Cody AI Doubt Support</strong><small>Problem-aware hints, debugging &amp; complexity help (RAG + offline fallback).</small></div><div style={{ display: "flex", gap: 6 }}>{aiMessages.length > 0 && <button type="button" title="Clear doubt chat" aria-label="Clear doubt chat" onClick={() => setAiMessages([])}><RotateCcw size={13}/></button>}<button type="button" aria-label="Close AI doubt support" onClick={() => setAiOpen(false)}><X size={15}/></button></div></header><div className="deva-ai-quick"><button type="button" disabled={aiBusy} onClick={() => void askDevaAi("Give me a gentle first hint for this problem.")}>Hint</button><button type="button" disabled={aiBusy} onClick={() => void askDevaAi("Debug my current code and failing test cases.")}>Debug</button><button type="button" disabled={aiBusy} onClick={() => void askDevaAi("Explain the optimal pattern for this problem.")}>Approach</button><button type="button" disabled={aiBusy} onClick={() => void askDevaAi("Analyze the time and space complexity of my code.")}>Complexity</button></div>{aiMessages.length > 0 && <div className="deva-ai-thread" aria-live="polite">{aiMessages.map((msg, idx) => <div key={idx} className={`deva-ai-msg ${msg.role}`}><strong>{msg.role === "user" ? "You" : msg.offline ? "Cody Hint (Offline)" : "Cody Doubt AI"}</strong><p>{msg.content || (aiBusy ? "Thinking…" : "")}</p></div>)}</div>}{aiError && <p className="deva-ai-error" role="alert">{aiError}</p>}<form onSubmit={(event) => { event.preventDefault(); void askDevaAi(aiQuestion); }}><input value={aiQuestion} onChange={(event) => setAiQuestion(event.target.value)} placeholder="Ask a doubt about this problem or your code…" maxLength={300} disabled={aiBusy}/><button type="submit" disabled={aiBusy || !aiQuestion.trim()}>{aiBusy ? <LoaderCircle className="deva-spinner" size={14}/> : <Send size={14}/>} {aiBusy ? "Thinking…" : "Ask"}</button></form></section>}<div className="deva-source-editor deva-codemirror"><Editor
           height="100%"
           language="javascript"
           value={code}

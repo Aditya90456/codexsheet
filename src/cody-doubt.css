@@ -1,0 +1,223 @@
+.cody-doubt-public {
+  min-height: 100vh;
+  background: #f5f8fc;
+}
+
+.cody-doubt-page {
+  width: min(1220px, 100%);
+  margin: 0 auto;
+  padding: clamp(24px, 4vw, 48px) clamp(16px, 4vw, 36px) 64px;
+  color: #13233f;
+}
+
+.cody-doubt-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.cody-doubt-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #fce7f3;
+  color: #be185d;
+  font: 700 11px "DM Mono", monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.cody-doubt-hero h1 {
+  margin: 10px 0 8px;
+  font-size: clamp(30px, 4.8vw, 46px);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+}
+
+.cody-doubt-hero h1 em {
+  color: #2563eb;
+  font-style: normal;
+}
+
+.cody-doubt-hero p {
+  margin: 0;
+  max-width: 620px;
+  color: #52637d;
+  font-size: 14.5px;
+  line-height: 1.65;
+}
+
+.cody-doubt-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.cody-doubt-card {
+  background: #ffffff;
+  border: 1px solid #dbe4f0;
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow: 0 8px 24px rgba(19, 35, 63, 0.05);
+}
+
+.cody-doubt-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 6px;
+}
+
+.cody-doubt-select,
+.cody-doubt-input {
+  width: 100%;
+  border: 1.5px solid #dbe4f0;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13.5px;
+  color: #13233f;
+  background: #f8fafc;
+  margin-bottom: 14px;
+}
+
+.cody-doubt-code-wrap {
+  border: 1.5px solid #dbe4f0;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+
+.cody-doubt-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 14px;
+}
+
+.cody-doubt-quick button {
+  border: 1px solid #dbe4f0;
+  background: #f8fafc;
+  color: #1e293b;
+  padding: 7px 11px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cody-doubt-quick button:hover:not(:disabled) {
+  border-color: #2563eb;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.cody-doubt-chat {
+  display: flex;
+  flex-direction: column;
+  height: 540px;
+}
+
+.cody-doubt-messages {
+  flex: 1;
+  overflow-y: auto;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  padding-right: 4px;
+  margin-bottom: 14px;
+}
+
+.cody-doubt-msg {
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+
+.cody-doubt-msg.user {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+}
+
+.cody-doubt-msg-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #475569;
+  margin-bottom: 6px;
+}
+
+.cody-doubt-msg-body {
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: #13233f;
+  white-space: pre-wrap;
+}
+
+.cody-doubt-form {
+  display: flex;
+  gap: 8px;
+}
+
+.cody-doubt-form input {
+  flex: 1;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13.5px;
+}
+
+.cody-doubt-btn {
+  border: none;
+  background: #2563eb;
+  color: #ffffff;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.cody-doubt-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.cody-doubt-link-btn {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #13233f;
+  padding: 9px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+}
+
+@media (max-width: 900px) {
+  .cody-doubt-grid {
+    grid-template-columns: 1fr;
+  }
+  .cody-doubt-chat {
+    height: auto;
+    min-height: 420px;
+  }
+}
