@@ -56,6 +56,7 @@ import {
   FileText,
   Building2,
   Layers3,
+  Network,
   Lock,
   MousePointer2,
   Store,
@@ -106,6 +107,7 @@ import {
   topics,
   type Problem,
 } from "./dsaSheet";
+import DsaNotesPage from "./DsaNotesPage";
 
 const ReactAsync = React as unknown as {
   lazy<T>(loader: () => Promise<{ default: T }>): T;
@@ -135,6 +137,8 @@ const CodeReviewPage = ReactAsync.lazy(() => import("./CodeReviewPage"));
 const ProgrammingBasicsCourse = ReactAsync.lazy(() => import("./ProgrammingBasicsArticles"));
 const DsaAiRoadmap = ReactAsync.lazy(() => import("./DsaAiRoadmap"));
 const DsaCareerRoadmap = ReactAsync.lazy(() => import("./DsaCareerRoadmap"));
+const LldPage = ReactAsync.lazy(() => import("./LldPage"));
+const HldPage = ReactAsync.lazy(() => import("./HldPage"));
 const AiPracticeSheet = ReactAsync.lazy(() => import("./AiPracticeSheet"));
 const DoubtAI = ReactAsync.lazy(() => import("./DoubtAI"));
 const Dsa450PracticePage = ReactAsync.lazy(() => import("./Dsa450PracticePage"));
@@ -214,7 +218,7 @@ function sheetGroupHint(group: Problem[], mode: SheetGroupMode) {
   const members = new Set(group.map((problem) => problem.pattern));
   return `${members.size} ${members.size === 1 ? "pattern" : "patterns"} · ${mustKnow} must-know`;
 }
-export type WorkspaceView = "home" | "dashboard" | "progress" | "ai-sheet" | "ai-builder" | "ai-learning" | "ai-course" | "code-review" | "code-editor" | "android-studio" | "problems" | "dsa-450" | "dsa-450-practice" | "love-babbar-sheet" | "patterns" | "companies" | "dsa-ide" | "dsa-course" | "dsa-editor" | "dsa-lab" | "personal-profile" | "dsa-voice" | "vibe-coding" | "programming-basics" | "leaderboard" | "certificate" | "verify" | "calendar" | "roadmap" | "dsa-roadmap" | "dsa-ai-roadmap" | "web-development-roadmap" | "jobs" | "lld" | "whiteboard" | "chat" | "doubt-ai" | "notes" | "articles" | "resume" | "mentorship" | "mentees" | "marketplace" | "studio" | "experiences" | "radar" | "interviews" | "network" | "arena" | "tournament" | "mahima-tribute" | "striver-tribute" | "saumya-tribute";
+export type WorkspaceView = "home" | "dashboard" | "progress" | "ai-sheet" | "ai-builder" | "ai-learning" | "ai-course" | "code-review" | "code-editor" | "android-studio" | "problems" | "dsa-450" | "dsa-450-practice" | "love-babbar-sheet" | "patterns" | "companies" | "dsa-ide" | "dsa-course" | "dsa-editor" | "dsa-lab" | "personal-profile" | "dsa-voice" | "vibe-coding" | "programming-basics" | "leaderboard" | "certificate" | "verify" | "calendar" | "roadmap" | "dsa-roadmap" | "dsa-ai-roadmap" | "web-development-roadmap" | "jobs" | "lld" | "hld" | "whiteboard" | "chat" | "doubt-ai" | "notes" | "dsa-notes" | "articles" | "resume" | "mentorship" | "mentees" | "marketplace" | "studio" | "experiences" | "radar" | "interviews" | "network" | "arena" | "tournament" | "mahima-tribute" | "striver-tribute" | "saumya-tribute";
 
 export const viewPaths: Record<WorkspaceView, string> = {
   home: "/",
@@ -251,10 +255,12 @@ export const viewPaths: Record<WorkspaceView, string> = {
   "web-development-roadmap": "/web-development-roadmap",
   jobs: "/jobs",
   lld: "/roadmap/lld",
+  hld: "/roadmap/hld",
   whiteboard: "/whiteboard/lld",
   chat: "/chat",
   "doubt-ai": "/doubt-ai",
   notes: "/notes",
+  "dsa-notes": "/dsa-notes",
   articles: "/dsa-article",
   resume: "/resume",
   mentorship: "/mentorship",
@@ -281,7 +287,7 @@ const siteOrigin = "https://www.codexsheet.in";
 export const selfHeadedViews: WorkspaceView[] = [
   "home", "dashboard", "leaderboard", "certificate", "verify", "patterns", "progress",
   "companies", "articles", "resume", "jobs", "love-babbar-sheet", "radar", "interviews", "experiences",
-  "mentorship", "mentees", "marketplace", "studio", "network", "dsa-course", "dsa-editor", "personal-profile", "dsa-voice", "vibe-coding", "web-development-roadmap", "ai-builder", "ai-learning", "ai-course", "code-review", "programming-basics", "arena", "tournament", "dsa-roadmap",
+  "mentorship", "mentees", "marketplace", "studio", "network", "dsa-course", "dsa-editor", "personal-profile", "dsa-voice", "vibe-coding", "web-development-roadmap", "ai-builder", "ai-learning", "ai-course", "code-review", "programming-basics", "arena", "tournament", "dsa-roadmap", "dsa-notes", "lld", "hld",
 ];
 
 const viewSeo: Record<WorkspaceView, { title: string; description: string }> = {
@@ -341,9 +347,11 @@ const viewSeo: Record<WorkspaceView, { title: string; description: string }> = {
     description: "A practical 26-week learning track for DSA, machine learning, modern AI, projects, and interview readiness.",
   },
   lld: { title: "Low-level design practice — CodexSheet", description: "Design the systems interviewers ask for: parking lot, elevator, splitwise, and the rest." },
+  hld: { title: "High-Level Design course — CodexSheet", description: "An 8-module HLD course covering estimation, storage, services, caching, messaging, reliability, security, and leadership at scale. For Principal SDE and Staff Engineer interviews." },
   whiteboard: { title: "LLD whiteboard — CodexSheet", description: "Sketch classes and interactions the way you would on a real interview whiteboard." },
   chat: { title: "Mentor chat — CodexSheet", description: "Ask your mentor between sessions and get an answer the same day." },
   notes: { title: "Your DSA notes — CodexSheet", description: "The notes you write while practising, kept next to the problem they belong to." },
+  "dsa-notes": { title: "DSA Topic Notes — CodexSheet", description: "Write and sync private study notes for all 12 DSA topics — arrays, trees, graphs, DP and more. Notes are saved to your account automatically." },
   articles: { title: "DSA Articles & Blog — CodexSheet", description: "Read in-depth DSA explainers with worked steps, reference tables, code examples, complexity notes, and visual walkthroughs." },
   resume: { title: "Resume builder — CodexSheet", description: "Build a polished resume with a live preview and save a PDF. Your draft stays in this browser." },
   mentorship: {
@@ -461,10 +469,15 @@ function AiTopNav({
           <button className={`ai-topnav-link${activeView === "jobs" ? " active" : ""}`} type="button" aria-current={activeView === "jobs" ? "page" : undefined} onClick={() => navigate("jobs")}><Briefcase size={16} /><span>Jobs News</span></button>
           <button className={`ai-topnav-link${activeView === "ai-course" ? " active" : ""}`} type="button" aria-current={activeView === "ai-course" ? "page" : undefined} onClick={() => navigate("ai-course")}><Play size={16} /><span>AI Video Course</span></button>
           <button className={`ai-topnav-link ai-topnav-articles${activeView === "articles" || activeView === "dsa-lab" ? " active" : ""}`} type="button" aria-current={activeView === "articles" || activeView === "dsa-lab" ? "page" : undefined} onClick={() => navigate("articles")}><BookOpen size={16} /><span>Articles</span></button>
+          <button className={`ai-topnav-link${activeView === "dsa-notes" ? " active" : ""}`} type="button" aria-current={activeView === "dsa-notes" ? "page" : undefined} onClick={() => navigate("dsa-notes")}><NotebookPen size={16} /><span>DSA Notes</span></button>
         </div>
         <div className="ai-sidebar-section"><span className="ai-sidebar-section-label">COMMUNITY</span>
           <button className={`ai-topnav-link ai-topnav-mentorship${activeView === "mentorship" ? " active" : ""}`} type="button" aria-current={activeView === "mentorship" ? "page" : undefined} onClick={() => navigate("mentorship")}><GraduationCap size={16} /><span>Mentorship</span></button>
           <button className={`ai-topnav-link ai-topnav-mentor-studio${activeView === "studio" || activeView === "marketplace" ? " active" : ""}`} type="button" aria-current={activeView === "studio" || activeView === "marketplace" ? "page" : undefined} onClick={() => navigate("studio")}><Store size={16} /><span>Mentor Studio</span></button>
+        </div>
+        <div className="ai-sidebar-section"><span className="ai-sidebar-section-label">SYSTEM DESIGN</span>
+          <button className={`ai-topnav-link${activeView === "lld" || activeView === "whiteboard" ? " active" : ""}`} type="button" aria-current={activeView === "lld" ? "page" : undefined} onClick={() => navigate("lld")}><Layers3 size={16} /><span>LLD Course</span></button>
+          <button className={`ai-topnav-link${activeView === "hld" ? " active" : ""}`} type="button" aria-current={activeView === "hld" ? "page" : undefined} onClick={() => navigate("hld")}><Network size={16} /><span>HLD Course</span></button>
         </div>
         <div className="ai-sidebar-section"><span className="ai-sidebar-section-label">BUILD</span>
           <details className={`ai-topnav-group ai-topnav-build${buildMenuItems.some((item) => item.view === activeView) ? " active" : ""}`}>
@@ -2854,7 +2867,7 @@ function AppContent() {
 
   // Students can enter the course and practice without signing in; account-only
   // workspace pages continue through the normal sign-in gate.
-  const publicView = activeView === "dsa-lab" || activeView === "articles" || activeView === "code-editor" || activeView === "android-studio" || activeView === "web-development-roadmap" || (!isSignedIn && (activeView === "mentorship" || activeView === "marketplace" || activeView === "studio" || activeView === "experiences" || activeView === "verify" || activeView === "patterns" || activeView === "radar" || activeView === "interviews" || activeView === "dsa-ide" || activeView === "dsa-course" || activeView === "dsa-editor" || activeView === "personal-profile" || activeView === "dsa-voice" || activeView === "vibe-coding" || activeView === "dsa-roadmap"));
+  const publicView = activeView === "dsa-lab" || activeView === "articles" || activeView === "code-editor" || activeView === "android-studio" || activeView === "web-development-roadmap" || activeView === "dsa-notes" || (!isSignedIn && (activeView === "mentorship" || activeView === "marketplace" || activeView === "studio" || activeView === "experiences" || activeView === "verify" || activeView === "patterns" || activeView === "radar" || activeView === "interviews" || activeView === "dsa-ide" || activeView === "dsa-course" || activeView === "dsa-editor" || activeView === "personal-profile" || activeView === "dsa-voice" || activeView === "vibe-coding" || activeView === "dsa-roadmap"));
 
   if (publicView) {
     if (activeView === "vibe-coding") {
@@ -2909,6 +2922,9 @@ function AppContent() {
     }
     if (activeView === "dsa-lab" || activeView === "articles") {
       return <main className="articles-public ui-scope"><AiTopNav activeView="articles" onNavigate={navigateToView} variant="articles" /><ArticlesPage onOpenIde={() => navigateToView("dsa-ide")} /><StudentFooter /></main>;
+    }
+    if (activeView === "dsa-notes") {
+      return <main className="dsa-notes-public ui-scope"><AiTopNav activeView={activeView} onNavigate={navigateToView} /><DsaNotesPage userId={user?.id ?? null} /><StudentFooter /></main>;
     }
     if (activeView === "dsa-voice") {
       return <main className="voice-practice-public ui-scope">
@@ -3044,6 +3060,7 @@ function AppContent() {
       {activeView === "verify" && <VerifyPage />}
       {activeView === "lld" && <LldRoadmapPage onOpenWhiteboard={() => navigateToView("whiteboard")} />}
       {activeView === "whiteboard" && <LldWhiteboardPage />}
+      {activeView === "hld" && <ReactAsync.Suspense fallback={<div className="workspace-loading">Loading HLD course…</div>}><HldPage /></ReactAsync.Suspense>}
       {activeView === "dsa-ai-roadmap" && <DsaAiRoadmap onOpenDsaPractice={() => navigateToView("problems")} />}
       {activeView === "dsa-roadmap" && <DsaCareerRoadmap onOpenPractice={() => navigateToView("problems")} />}
       {activeView === "companies" && <CompanyProblems />}

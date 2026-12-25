@@ -1,0 +1,423 @@
+/* ─── DSA Notes Page ─────────────────────────────────────────────────────── */
+
+.dsa-notes-page {
+  max-width: 1240px;
+  margin: 9px auto 0;
+  padding: 0 4.2%;
+  color: #263d32;
+}
+
+/* ── Hero ─────────────────────────────────────────────────────────────────── */
+
+.dsa-notes-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 220px;
+  align-items: center;
+  min-height: 270px;
+  overflow: hidden;
+  padding: 38px 48px;
+  border: 1px solid #24483a;
+  border-radius: 12px;
+  color: #edf2e8;
+  background: radial-gradient(ellipse at 84% 10%, rgba(159,187,117,.18), transparent 34%),
+              linear-gradient(112deg, #1a392e, #294638 72%, #344f3a);
+  box-shadow: 0 16px 38px rgba(28,56,43,.12);
+}
+
+.dsa-notes-hero-copy { position: relative; z-index: 2; max-width: 580px; }
+
+.dsa-notes-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #b7c9a8;
+  font: 500 9px "DM Mono", monospace;
+  letter-spacing: .12em;
+  margin-bottom: 1rem;
+}
+
+.dsa-notes-kicker svg { color: #d3e68b; }
+
+.dsa-notes-hero-copy h1 {
+  margin: 0 0 0.75rem;
+  color: #f2f5e8;
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -.04em;
+}
+
+.dsa-notes-hero-copy h1 em {
+  font-style: italic;
+  color: #d5e889;
+}
+
+.dsa-notes-hero-copy p {
+  max-width: 430px;
+  margin: 0 0 1.25rem;
+  color: #bdcbbd;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.dsa-notes-hero-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #9aafa0;
+  font: 8px "DM Mono", monospace;
+  letter-spacing: .12em;
+}
+
+.dsa-notes-hero-meta i {
+  width: 20px;
+  height: 1px;
+  background: #728c78;
+}
+
+/* Badge (right side of hero grid) */
+.dsa-notes-hero-badge {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.4rem;
+  padding-left: 31px;
+  border-left: 1px solid rgba(227,238,220,.17);
+  text-align: left;
+  color: #aec2ad;
+}
+
+.dsa-notes-hero-badge svg { color: #d5e889; margin-bottom: 4px; }
+
+.dsa-notes-hero-badge strong {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #f4e8e9;
+  line-height: 1.2;
+}
+
+.dsa-notes-hero-badge small {
+  color: #9aafa0;
+  font: 8px "DM Mono", monospace;
+  letter-spacing: .06em;
+  line-height: 1.6;
+}
+
+/* ── Workspace ────────────────────────────────────────────────────────────── */
+
+.dsa-notes-workspace {
+  padding-top: 32px;
+  padding-bottom: 56px;
+}
+
+.dsa-notes-layout {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+/* ── Topic nav ───────────────────────────────────────────────────────────── */
+
+.dsa-notes-topic-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  position: sticky;
+  top: 72px;
+}
+
+.dsa-notes-nav-heading {
+  padding: 0 0 8px 4px;
+  color: #7a8f7c;
+  font: 8px "DM Mono", monospace;
+  letter-spacing: .1em;
+}
+
+.dsa-notes-topic-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: #5a7260;
+  font-family: Manrope, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  transition: background .15s, color .15s;
+}
+
+.dsa-notes-topic-btn:hover {
+  background: rgba(49,71,58,.08);
+  color: #2c4235;
+}
+
+.dsa-notes-topic-btn.active {
+  background: rgba(49,71,58,.12);
+  color: #1e3528;
+  font-weight: 650;
+}
+
+.dsa-notes-topic-btn-arrow {
+  flex-shrink: 0;
+  opacity: 0;
+  color: #7a9870;
+  transition: opacity .15s;
+}
+
+.dsa-notes-topic-btn:hover .dsa-notes-topic-btn-arrow,
+.dsa-notes-topic-btn.active  .dsa-notes-topic-btn-arrow { opacity: 1; }
+
+/* ── Main panel ──────────────────────────────────────────────────────────── */
+
+.dsa-notes-editor-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;      /* prevents grid blowout */
+}
+
+/* ── Generic section card ────────────────────────────────────────────────── */
+
+.dsa-notes-section {
+  padding: 18px 22px;
+  border: 1px solid #dce5d9;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.dsa-notes-section-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 10px;
+  color: #7a8f7c;
+  font: 8px "DM Mono", monospace;
+  letter-spacing: .1em;
+}
+
+/* ── Overview ────────────────────────────────────────────────────────────── */
+
+.dsa-notes-overview h2 {
+  margin: 0 0 8px;
+  color: #1e3528;
+  font-size: 18px;
+  font-weight: 750;
+  letter-spacing: -.025em;
+}
+
+.dsa-notes-overview p {
+  margin: 0;
+  color: #4a6454;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* ── Diagram ─────────────────────────────────────────────────────────────── */
+
+.dsa-notes-diagram-block {
+  background: #f5f8f2;
+  border-color: #d4dfcf;
+}
+
+.dsa-notes-diagram {
+  margin: 0;
+  padding: 0;
+  color: #2a4a36;
+  font: 12px/1.65 "DM Mono", monospace;
+  white-space: pre;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100,140,100,.3) transparent;
+}
+
+.dsa-notes-diagram::-webkit-scrollbar { height: 5px; }
+.dsa-notes-diagram::-webkit-scrollbar-thumb { background: rgba(100,140,100,.3); border-radius: 3px; }
+
+/* ── Patterns ────────────────────────────────────────────────────────────── */
+
+.dsa-notes-patterns {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dsa-notes-pattern-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 13px;
+  border-left: 2px solid #b5cf9d;
+  background: #f8fbf5;
+  border-radius: 0 7px 7px 0;
+}
+
+.dsa-notes-pattern-card strong {
+  color: #2a4a36;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.dsa-notes-pattern-card span {
+  color: #6a856e;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* ── Complexity table ────────────────────────────────────────────────────── */
+
+.dsa-notes-table-wrap { overflow-x: auto; }
+
+.dsa-notes-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.dsa-notes-table th {
+  padding: 0 12px 8px;
+  border-bottom: 1px solid #dce5d9;
+  color: #7a8f7c;
+  font: 8px "DM Mono", monospace;
+  letter-spacing: .08em;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.dsa-notes-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid #edf2ea;
+  color: #3a5245;
+  vertical-align: top;
+}
+
+.dsa-notes-table tr:last-child td { border-bottom: none; }
+
+.dsa-notes-cell-mono {
+  font-family: "DM Mono", monospace;
+  font-size: 11px;
+  color: #3a7a52;
+  white-space: nowrap;
+}
+
+/* ── Tips ────────────────────────────────────────────────────────────────── */
+
+.dsa-notes-tips {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.dsa-notes-tips li {
+  position: relative;
+  padding-left: 16px;
+  color: #4a6454;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.dsa-notes-tips li::before {
+  content: "→";
+  position: absolute;
+  left: 0;
+  color: #9ab87a;
+  font-size: 11px;
+  top: 1px;
+}
+
+/* ── Dark / red theme overrides ──────────────────────────────────────────── */
+
+:root[data-theme="red"] .dsa-notes-page { color: #f5e2e4; }
+
+:root[data-theme="red"] .dsa-notes-hero {
+  border-color: #24181a;
+  color: #f9e8ea;
+  background: radial-gradient(circle at 8% 10%, #32151b 0, transparent 25%),
+              radial-gradient(circle at 92% 13%, #271216 0, transparent 27%),
+              linear-gradient(112deg, #160b0d 0%, #1c1011 56%, #0f0809 100%);
+}
+
+:root[data-theme="red"] .dsa-notes-kicker,
+:root[data-theme="red"] .dsa-notes-kicker svg { color: #fa6077; }
+
+:root[data-theme="red"] .dsa-notes-hero-copy h1 { color: #f9e8ea; }
+:root[data-theme="red"] .dsa-notes-hero-copy h1 em { color: #ff9eae; }
+:root[data-theme="red"] .dsa-notes-hero-copy p { color: #dea9b1; }
+:root[data-theme="red"] .dsa-notes-hero-meta { color: #b17f84; }
+:root[data-theme="red"] .dsa-notes-hero-meta i { background: #24181a; }
+:root[data-theme="red"] .dsa-notes-hero-badge { border-color: #24181a; }
+:root[data-theme="red"] .dsa-notes-hero-badge strong { color: #f9e8ea; }
+
+:root[data-theme="red"] .dsa-notes-nav-heading { color: #b17f84; }
+:root[data-theme="red"] .dsa-notes-topic-btn { color: #b17f84; }
+:root[data-theme="red"] .dsa-notes-topic-btn:hover { background: rgba(255,160,170,.07); color: #f5e2e4; }
+:root[data-theme="red"] .dsa-notes-topic-btn.active { background: rgba(255,160,170,.12); color: #f9e8ea; }
+
+:root[data-theme="red"] .dsa-notes-section { border-color: #251b1c; background: #191111; }
+:root[data-theme="red"] .dsa-notes-section-label { color: #b17f84; }
+:root[data-theme="red"] .dsa-notes-overview h2 { color: #f9e8ea; }
+:root[data-theme="red"] .dsa-notes-overview p { color: #dea9b1; }
+:root[data-theme="red"] .dsa-notes-diagram-block { background: #140c0d; border-color: #2e1a1c; }
+:root[data-theme="red"] .dsa-notes-diagram { color: #f0cdd1; }
+:root[data-theme="red"] .dsa-notes-pattern-card { border-color: #8c3f47; background: #1d1314; }
+:root[data-theme="red"] .dsa-notes-pattern-card strong { color: #f9e8ea; }
+:root[data-theme="red"] .dsa-notes-pattern-card span { color: #c99095; }
+:root[data-theme="red"] .dsa-notes-table th { border-color: #251b1c; color: #b17f84; }
+:root[data-theme="red"] .dsa-notes-table td { border-color: #1d1314; color: #dea9b1; }
+:root[data-theme="red"] .dsa-notes-cell-mono { color: #fa6077; }
+:root[data-theme="red"] .dsa-notes-tips li { color: #dea9b1; }
+:root[data-theme="red"] .dsa-notes-tips li::before { color: #8c3f47; }
+
+/* ── Responsive ──────────────────────────────────────────────────────────── */
+
+@media (max-width: 900px) {
+  .dsa-notes-hero { padding: 29px; }
+}
+
+@media (max-width: 700px) {
+  .dsa-notes-page { padding: 0 15px; }
+
+  .dsa-notes-hero {
+    grid-template-columns: 1fr;
+    padding: 25px 22px;
+    min-height: auto;
+  }
+
+  .dsa-notes-hero-badge { display: none; }
+
+  .dsa-notes-workspace { padding-top: 20px; }
+
+  .dsa-notes-layout {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .dsa-notes-topic-nav {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .dsa-notes-nav-heading { width: 100%; }
+
+  .dsa-notes-topic-btn {
+    padding: 5px 11px;
+    border: 1px solid #dce5d9;
+    border-radius: 20px;
+    font-size: 11px;
+  }
+
+  .dsa-notes-topic-btn-arrow { display: none; }
+
+  .dsa-notes-diagram { font-size: 10.5px; }
+}
