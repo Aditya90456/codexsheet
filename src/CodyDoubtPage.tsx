@@ -185,7 +185,7 @@ export default function CodyDoubtPage({ onOpenCody }: { onOpenCody: (problemNumb
               value={codeSnippet}
               height="190px"
               extensions={[javascript()]}
-              onChange={(val) => setCodeSnippet(val)}
+              onChange={(val: string) => setCodeSnippet(val)}
             />
           </div>
 

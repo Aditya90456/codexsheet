@@ -4,7 +4,7 @@
  * reliability, security, and leadership at the system level.
  * Includes animated system diagrams, interview drills, and progress persistence.
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   AlertTriangle, ArrowRight, BarChart3, BookOpen, Check, ChevronLeft,
   ChevronRight, Cloud, Database, Globe, Layers, Lock, MessageSquare,
@@ -430,7 +430,7 @@ function SystemDiagram({ kind }: { kind: Module["diagram"] }) {
     return () => cancelAnimationFrame(rafRef.current);
   }, [playing]);
 
-  const diagrams: Record<Module["diagram"], JSX.Element> = {
+  const diagrams: Record<Module["diagram"], ReactNode> = {
     scale: <ScaleDiagram frame={frame} />,
     storage: <StorageDiagram frame={frame} />,
     cache: <CacheDiagram frame={frame} />,

@@ -84,7 +84,7 @@ const phases: Phase[] = [
 const lldDrillRounds = [
   {
     label: "PAYMENT IS ASYNC",
-    prompt: ""Payment now redirects to a third-party provider and can take up to four minutes. Users may close the browser, and callbacks can arrive late or more than once."",
+    prompt: "Payment now redirects to a third-party provider and can take up to four minutes. Users may close the browser, and callbacks can arrive late or more than once.",
     question: "Change request 1 · What changes in your state machine and consistency boundary?",
     options: [
       { title: "Keep the seat lock until payment finishes", detail: "Few moving parts; preserve the current synchronous checkout flow.", verdict: "This preserves a simple invariant, but couples scarce inventory to an unbounded external dependency. A four-minute provider delay can strand seats and amplify checkout retries. If you choose this, cap the hold, make the timeout explicit, and explain the conversion impact." },
@@ -96,7 +96,7 @@ const lldDrillRounds = [
   },
   {
     label: "GROUP BOOKING ARRIVES",
-    prompt: ""Product now supports up to six adjacent seats in one booking. The request must succeed for all selected seats or none. A popular event can receive thousands of checkout attempts per second."",
+    prompt: "Product now supports up to six adjacent seats in one booking. The request must succeed for all selected seats or none. A popular event can receive thousands of checkout attempts per second.",
     question: "Change request 2 · How do you preserve all-or-nothing holds under contention?",
     options: [
       { title: "Acquire each seat independently and compensate on failure", detail: "Lock seats one at a time; release earlier locks if a later seat is unavailable.", verdict: "This can work, but creates partial-hold states and deadlock risk when requests acquire the same seats in different orders. If you use it, sort seat ids before acquisition, keep the transaction short, rollback all seats on any miss, and set a strict lock timeout." },

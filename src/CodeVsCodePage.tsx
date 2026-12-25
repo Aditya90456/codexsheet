@@ -519,7 +519,7 @@ export default function CodeVsCodePage() {
               value={currentCode}
               height="270px"
               extensions={[javascript()]}
-              onChange={(val) =>
+              onChange={(val: string) =>
                 setCodeByChallenge((prev) => ({ ...prev, [challenge.id]: val }))
               }
             />
