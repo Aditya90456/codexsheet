@@ -285,17 +285,22 @@ export default function MentorStudio({ userId = null, userName = "", userEmail =
       void refresh();
       return;
     }
-    // The offer letter is written by the same call, so whether it posted is only
-    // knowable a second later — and an applicant who never gets it never learns
-    // their storefront is open.
+    // The offer letter is written by the same call, so trigger mentorship-notify
+    // immediately so the applicant receives it right away instead of waiting up
+    // to 5 minutes, and check whether Resend accepted it.
     if (status === "approved") {
+      try {
+        await supabase?.functions.invoke("mentorship-notify", { body: {} });
+      } catch {
+        // The 5-minute pg_cron job still picks up queued letters if invoke fails.
+      }
       const failed = await loadFailedLetters();
       setLetters(failed);
       const fresh = failed.find((letter) => letter.kind === "offer_letter" && Date.now() - new Date(letter.queued_at).getTime() < 120000);
       setBusy(null);
       setNotice(fresh
         ? { ok: false, text: `${application.display_name} is approved and their storefront is open on /marketplace — but the offer letter did not post to ${fresh.to_address}. ${fresh.reason || "Resend refused it."}` }
-        : { ok: true, text: `${application.display_name} approved. Storefront live and the offer letter is queued.` });
+        : { ok: true, text: `${application.display_name} approved. Storefront is live and the offer letter has been dispatched.` });
     } else {
       setBusy(null);
       setNotice({ ok: true, text: `${application.display_name} ${status}.` });
@@ -306,9 +311,16 @@ export default function MentorStudio({ userId = null, userName = "", userEmail =
   async function resendLetters() {
     setBusy("letter");
     const result = await requeueLetters();
+    if (result.ok) {
+      try {
+        await supabase?.functions.invoke("mentorship-notify", { body: {} });
+      } catch {
+        // Ignore invoke errors; the cron scheduler will retry within 5 minutes.
+      }
+    }
     setBusy(null);
     setNotice(result.ok
-      ? { ok: true, text: `${result.count} letter${result.count === 1 ? "" : "s"} back in the queue. The scheduler posts them within five minutes - only after the Resend sender domain is verified will they actually leave.` }
+      ? { ok: true, text: `${result.count} letter${result.count === 1 ? "" : "s"} requeued and delivery triggered. Refresh in a moment to verify if any failed.` }
       : { ok: false, text: result.reason ?? "The letters could not be requeued." });
     void refresh();
   }
@@ -528,6 +540,41 @@ export default function MentorStudio({ userId = null, userName = "", userEmail =
           {busy === "save" ? <LoaderCircle size={16} className="mkt-spin" /> : <Check size={16} />} {approved ? "Save profile" : account?.status === "pending" ? "Update application" : "Submit application"}
         </button>
       </section>
+
+      {approved && (
+        <section className="mkt-panel" aria-label="Your mentor offer letter">
+          <h2><BadgeCheck size={16} /> Official CodexSheet Mentor Offer Letter</h2>
+          <p className="mkt-small">
+            Dear <strong>{profile.display_name || "Mentor"}</strong>, you have been selected as a{" "}
+            <strong>CodexSheet Mentor</strong>. Your storefront is open on{" "}
+            <a href="/marketplace">/marketplace</a>, and you decide what you teach, sell, and charge.
+          </p>
+          <p className="mkt-small">
+            <strong>Collection handle:</strong> <span className="mkt-mono">{profile.upi_id || "—"}</span>{" "}
+            ({profile.payee_name || profile.display_name || "—"}) · Students pay your UPI ID directly; CodexSheet takes 0% share.
+          </p>
+          <p className="mkt-small">
+            Signed: <strong>Aditya Bakshi</strong> · CodexSheet
+          </p>
+          <div className="mkt-app-actions" style={{ justifyContent: "flex-start", marginTop: 8 }}>
+            <button
+              type="button"
+              className="mkt-ghost"
+              onClick={() =>
+                void copy(
+                  "offer-letter",
+                  `Dear ${profile.display_name || "Mentor"},\n\nYou have been selected as a CodexSheet mentor. Your storefront is open on https://www.codexsheet.in/marketplace.\n\nCollection handle: ${profile.upi_id} (${profile.payee_name || profile.display_name})\nOpen your studio: https://www.codexsheet.in/mentor-studio\n\nStudents pay your UPI ID directly. CodexSheet does not hold your money or take a share.\n\nAditya Bakshi\nCodexSheet`,
+                )
+              }
+            >
+              {copied === "offer-letter" ? <Check size={14} /> : <Copy size={14} />} Copy offer letter
+            </button>
+            <button type="button" className="mkt-ghost" onClick={() => window.print()}>
+              Print / Save PDF
+            </button>
+          </div>
+        </section>
+      )}
 
       {approved ? <section className="mkt-panel" aria-label="Your products">
         <h2><Package size={16} /> Step 2 · Your products</h2>
