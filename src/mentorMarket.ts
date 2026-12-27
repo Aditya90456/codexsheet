@@ -330,12 +330,34 @@ export async function uploadMentorQr(
   if (file.size > mentorQrMaxBytes) return { url: null, error: "The QR image must be 2 MB or smaller." };
 
   const path = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${extension}`;
-  const { error } = await supabase.storage.from(mentorQrBucket).upload(path, file, {
-    cacheControl: "3600",
-    contentType: file.type,
-    upsert: false,
-  });
-  if (error) return { url: null, error: error.message };
+  try {
+    const { error } = await supabase.storage.from(mentorQrBucket).upload(path, file, {
+      cacheControl: "3600",
+      contentType: file.type,
+      upsert: false,
+    });
+    if (error) {
+      const detail = error.message || "Unknown storage error.";
+      if (/RS256|Uint8Array/i.test(detail) || Number(error.statusCode) === 401) {
+        console.error("Mentor QR upload authentication failed. Check Supabase Third-Party Auth configuration for Clerk and its JWKS URL.", error);
+        return {
+          url: null,
+          error: "Upload failed because Supabase could not verify your sign-in token. The site administrator needs to configure Clerk under Supabase Third-Party Auth.",
+        };
+      }
+      return { url: null, error: detail };
+    }
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    if (/RS256|Uint8Array/i.test(detail)) {
+      console.error("Mentor QR upload authentication failed. Check Supabase Third-Party Auth configuration for Clerk and its JWKS URL.", error);
+      return {
+        url: null,
+        error: "Upload failed because Supabase could not verify your sign-in token. The site administrator needs to configure Clerk under Supabase Third-Party Auth.",
+      };
+    }
+    return { url: null, error: detail };
+  }
   const { data } = supabase.storage.from(mentorQrBucket).getPublicUrl(path);
   return { url: data.publicUrl, error: null };
 }

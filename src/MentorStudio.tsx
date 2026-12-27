@@ -391,6 +391,7 @@ export default function MentorStudio({ userId = null, userName = "", userEmail =
         <section className="mkt-panel" aria-label="Applications to review">
           <h2><UserRoundSearch size={16} /> Applications {applications.length > 0 && <span className="mkt-count">{applications.length}</span>}</h2>
           <p className="mkt-small">Approving does two things: the storefront goes live on <a href="/marketplace">the marketplace</a> — listed under Approved mentors even before they publish their first product — and a formal offer letter is queued to the applicant&apos;s email. Check <strong>Letters that did not go out</strong> below: a letter sitting there means the mentor never got the news. CodexSheet pays them nothing, their own UPI id collects everything.</p>
+          <p><a className="mkt-secondary" href="/mentor-applications"><UserRoundSearch size={15} /> Open pending applications</a></p>
           {applications.length === 0 ? (
             <p className="mkt-empty">Nobody is waiting. New mentor applications land here.</p>
           ) : (

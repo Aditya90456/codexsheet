@@ -155,6 +155,7 @@ const MentorshipPayments = ReactAsync.lazy(() => import("./MentorshipPayments"))
 const MenteeSpace = ReactAsync.lazy(() => import("./MenteeSpace"));
 const Marketplace = ReactAsync.lazy(() => import("./Marketplace"));
 const MentorStudio = ReactAsync.lazy(() => import("./MentorStudio"));
+const PendingMentorApplications = ReactAsync.lazy(() => import("./PendingMentorApplications"));
 const InterviewExperiences = ReactAsync.lazy(() => import("./InterviewExperiences"));
 const InterviewQuestionResearch = ReactAsync.lazy(() => import("./InterviewQuestionResearch"));
 const InterviewRadar = ReactAsync.lazy(() => import("./InterviewRadar"));
@@ -222,7 +223,7 @@ function sheetGroupHint(group: Problem[], mode: SheetGroupMode) {
   const members = new Set(group.map((problem) => problem.pattern));
   return `${members.size} ${members.size === 1 ? "pattern" : "patterns"} · ${mustKnow} must-know`;
 }
-export type WorkspaceView = "home" | "dashboard" | "progress" | "ai-sheet" | "ai-builder" | "ai-game" | "code-vs-code" | "cody-doubt" | "ai-learning" | "ai-course" | "code-review" | "code-editor" | "android-studio" | "problems" | "dsa-450" | "dsa-450-practice" | "love-babbar-sheet" | "patterns" | "companies" | "dsa-ide" | "dsa-course" | "dsa-editor" | "dsa-lab" | "personal-profile" | "dsa-voice" | "vibe-coding" | "programming-basics" | "leaderboard" | "certificate" | "verify" | "calendar" | "roadmap" | "dsa-roadmap" | "dsa-ai-roadmap" | "web-development-roadmap" | "jobs" | "lld" | "hld" | "whiteboard" | "chat" | "doubt-ai" | "notes" | "dsa-notes" | "articles" | "resume" | "mentorship" | "mentees" | "marketplace" | "studio" | "experiences" | "radar" | "interviews" | "network" | "arena" | "tournament" | "mahima-tribute" | "striver-tribute" | "saumya-tribute";
+export type WorkspaceView = "home" | "dashboard" | "progress" | "ai-sheet" | "ai-builder" | "ai-game" | "code-vs-code" | "cody-doubt" | "ai-learning" | "ai-course" | "code-review" | "code-editor" | "android-studio" | "problems" | "dsa-450" | "dsa-450-practice" | "love-babbar-sheet" | "patterns" | "companies" | "dsa-ide" | "dsa-course" | "dsa-editor" | "dsa-lab" | "personal-profile" | "dsa-voice" | "vibe-coding" | "programming-basics" | "leaderboard" | "certificate" | "verify" | "calendar" | "roadmap" | "dsa-roadmap" | "dsa-ai-roadmap" | "web-development-roadmap" | "jobs" | "lld" | "hld" | "whiteboard" | "chat" | "doubt-ai" | "notes" | "dsa-notes" | "articles" | "resume" | "mentorship" | "mentees" | "marketplace" | "studio" | "mentor-applications" | "experiences" | "radar" | "interviews" | "network" | "arena" | "tournament" | "mahima-tribute" | "striver-tribute" | "saumya-tribute";
 
 export const viewPaths: Record<WorkspaceView, string> = {
   home: "/",
@@ -274,6 +275,7 @@ export const viewPaths: Record<WorkspaceView, string> = {
   mentees: "/mentees",
   marketplace: "/marketplace",
   studio: "/mentor-studio",
+  "mentor-applications": "/mentor-applications",
   experiences: "/experiences",
   radar: "/radar",
   interviews: "/interviews",
@@ -293,7 +295,7 @@ const siteOrigin = "https://www.codexsheet.in";
 // wrong. Anything not listed here is a plain rail and gets the band.
 export const selfHeadedViews: WorkspaceView[] = [
   "home", "dashboard", "leaderboard", "certificate", "verify", "patterns", "progress",
-  "companies", "articles", "resume", "jobs", "love-babbar-sheet", "radar", "interviews", "experiences",
+  "companies", "articles", "resume", "jobs", "love-babbar-sheet", "radar", "interviews", "experiences", "mentor-applications",
   "mentorship", "mentees", "marketplace", "studio", "network", "dsa-course", "dsa-editor", "personal-profile", "dsa-voice", "vibe-coding", "web-development-roadmap", "ai-builder", "ai-game", "code-vs-code", "cody-doubt", "ai-learning", "ai-course", "code-review", "programming-basics", "arena", "tournament", "dsa-roadmap", "dsa-notes", "lld", "hld",
 ];
 
@@ -374,6 +376,7 @@ const viewSeo: Record<WorkspaceView, { title: string; description: string }> = {
     description: "Approved mentors publish their own sessions, workbooks and courses at their own prices, and are paid straight to their own UPI id.",
   },
   studio: { title: "Mentor studio — open a storefront on CodexSheet", description: "Apply for a mentor account, publish services and digital products, set your own prices, and confirm your own payments." },
+  "mentor-applications": { title: "Pending mentor applications — CodexSheet", description: "Review mentor applications and approve qualified applicants for the CodexSheet mentor marketplace." },
   experiences: {
     title: "Real company interview experiences — CodexSheet",
     description: "Round by round, in the candidate's own words: which company, which role, what they actually asked. Every card was written here and read by a mentor before it was published - nothing is scraped.",
@@ -486,7 +489,7 @@ function AiTopNav({
         </div>
         <div className="ai-sidebar-section"><span className="ai-sidebar-section-label">COMMUNITY</span>
           <button className={`ai-topnav-link ai-topnav-mentorship${activeView === "mentorship" ? " active" : ""}`} type="button" aria-current={activeView === "mentorship" ? "page" : undefined} onClick={() => navigate("mentorship")}><GraduationCap size={16} /><span>Mentorship</span></button>
-          <button className={`ai-topnav-link ai-topnav-mentor-studio${activeView === "studio" || activeView === "marketplace" ? " active" : ""}`} type="button" aria-current={activeView === "studio" || activeView === "marketplace" ? "page" : undefined} onClick={() => navigate("studio")}><Store size={16} /><span>Mentor Studio</span></button>
+          <button className={`ai-topnav-link ai-topnav-mentor-studio${activeView === "studio" || activeView === "marketplace" || activeView === "mentor-applications" ? " active" : ""}`} type="button" aria-current={activeView === "studio" || activeView === "marketplace" || activeView === "mentor-applications" ? "page" : undefined} onClick={() => navigate("studio")}><Store size={16} /><span>Mentor Studio</span></button>
         </div>
         <div className="ai-sidebar-section"><span className="ai-sidebar-section-label">SYSTEM DESIGN</span>
           <button className={`ai-topnav-link${activeView === "lld" || activeView === "whiteboard" ? " active" : ""}`} type="button" aria-current={activeView === "lld" ? "page" : undefined} onClick={() => navigate("lld")}><Layers3 size={16} /><span>LLD Course</span></button>
@@ -2919,6 +2922,9 @@ function AppContent() {
     if (activeView === "studio") {
       return <main className="mkt-studio-public ui-scope"><AiTopNav activeView={activeView} onNavigate={navigateToView} /><MentorStudio userId={user?.id ?? null} userName={clerkDisplayName} userEmail={user?.email ?? ""} /><StudentFooter /></main>;
     }
+    if (activeView === "mentor-applications") {
+      return <main className="mkt-studio-public ui-scope"><AiTopNav activeView={activeView} onNavigate={navigateToView} /><PendingMentorApplications /><StudentFooter /></main>;
+    }
     if (activeView === "experiences") {
       return <main className="exp-public ui-scope"><AiTopNav activeView={activeView} onNavigate={navigateToView} /><InterviewExperiences /><StudentFooter /></main>;
     }
@@ -3089,6 +3095,7 @@ function AppContent() {
       {activeView === "mentees" && <MenteeSpace userId={user?.id ?? null} userEmail={user?.email ?? ""} />}
       {activeView === "marketplace" && <Marketplace userId={user?.id ?? null} userName={clerkDisplayName} userEmail={user?.email ?? ""} onOpenStudio={() => navigateToView("studio")} onNavigateHome={() => navigateToView("mentorship")} />}
       {activeView === "studio" && <MentorStudio userId={user?.id ?? null} userName={clerkDisplayName} userEmail={user?.email ?? ""} />}
+      {activeView === "mentor-applications" && <PendingMentorApplications />}
       {activeView === "experiences" && <InterviewExperiences userId={user?.id ?? ""} />}
       {activeView === "radar" && <InterviewRadar onPractice={() => navigateToView("problems")} onOpenPatterns={() => navigateToView("patterns")} onOpenStories={() => navigateToView("experiences")} />}
       {activeView === "interviews" && (lockedFor("interview-research")
