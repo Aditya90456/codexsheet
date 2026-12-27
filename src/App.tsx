@@ -2922,9 +2922,6 @@ function AppContent() {
     if (activeView === "studio") {
       return <main className="mkt-studio-public ui-scope"><AiTopNav activeView={activeView} onNavigate={navigateToView} /><MentorStudio userId={user?.id ?? null} userName={clerkDisplayName} userEmail={user?.email ?? ""} /><StudentFooter /></main>;
     }
-    if (activeView === "mentor-applications") {
-      return <main className="mkt-studio-public ui-scope"><AiTopNav activeView={activeView} onNavigate={navigateToView} /><PendingMentorApplications /><StudentFooter /></main>;
-    }
     if (activeView === "experiences") {
       return <main className="exp-public ui-scope"><AiTopNav activeView={activeView} onNavigate={navigateToView} /><InterviewExperiences /><StudentFooter /></main>;
     }
