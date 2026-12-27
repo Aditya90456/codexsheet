@@ -289,10 +289,13 @@ export default function MentorStudio({ userId = null, userName = "", userEmail =
     // immediately so the applicant receives it right away instead of waiting up
     // to 5 minutes, and check whether Resend accepted it.
     if (status === "approved") {
+      let notificationProblem: string | null = null;
       try {
-        await supabase?.functions.invoke("mentorship-notify", { body: {} });
-      } catch {
+        const result = await supabase?.functions.invoke<{ error?: string }>("mentorship-notify", { body: {} });
+        notificationProblem = result?.error?.message || result?.data?.error || null;
+      } catch (error) {
         // The 5-minute pg_cron job still picks up queued letters if invoke fails.
+        notificationProblem = error instanceof Error ? error.message : "The notification request did not complete.";
       }
       const failed = await loadFailedLetters();
       setLetters(failed);
@@ -300,6 +303,8 @@ export default function MentorStudio({ userId = null, userName = "", userEmail =
       setBusy(null);
       setNotice(fresh
         ? { ok: false, text: `${application.display_name} is approved and their storefront is open on /marketplace — but the offer letter did not post to ${fresh.to_address}. ${fresh.reason || "Resend refused it."}` }
+        : notificationProblem
+          ? { ok: false, text: `${application.display_name} is approved. The notification function reported an error: ${notificationProblem}. Check the Letters panel before retrying; the offer letter may already be marked sent.` }
         : { ok: true, text: `${application.display_name} approved. Storefront is live and the offer letter has been dispatched.` });
     } else {
       setBusy(null);
@@ -311,16 +316,24 @@ export default function MentorStudio({ userId = null, userName = "", userEmail =
   async function resendLetters() {
     setBusy("letter");
     const result = await requeueLetters();
+    let notificationProblem: string | null = null;
     if (result.ok) {
-      try {
-        await supabase?.functions.invoke("mentorship-notify", { body: {} });
-      } catch {
-        // Ignore invoke errors; the cron scheduler will retry within 5 minutes.
+      if (result.count > 0) {
+        try {
+          const notify = await supabase?.functions.invoke<{ error?: string }>("mentorship-notify", { body: {} });
+          notificationProblem = notify?.error?.message || notify?.data?.error || null;
+        } catch (error) {
+          notificationProblem = error instanceof Error ? error.message : "The notification request did not complete.";
+        }
       }
     }
     setBusy(null);
     setNotice(result.ok
-      ? { ok: true, text: `${result.count} letter${result.count === 1 ? "" : "s"} requeued and delivery triggered. Refresh in a moment to verify if any failed.` }
+      ? notificationProblem
+        ? { ok: false, text: `${result.count} letter${result.count === 1 ? "" : "s"} requeued, but the notifier reported an error: ${notificationProblem}. The scheduled mailer will retry; refresh the Letters panel to check status.` }
+        : { ok: true, text: result.count > 0
+          ? `${result.count} letter${result.count === 1 ? "" : "s"} requeued and delivery triggered. Refresh in a moment to verify if any failed.`
+          : "There were no failed letters to requeue." }
       : { ok: false, text: result.reason ?? "The letters could not be requeued." });
     void refresh();
   }
@@ -379,6 +392,7 @@ export default function MentorStudio({ userId = null, userName = "", userEmail =
           <span className={`mkt-stat ${account?.status ?? "none"}`}>ACCOUNT: {(account?.status ?? "none").toUpperCase()}</span>
           <span className="mkt-stat">{pendingSales.length} awaiting you</span>
           <span className="mkt-stat">{rupees(earned)} confirmed</span>
+          {account?.platform_mentor && <a className="mkt-secondary" href="/mentor-applications"><UserRoundSearch size={14} /> Review applications{applications.length > 0 ? ` (${applications.length})` : ""}</a>}
           <button type="button" className="mkt-ghost" onClick={() => void refresh()} disabled={loading}>
             {loading ? <LoaderCircle size={14} className="mkt-spin" /> : <RefreshCw size={14} />} Refresh
           </button>
@@ -391,7 +405,6 @@ export default function MentorStudio({ userId = null, userName = "", userEmail =
         <section className="mkt-panel" aria-label="Applications to review">
           <h2><UserRoundSearch size={16} /> Applications {applications.length > 0 && <span className="mkt-count">{applications.length}</span>}</h2>
           <p className="mkt-small">Approving does two things: the storefront goes live on <a href="/marketplace">the marketplace</a> — listed under Approved mentors even before they publish their first product — and a formal offer letter is queued to the applicant&apos;s email. Check <strong>Letters that did not go out</strong> below: a letter sitting there means the mentor never got the news. CodexSheet pays them nothing, their own UPI id collects everything.</p>
-          <p><a className="mkt-secondary" href="/mentor-applications"><UserRoundSearch size={15} /> Open pending applications</a></p>
           {applications.length === 0 ? (
             <p className="mkt-empty">Nobody is waiting. New mentor applications land here.</p>
           ) : (
