@@ -179,7 +179,7 @@ export default function HldPracticeKit() {
           </div>
         </div>
         <div className="hld-code-frame"><div className="hld-code-bar"><span className="hld-code-dots"><i /><i /><i /></span><strong>rate-limiter.js</strong><small>JavaScript · saved in this browser</small></div>
-          <CodeMirror value={code} height="340px" extensions={[javascript(), EditorView.lineWrapping]} basicSetup={{ lineNumbers: true, foldGutter: true, highlightActiveLine: true, bracketMatching: true, closeBrackets: true, tabSize: 2 }} onChange={(value) => { setCode(value); try { localStorage.setItem(codeKey, value); } catch { /* Keep edits in memory when storage is unavailable. */ } }} aria-label="JavaScript editor for the HLD course" />
+          <CodeMirror value={code} height="340px" extensions={[javascript(), EditorView.lineWrapping]} basicSetup={{ lineNumbers: true, foldGutter: true, highlightActiveLine: true, bracketMatching: true, closeBrackets: true, tabSize: 2 }} onChange={(value: string) => { setCode(value); try { localStorage.setItem(codeKey, value); } catch { /* Keep edits in memory when storage is unavailable. */ } }} aria-label="JavaScript editor for the HLD course" />
         </div>
         <div className="hld-js-output" role="status" aria-live="polite"><span><Terminal size={12} /> OUTPUT</span><pre>{output || "Run your code to see console output."}</pre></div>
         <p className="hld-js-note">Runs in a short-lived browser worker with an 8-second limit. Your draft stays in this browser.</p>
