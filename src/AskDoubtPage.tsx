@@ -11,7 +11,6 @@ export default function AskDoubtPage({ userId, userName }: { userId: string; use
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
-  const tailRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -32,8 +31,6 @@ export default function AskDoubtPage({ userId, userName }: { userId: string; use
     })();
     return () => { cancelled = true; };
   }, []);
-
-  useEffect(() => { tailRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages]);
 
   async function refreshMessages() {
     if (!chatId) return;
@@ -65,7 +62,7 @@ export default function AskDoubtPage({ userId, userName }: { userId: string; use
       <div className="ask-doubt-log" role="log" aria-live="polite">
         {loading && <p className="ask-doubt-empty"><LoaderCircle size={16} className="spin" /> Opening private chat…</p>}
         {!loading && !messages.length && !error && <p className="ask-doubt-empty">Start the private conversation with your question.</p>}
-        {messages.map((message) => <article className={`ask-doubt-message${message.from === userId ? " mine" : ""}`} key={message.id}><strong>{message.from === userId ? userName || "You" : "Aditya"}</strong><p>{message.content}</p><time dateTime={message.at}>{new Date(message.at).toLocaleString()}</time></article>)}<div ref={tailRef} />
+        {messages.map((message) => <article className={`ask-doubt-message${message.from === userId ? " mine" : ""}`} key={message.id}><strong>{message.from === userId ? userName || "You" : "Aditya"}</strong><p>{message.content}</p><time dateTime={message.at}>{new Date(message.at).toLocaleString()}</time></article>)}
       </div>
       {error && <p className="ask-doubt-error" role="alert">{error}</p>}
       <form className="ask-doubt-compose" onSubmit={sendMessage}><textarea value={draft} onChange={(event) => setDraft(event.target.value)} placeholder={`Ask a ${topic} question…`} rows={2} maxLength={2000} required /><button className="ask-doubt-send" type="submit" disabled={loading || sending || !chatId || !draft.trim()}>{sending ? <LoaderCircle size={16} className="spin" /> : <Send size={16} />}<span>{sending ? "Sending" : "Send doubt"}</span></button></form>
