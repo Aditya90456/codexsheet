@@ -109,6 +109,7 @@ import {
   type Problem,
 } from "./dsaSheet";
 import DsaNotesPage from "./DsaNotesPage";
+import AskDoubtPage from "./AskDoubtPage";
 
 const ReactAsync = React as unknown as {
   lazy<T>(loader: () => Promise<{ default: T }>): T;
@@ -223,7 +224,7 @@ function sheetGroupHint(group: Problem[], mode: SheetGroupMode) {
   const members = new Set(group.map((problem) => problem.pattern));
   return `${members.size} ${members.size === 1 ? "pattern" : "patterns"} · ${mustKnow} must-know`;
 }
-export type WorkspaceView = "home" | "dashboard" | "progress" | "ai-sheet" | "ai-builder" | "ai-game" | "code-vs-code" | "cody-doubt" | "ai-learning" | "ai-course" | "code-review" | "code-editor" | "android-studio" | "problems" | "dsa-450" | "dsa-450-practice" | "love-babbar-sheet" | "patterns" | "companies" | "dsa-ide" | "dsa-course" | "dsa-editor" | "dsa-lab" | "personal-profile" | "dsa-voice" | "vibe-coding" | "programming-basics" | "leaderboard" | "certificate" | "verify" | "calendar" | "roadmap" | "dsa-roadmap" | "dsa-ai-roadmap" | "web-development-roadmap" | "jobs" | "lld" | "hld" | "whiteboard" | "chat" | "doubt-ai" | "notes" | "dsa-notes" | "articles" | "resume" | "mentorship" | "mentees" | "marketplace" | "studio" | "mentor-applications" | "experiences" | "radar" | "interviews" | "network" | "arena" | "tournament" | "mahima-tribute" | "striver-tribute" | "saumya-tribute";
+export type WorkspaceView = "home" | "dashboard" | "progress" | "ai-sheet" | "ai-builder" | "ai-game" | "code-vs-code" | "cody-doubt" | "ai-learning" | "ai-course" | "code-review" | "code-editor" | "android-studio" | "problems" | "dsa-450" | "dsa-450-practice" | "love-babbar-sheet" | "patterns" | "companies" | "dsa-ide" | "dsa-course" | "dsa-editor" | "dsa-lab" | "personal-profile" | "dsa-voice" | "vibe-coding" | "programming-basics" | "leaderboard" | "certificate" | "verify" | "calendar" | "roadmap" | "dsa-roadmap" | "dsa-ai-roadmap" | "web-development-roadmap" | "jobs" | "lld" | "hld" | "whiteboard" | "chat" | "doubt-ai" | "ask-doubt" | "notes" | "dsa-notes" | "articles" | "resume" | "mentorship" | "mentees" | "marketplace" | "studio" | "mentor-applications" | "experiences" | "radar" | "interviews" | "network" | "arena" | "tournament" | "mahima-tribute" | "striver-tribute" | "saumya-tribute";
 
 export const viewPaths: Record<WorkspaceView, string> = {
   home: "/",
@@ -267,6 +268,7 @@ export const viewPaths: Record<WorkspaceView, string> = {
   whiteboard: "/whiteboard/lld",
   chat: "/chat",
   "doubt-ai": "/doubt-ai",
+  "ask-doubt": "/ask-doubt",
   notes: "/notes",
   "dsa-notes": "/dsa-notes",
   articles: "/dsa-article",
@@ -296,7 +298,7 @@ const siteOrigin = "https://www.codexsheet.in";
 export const selfHeadedViews: WorkspaceView[] = [
   "home", "dashboard", "leaderboard", "certificate", "verify", "patterns", "progress",
   "companies", "articles", "resume", "jobs", "love-babbar-sheet", "radar", "interviews", "experiences", "mentor-applications",
-  "mentorship", "mentees", "marketplace", "studio", "network", "dsa-course", "dsa-editor", "personal-profile", "dsa-voice", "vibe-coding", "web-development-roadmap", "ai-builder", "ai-game", "code-vs-code", "cody-doubt", "ai-learning", "ai-course", "code-review", "programming-basics", "arena", "tournament", "dsa-roadmap", "dsa-notes", "lld", "hld",
+  "mentorship", "mentees", "marketplace", "studio", "network", "ask-doubt", "dsa-course", "dsa-editor", "personal-profile", "dsa-voice", "vibe-coding", "web-development-roadmap", "ai-builder", "ai-game", "code-vs-code", "cody-doubt", "ai-learning", "ai-course", "code-review", "programming-basics", "arena", "tournament", "dsa-roadmap", "dsa-notes", "lld", "hld",
 ];
 
 const viewSeo: Record<WorkspaceView, { title: string; description: string }> = {
@@ -315,6 +317,7 @@ const viewSeo: Record<WorkspaceView, { title: string; description: string }> = {
   "ai-course": { title: "Complete Future-Ready AI Course 2027 | CodexSheet", description: "A ten-lesson video course from the CodexSheet AI learning workspace. Select a lesson to watch it in an embedded YouTube player." },
   "code-review": { title: "AI Code Review — CodexSheet", description: "Review pasted source code for correctness, clarity, performance, and defensive security improvements." },
   "doubt-ai": { title: "Doubt AI — DSA tutor | CodexSheet", description: "Ask a DSA question and get a clear, RAG-grounded explanation from CodexSheet's reference notes." },
+  "ask-doubt": { title: "Ask a DSA or AI doubt — CodexSheet", description: "Chat privately with your mentor about DSA or AI questions." },
   problems: {
     title: "AI-personalized DSA practice sheet — CodexSheet",
     description: "Tell CodexSheet AI your goal, timeline, pace, and weak patterns. Get a focused DSA practice plan built from the curated problem library.",
@@ -488,6 +491,7 @@ function AiTopNav({
           <button className={`ai-topnav-link${activeView === "dsa-notes" ? " active" : ""}`} type="button" aria-current={activeView === "dsa-notes" ? "page" : undefined} onClick={() => navigate("dsa-notes")}><NotebookPen size={16} /><span>DSA Notes</span></button>
         </div>
         <div className="ai-sidebar-section"><span className="ai-sidebar-section-label">COMMUNITY</span>
+          <button className={`ai-topnav-link${activeView === "ask-doubt" ? " active" : ""}`} type="button" aria-current={activeView === "ask-doubt" ? "page" : undefined} onClick={() => navigate("ask-doubt")}><MessageCircle size={16} /><span>Ask a doubt</span></button>
           <button className={`ai-topnav-link ai-topnav-mentorship${activeView === "mentorship" ? " active" : ""}`} type="button" aria-current={activeView === "mentorship" ? "page" : undefined} onClick={() => navigate("mentorship")}><GraduationCap size={16} /><span>Mentorship</span></button>
           <button className={`ai-topnav-link ai-topnav-mentor-studio${activeView === "studio" || activeView === "marketplace" || activeView === "mentor-applications" ? " active" : ""}`} type="button" aria-current={activeView === "studio" || activeView === "marketplace" || activeView === "mentor-applications" ? "page" : undefined} onClick={() => navigate("studio")}><Store size={16} /><span>Mentor Studio</span></button>
         </div>
@@ -3100,6 +3104,7 @@ function AppContent() {
         : <InterviewQuestionResearch />)}
       {activeView === "leaderboard" && <Leaderboard userId={user?.id ?? ""} />}
       {activeView === "network" && <StudentNetwork userId={user?.id ?? ""} messagesRequest={messagesNavRequest} onUnreadCountChange={setStudentDmUnread} />}
+      {activeView === "ask-doubt" && <AskDoubtPage userId={user?.id ?? ""} userName={clerkDisplayName} />}
       {activeView === "certificate" && <Certificates userId={user?.id ?? ""} />}
       {activeView === "verify" && <VerifyPage />}
       {activeView === "lld" && <LldRoadmapPage onOpenWhiteboard={() => navigateToView("whiteboard")} />}
