@@ -8,8 +8,9 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   AlertTriangle, ArrowRight, BarChart3, BookOpen, Check, ChevronLeft,
   ChevronRight, Cloud, Database, Globe, Layers, Lock, MessageSquare,
-  Network, Play, RefreshCw, Server, Shield, ShieldCheck, Zap,
+  Network, Play, RefreshCw, Server, Shield, ShieldCheck, Volume2, VolumeX, Zap,
 } from "lucide-react";
+import HldPracticeKit from "./HldPracticeKit";
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
@@ -414,9 +415,10 @@ function CdnDiagram({ frame }: { frame: number }) {
   );
 }
 
-function SystemDiagram({ kind }: { kind: Module["diagram"] }) {
+function SystemDiagram({ kind, narration }: { kind: Module["diagram"]; narration: string }) {
   const [frame, setFrame] = useState(0);
   const [playing, setPlaying] = useState(true);
+  const [speaking, setSpeaking] = useState(false);
   const rafRef = useRef<number>(0);
   const lastRef = useRef<number>(0);
 
@@ -429,6 +431,24 @@ function SystemDiagram({ kind }: { kind: Module["diagram"] }) {
     rafRef.current = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafRef.current);
   }, [playing]);
+
+  useEffect(() => () => window.speechSynthesis?.cancel(), []);
+
+  const playNarration = () => {
+    if (!("speechSynthesis" in window)) return;
+    if (speaking) {
+      window.speechSynthesis.cancel();
+      setSpeaking(false);
+      return;
+    }
+    const voice = new SpeechSynthesisUtterance(narration);
+    voice.lang = "en-IN";
+    voice.rate = 0.96;
+    voice.onend = () => setSpeaking(false);
+    voice.onerror = () => setSpeaking(false);
+    setSpeaking(true);
+    window.speechSynthesis.speak(voice);
+  };
 
   const diagrams: Record<Module["diagram"], ReactNode> = {
     scale: <ScaleDiagram frame={frame} />,
@@ -444,8 +464,11 @@ function SystemDiagram({ kind }: { kind: Module["diagram"] }) {
   return (
     <div className="hld-diagram">
       <div className="hld-diag-header">
-        <span>CONCEPT ANIMATION</span>
+        <span>VIDEO-STYLE EXPLAINER</span>
         <div className="hld-diag-controls">
+          <button type="button" onClick={playNarration} aria-label={speaking ? "Stop explanation narration" : "Play explanation narration"} title={speaking ? "Stop narration" : "Play narration"}>
+            {speaking ? <VolumeX size={11} /> : <Volume2 size={11} />}
+          </button>
           <button type="button" onClick={() => setPlaying((p) => !p)} aria-label={playing ? "Pause" : "Play"}>
             {playing ? <span className="hld-pause">⏸</span> : <Play size={11} />}
           </button>
@@ -505,11 +528,11 @@ export default function HldPage() {
         <div className="hld-hero-copy">
           <span className="hld-eyebrow"><Network size={13} /> HIGH-LEVEL DESIGN COURSE</span>
           <h1>Build systems that<br /><em>scale under pressure.</em></h1>
-          <p>An 8-module, 16-week HLD course for Principal SDE and Staff Engineer interviews: estimation, storage, services, caching, messaging, reliability, security, and leadership at the system level.</p>
+          <p>Prepare for system design interviews with animated, narrated explainers, a JavaScript lab, and a 150-question research-based practice sheet.</p>
           <div className="hld-hero-stats">
             <div><strong>8</strong><span>modules</span></div>
-            <div><strong>16</strong><span>weeks</span></div>
-            <div><strong>8</strong><span>design drills</span></div>
+            <div><strong>150</strong><span>practice prompts</span></div>
+            <div><strong>JS</strong><span>code lab</span></div>
             <div><strong className={percent > 0 ? "hld-active-stat" : ""}>{percent}%</strong><span>complete</span></div>
           </div>
         </div>
@@ -578,7 +601,7 @@ export default function HldPage() {
           <p className="hld-lead">{mod.summary}</p>
 
           {/* Diagram */}
-          <SystemDiagram key={mod.id} kind={mod.diagram} />
+          <SystemDiagram key={mod.id} kind={mod.diagram} narration={mod.body} />
 
           {/* Body */}
           <div className="hld-body">
@@ -692,6 +715,7 @@ export default function HldPage() {
         </aside>
 
       </div>
+      <HldPracticeKit />
     </main>
   );
 }

@@ -3104,7 +3104,9 @@ function AppContent() {
       {activeView === "verify" && <VerifyPage />}
       {activeView === "lld" && <LldRoadmapPage onOpenWhiteboard={() => navigateToView("whiteboard")} />}
       {activeView === "whiteboard" && <LldWhiteboardPage />}
-      {activeView === "hld" && <ReactAsync.Suspense fallback={<div className="workspace-loading">Loading HLD course…</div>}><HldPage /></ReactAsync.Suspense>}
+      {activeView === "hld" && (lockedFor("hld-course")
+        ? <ProductLock product={productById("hld-course")!} checking={!unlocks.loaded} onOpenStore={() => openCheckout("hld-course")} onRecheck={() => void unlocks.refresh()} onFreeRail={() => navigateToView("lld")} />
+        : <ReactAsync.Suspense fallback={<div className="workspace-loading">Loading HLD course…</div>}><HldPage /></ReactAsync.Suspense>)}
       {activeView === "dsa-ai-roadmap" && <DsaAiRoadmap onOpenDsaPractice={() => navigateToView("problems")} />}
       {activeView === "dsa-roadmap" && <DsaCareerRoadmap onOpenPractice={() => navigateToView("problems")} />}
       {activeView === "companies" && <CompanyProblems />}

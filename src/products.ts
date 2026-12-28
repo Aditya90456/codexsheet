@@ -14,7 +14,7 @@
 
 import { rupees } from "./mentorship";
 
-export type ProductId = "dsa250" | "interview-research" | "roadmap" | "patterns" | "battle" | "session" | "vibe-coding-session" | "codexsheet-pass" | "javascript-course" | "dsa450" | "web-development-roadmap";
+export type ProductId = "dsa250" | "interview-research" | "roadmap" | "patterns" | "battle" | "session" | "vibe-coding-session" | "codexsheet-pass" | "javascript-course" | "dsa450" | "web-development-roadmap" | "hld-course";
 
 export type CodexSheetProduct = {
   id: ProductId;
@@ -35,9 +35,28 @@ export type CodexSheetProduct = {
 };
 
 /** The views a product can lock. Mirrors WorkspaceView in App.tsx, without the union. */
-export type WorkspaceGate = "problems" | "interview-research" | "roadmap" | "patterns" | "arena" | "mentees" | "dsa-voice" | "dsa-course" | "dsa-450";
+export type WorkspaceGate = "problems" | "interview-research" | "roadmap" | "patterns" | "arena" | "mentees" | "dsa-voice" | "dsa-course" | "dsa-450" | "hld";
 
 export const codexSheetProducts: CodexSheetProduct[] = [
+  {
+    id: "hld-course",
+    name: "High-Level Design Interview Course",
+    cadence: "one payment · lifetime access",
+    price: 1000,
+    tag: "HLD COURSE",
+    oneLine: "An 8-module system design course with animated video-style explainers, an in-browser JavaScript lab, and a 150-prompt research sheet.",
+    includes: [
+      "Eight guided modules on estimation, storage, services, caching, messaging, reliability, security, and leadership",
+      "Animated, narrated-style system walkthroughs with module explanations and diagrams",
+      "Runnable JavaScript code editor for system-design building blocks",
+      "150 original HLD practice prompts grouped by system and interview skill",
+      "Saved module and question progress on this device",
+      "One-time ₹1,000 payment with access that does not expire",
+    ],
+    gate: ["hld"],
+    repeatable: false,
+    sold: true,
+  },
   {
     id: "codexsheet-pass",
     name: "CodexSheet Pass",
@@ -245,6 +264,7 @@ export function productById(id: string): CodexSheetProduct | undefined {
 
 /** The rails a product opens, said the way a student would say it. */
 export const gateLabels: Record<WorkspaceGate, string> = {
+  hld: "the High-Level Design course, JavaScript lab, and 150-question practice sheet on /roadmap/hld",
   "dsa-voice": "DSA Voice Practice with Priya and the JavaScript IDE on /learn/dsa/voice",
   "dsa-course": "the full JavaScript DSA course on /learn/dsa",
   "dsa-450": "the free 450-question DSA pattern sheet on /dsa-450/practice",

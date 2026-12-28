@@ -453,6 +453,119 @@
 
 .mkt-empty { margin: 30px 0; text-align: center; color: var(--mk-dim); font-size: 14px; }
 
+/* Mentor Studio dashboard refresh */
+.mkt-studio-dashboard {
+  --mk-surface: #fff;
+  --mk-canvas: #f7faf8;
+  --mk-ink: #17231e;
+  --mk-muted: #718078;
+  --mk-line: #e3ebe6;
+  --mk-accent: #118568;
+  --mk-accent-ink: #fff;
+  --mk-soft: #e8f5ef;
+  --mk-good: #18865e;
+  --mk-warn: #a86d25;
+  max-width: 1180px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  padding-top: 30px;
+}
+:root[data-theme="red"] .mkt-studio-dashboard {
+  --mk-surface: #17201b;
+  --mk-canvas: #101713;
+  --mk-ink: #edf6f0;
+  --mk-muted: #a2b4a8;
+  --mk-line: #29372f;
+  --mk-accent: #59c5a0;
+  --mk-accent-ink: #102019;
+  --mk-soft: #20372d;
+  --mk-good: #72d6a9;
+  --mk-warn: #e3aa62;
+}
+.mkt-studio-dashboard > .mkt-studio-head,
+.mkt-studio-dashboard > .mkt-notice,
+.mkt-studio-dashboard > .mkt-panel-applications,
+.mkt-studio-dashboard > .mkt-panel-stories,
+.mkt-studio-dashboard > .mkt-panel-profile,
+.mkt-studio-dashboard > .mkt-panel-letter,
+.mkt-studio-dashboard > .mkt-panel-products,
+.mkt-studio-dashboard > .mkt-panel-sales,
+.mkt-studio-dashboard > .mkt-empty { grid-column: 1 / -1; }
+.mkt-studio-dashboard > .mkt-panel { margin-top: 0; }
+.mkt-studio-dashboard .mkt-studio-head {
+  max-width: none;
+  margin: 0 0 2px;
+  padding: clamp(22px, 4vw, 38px);
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 26px;
+  border: 1px solid var(--mk-line);
+  border-radius: 26px;
+  background: radial-gradient(ellipse at 93% 0%, color-mix(in srgb, var(--mk-accent) 13%, transparent), transparent 48%), var(--mk-surface);
+  box-shadow: 0 16px 45px color-mix(in srgb, var(--mk-ink) 5%, transparent);
+}
+.mkt-studio-intro { max-width: 560px; }
+.mkt-studio-intro .mkt-kicker { color: var(--mk-accent); }
+.mkt-intro-dot { width: 4px; height: 4px; display: inline-block; border-radius: 50%; background: currentColor; opacity: .6; }
+.mkt-studio-dashboard .mkt-studio-head h1 { margin: 18px 0 10px; font-size: clamp(32px, 5vw, 54px); letter-spacing: -.045em; line-height: 1.02; }
+.mkt-studio-dashboard .mkt-studio-head h1 em { color: var(--mk-accent); }
+.mkt-studio-dashboard .mkt-studio-head p { max-width: 480px; font-size: 14px; line-height: 1.65; }
+.mkt-studio-dashboard .mkt-studio-stats { justify-content: flex-end; margin-top: 0; gap: 9px; }
+.mkt-studio-dashboard .mkt-stat {
+  min-width: 116px;
+  padding: 12px 14px;
+  display: grid;
+  gap: 7px;
+  border-radius: 13px;
+  letter-spacing: 0;
+}
+.mkt-studio-dashboard .mkt-stat-label { font-size: 9px; letter-spacing: .13em; opacity: .72; }
+.mkt-studio-dashboard .mkt-stat strong { font: 650 13px/1.15 "Inter", system-ui, sans-serif; color: var(--mk-ink); }
+.mkt-studio-dashboard .mkt-stat.approved strong { color: var(--mk-good); }
+.mkt-studio-dashboard .mkt-stat.pending strong { color: var(--mk-warn); }
+.mkt-studio-dashboard .mkt-stat.suspended strong { color: #f3a3a3; }
+.mkt-studio-dashboard .mkt-studio-stats > a,
+.mkt-studio-dashboard .mkt-studio-stats > button { min-height: 38px; }
+.mkt-studio-dashboard .mkt-panel {
+  padding: clamp(17px, 2.2vw, 24px);
+  border-radius: 21px;
+  box-shadow: 0 8px 28px color-mix(in srgb, var(--mk-ink) 3%, transparent);
+}
+.mkt-studio-dashboard .mkt-panel h2 { font-size: 17px; letter-spacing: -.015em; }
+.mkt-studio-dashboard .mkt-primary { border-radius: 999px; }
+.mkt-studio-dashboard .mkt-secondary,
+.mkt-studio-dashboard .mkt-ghost { border-radius: 999px; }
+.mkt-studio-dashboard .mkt-count { border-radius: 999px; }
+.mkt-studio-dashboard .mkt-panel-applications,
+.mkt-studio-dashboard .mkt-panel-stories,
+.mkt-studio-dashboard .mkt-panel-profile,
+.mkt-studio-dashboard .mkt-panel-letter,
+.mkt-studio-dashboard .mkt-panel-products,
+.mkt-studio-dashboard .mkt-panel-sales { min-width: 0; }
+.mkt-studio-dashboard .mkt-panel-compact { align-content: start; }
+.mkt-studio-dashboard .mkt-panel .mkt-small { line-height: 1.6; }
+.mkt-studio-dashboard .mkt-app-list > li,
+.mkt-studio-dashboard .mkt-sale-list > li { padding: 16px; border-radius: 14px; }
+.mkt-studio-dashboard .mkt-app-list > li div:first-child { gap: 5px; line-height: 1.5; }
+.mkt-studio-dashboard .mkt-product-list > li { padding: 17px; border-radius: 15px; }
+@media (max-width: 900px) {
+  .mkt-studio-dashboard .mkt-studio-head { align-items: start; flex-direction: column; }
+  .mkt-studio-dashboard .mkt-studio-stats { justify-content: flex-start; }
+}
+@media (max-width: 640px) {
+  .mkt-studio-dashboard { grid-template-columns: minmax(0, 1fr); gap: 12px; padding-top: 16px; }
+  .mkt-studio-dashboard > * { grid-column: 1 !important; }
+  .mkt-studio-dashboard .mkt-studio-head { padding: 22px 18px; border-radius: 19px; }
+  .mkt-studio-dashboard .mkt-studio-head h1 { font-size: 35px; }
+  .mkt-studio-dashboard .mkt-studio-stats { display: grid; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mkt-studio-dashboard .mkt-stat { min-width: 0; }
+  .mkt-studio-dashboard .mkt-studio-stats > a,
+  .mkt-studio-dashboard .mkt-studio-stats > button { justify-content: center; }
+}
+
 /* ── Webinars, join links and the money policy ───────────────────────────── */
 .mkt-when {
   display: inline-flex;

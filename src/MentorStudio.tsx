@@ -383,15 +383,17 @@ export default function MentorStudio({ userId = null, userName = "", userEmail =
   }
 
   return (
-    <section className="mkt-studio" aria-label="Mentor studio">
+    <section className="mkt-studio mkt-studio-dashboard" aria-label="Mentor studio">
       <header className="mkt-studio-head">
-        <span className="mkt-kicker"><Store size={14} /> MENTOR STUDIO</span>
-        <h1>Your shop, <em>your products, your prices, your UPI.</em></h1>
-        <p>Professionals and freshers can apply. After approval, publish your services and products, set your prices, and collect payments directly through your UPI QR.</p>
+        <div className="mkt-studio-intro">
+          <span className="mkt-kicker"><Store size={14} /> MENTOR STUDIO <span className="mkt-intro-dot" /> YOUR CREATOR SPACE</span>
+          <h1>Build your <em>mentor business.</em></h1>
+          <p>Manage your profile, publish what you offer, and track every student purchase from one place.</p>
+        </div>
         <div className="mkt-studio-stats">
-          <span className={`mkt-stat ${account?.status ?? "none"}`}>ACCOUNT: {(account?.status ?? "none").toUpperCase()}</span>
-          <span className="mkt-stat">{pendingSales.length} awaiting you</span>
-          <span className="mkt-stat">{rupees(earned)} confirmed</span>
+          <span className={`mkt-stat ${account?.status ?? "none"}`}><span className="mkt-stat-label">ACCOUNT</span><strong>{(account?.status ?? "none").toUpperCase()}</strong></span>
+          <span className="mkt-stat"><span className="mkt-stat-label">NEEDS ACTION</span><strong>{pendingSales.length} sales</strong></span>
+          <span className="mkt-stat"><span className="mkt-stat-label">CONFIRMED</span><strong>{rupees(earned)}</strong></span>
           {account?.platform_mentor && <a className="mkt-secondary" href="/mentor-applications"><UserRoundSearch size={14} /> Review applications{applications.length > 0 ? ` (${applications.length})` : ""}</a>}
           <button type="button" className="mkt-ghost" onClick={() => void refresh()} disabled={loading}>
             {loading ? <LoaderCircle size={14} className="mkt-spin" /> : <RefreshCw size={14} />} Refresh
@@ -402,7 +404,7 @@ export default function MentorStudio({ userId = null, userName = "", userEmail =
       {notice && <p className={`mkt-notice ${notice.ok ? "good" : "bad"}`}>{notice.text}</p>}
 
       {account?.platform_mentor && (
-        <section className="mkt-panel" aria-label="Applications to review">
+        <section className="mkt-panel mkt-panel-applications" aria-label="Applications to review">
           <h2><UserRoundSearch size={16} /> Applications {applications.length > 0 && <span className="mkt-count">{applications.length}</span>}</h2>
           <p className="mkt-small">Approving does two things: the storefront goes live on <a href="/marketplace">the marketplace</a> — listed under Approved mentors even before they publish their first product — and a formal offer letter is queued to the applicant&apos;s email. Check <strong>Letters that did not go out</strong> below: a letter sitting there means the mentor never got the news. CodexSheet pays them nothing, their own UPI id collects everything.</p>
           {applications.length === 0 ? (
@@ -433,7 +435,7 @@ export default function MentorStudio({ userId = null, userName = "", userEmail =
       )}
 
       {account?.platform_mentor && (
-        <section className="mkt-panel" aria-label="Feedback email broadcast">
+        <section className="mkt-panel mkt-panel-compact" aria-label="Feedback email broadcast">
           <h2><Send size={16} /> Ask users for feedback</h2>
           <p className="mkt-small">Queue one feedback-request email for each distinct registered email address. Re-running this action skips addresses that already have a feedback-request email in the outbox.</p>
           <button type="button" className="mkt-primary" onClick={() => void sendFeedbackBroadcast()} disabled={busy === "broadcast"}>
@@ -443,7 +445,7 @@ export default function MentorStudio({ userId = null, userName = "", userEmail =
       )}
 
       {account?.platform_mentor && (
-        <section className="mkt-panel" aria-label="Letters that did not go out">
+        <section className="mkt-panel mkt-panel-compact" aria-label="Letters that did not go out">
           <h2><Mail size={16} /> Letters that did not go out {letters.length > 0 && <span className="mkt-count">{letters.length}</span>}</h2>
           <p className="mkt-small">Approving a mentor queues their offer letter, and the scheduler posts it within five minutes. A letter back here means the applicant was never told their storefront is open: the sender address is still one Resend only allows for testing, so it refuses anyone outside Aditya&apos;s own inbox until a domain is verified at resend.com/domains and the function secrets point at it. Until then, mail them yourself.</p>
           {letters.length === 0 ? (
@@ -477,7 +479,7 @@ export default function MentorStudio({ userId = null, userName = "", userEmail =
       )}
 
       {account?.platform_mentor && (
-        <section className="mkt-panel" aria-label="Interview experiences to read">
+        <section className="mkt-panel mkt-panel-stories" aria-label="Interview experiences to read">
           <h2>{<UserRoundSearch size={16} />} Interview experiences {pendingStories.length > 0 && <span className="mkt-count">{pendingStories.length} to read</span>}</h2>
           <p className="mkt-small">Students write these on <a href="/experiences">/experiences</a>. A story stays invisible until someone with platform rights publishes it, and after that the only move left is taking it down — the database refuses any edit to the candidate&apos;s words.</p>
           {stories.length === 0 ? (
@@ -512,7 +514,7 @@ export default function MentorStudio({ userId = null, userName = "", userEmail =
         </section>
       )}
 
-      <section className="mkt-panel" aria-label="Your mentor account">
+      <section className="mkt-panel mkt-panel-profile" aria-label="Your mentor account">
         <h2>{approved ? <><BadgeCheck size={16} /> Storefront profile</> : <><Lock size={16} /> {account?.status === "pending" ? "Application" : "Apply to become a mentor"}</>}</h2>
         {!approved && (
           <p className={`mkt-banner ${account?.status ?? "none"}`}>
@@ -556,7 +558,7 @@ export default function MentorStudio({ userId = null, userName = "", userEmail =
       </section>
 
       {approved && (
-        <section className="mkt-panel" aria-label="Your mentor offer letter">
+        <section className="mkt-panel mkt-panel-letter" aria-label="Your mentor offer letter">
           <h2><BadgeCheck size={16} /> Official CodexSheet Mentor Offer Letter</h2>
           <p className="mkt-small">
             Dear <strong>{profile.display_name || "Mentor"}</strong>, you have been selected as a{" "}
@@ -590,7 +592,7 @@ export default function MentorStudio({ userId = null, userName = "", userEmail =
         </section>
       )}
 
-      {approved ? <section className="mkt-panel" aria-label="Your products">
+      {approved ? <section className="mkt-panel mkt-panel-products" aria-label="Your products">
         <h2><Package size={16} /> Step 2 · Your products</h2>
         {products.length === 0 && !draft && <p className="mkt-empty">Nothing on sale yet. Add a service — a 1:1 session, a mock interview — a live webinar at a set date, or a digital product — a workbook, a template pack, a recorded course.</p>}
         <ul className="mkt-product-list">
@@ -679,7 +681,7 @@ export default function MentorStudio({ userId = null, userName = "", userEmail =
         <p className="mkt-empty">You can add services and products here after your application is approved.</p>
       )}
 
-      {(approved || account?.status === "suspended") && <section className="mkt-panel" aria-label="Your sales">
+      {(approved || account?.status === "suspended") && <section className="mkt-panel mkt-panel-sales" aria-label="Your sales">
         <h2><Banknote size={16} /> Step 3 · Sales to confirm</h2>
         {sales.length === 0 ? (
           <p className="mkt-empty">No claims yet. When a student pays your UPI id and records the reference, it lands here for you to tick against your statement.</p>
