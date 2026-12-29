@@ -32,6 +32,7 @@ import "./nav-redesign.css";
 import "./modern-theme.css";
 import "./live-code-editor.css";
 import "./site-refresh.css";
+import "./javascript-oop-course.css";
 
 const clerkPublishableKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 const hasClerkPublishableKey =

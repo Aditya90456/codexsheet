@@ -14,7 +14,7 @@
 
 import { rupees } from "./mentorship";
 
-export type ProductId = "dsa250" | "interview-research" | "roadmap" | "patterns" | "battle" | "session" | "vibe-coding-session" | "codexsheet-pass" | "javascript-course" | "dsa450" | "web-development-roadmap" | "hld-course";
+export type ProductId = "dsa250" | "interview-research" | "roadmap" | "patterns" | "battle" | "session" | "vibe-coding-session" | "codexsheet-pass" | "javascript-course" | "javascript-oop" | "dsa450" | "web-development-roadmap" | "hld-course";
 
 export type CodexSheetProduct = {
   id: ProductId;
@@ -127,6 +127,24 @@ export const codexSheetProducts: CodexSheetProduct[] = [
       "One-time access that never expires",
     ],
     gate: ["dsa-course"],
+    repeatable: false,
+    sold: true,
+  },
+  {
+    id: "javascript-oop",
+    name: "JavaScript OOP Course",
+    cadence: "one payment · daily assignments by email",
+    price: 199,
+    tag: "JS OOP COURSE",
+    oneLine: "Learn JavaScript OOP in Hindi, then keep practicing with one daily assignment email after purchase.",
+    includes: [
+      "Beginner-friendly Hindi explanations for JavaScript OOP",
+      "Eight core topics: objects, classes, constructors, encapsulation, inheritance, polymorphism, prototypes, and composition",
+      "A daily JavaScript OOP assignment email after the payment is confirmed",
+      "The email goes to the address entered with the payment claim and can be unsubscribed from",
+      "One-time ₹199 payment",
+    ],
+    gate: [],
     repeatable: false,
     sold: true,
   },
