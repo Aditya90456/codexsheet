@@ -1615,7 +1615,15 @@ function AppContent() {
   // tells us whether it is a mentor. With Supabase missing the dev build never locks.
   const unlocks = useUnlocks(userId ?? null);
   // A lock panel sends checkout to the exact product the student was viewing.
-  const [checkoutProduct, setCheckoutProduct] = useState<ProductId>("dsa450");
+  const [checkoutProduct, setCheckoutProduct] = useState<ProductId>(() => {
+    try {
+      const saved = window.sessionStorage.getItem("codexsheet-checkout-product");
+      const product = saved ? productById(saved) : undefined;
+      return product?.sold ? product.id : "dsa450";
+    } catch {
+      return "dsa450";
+    }
+  });
   const lockedFor = (product: ProductId) => !unlocksRail(unlocks, product);
   function openCheckout(product: ProductId) {
     setCheckoutProduct(product);
