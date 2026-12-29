@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { RotateCcw, Shuffle, Sparkles } from "lucide-react";
 import "./cube-game.css";
 
@@ -6,6 +6,7 @@ type Sticker = "red" | "orange" | "white" | "yellow" | "green" | "blue";
 type Side = "xp" | "xn" | "yp" | "yn" | "zp" | "zn";
 type Cubie = { id: string; x: number; y: number; z: number; stickers: Partial<Record<Side, Sticker>> };
 type Axis = "x" | "y" | "z";
+type PointerInput = { clientX: number; clientY: number; pointerId: number; currentTarget: HTMLDivElement; stopPropagation: () => void };
 
 const PALETTE: Sticker[] = ["white", "yellow", "red", "orange", "blue", "green"];
 
@@ -97,22 +98,22 @@ export default function CubeGamePage() {
     const layer = side[1] === "p" ? 1 : -1;
     turnFace(axis, layer, layer > 0 ? -1 : 1);
   };
-  const startStickerDrag = (event: PointerEvent<HTMLDivElement>, side: Side) => {
+  const startStickerDrag = (event: PointerInput, side: Side) => {
     event.stopPropagation();
     stickerDrag.current = { side, active: true };
     event.currentTarget.setPointerCapture(event.pointerId);
   };
-  const endStickerDrag = (event: PointerEvent<HTMLDivElement>) => {
+  const endStickerDrag = (event: PointerInput) => {
     if (!stickerDrag.current.active) return;
     event.stopPropagation();
     stickerDrag.current.active = false;
     turnStickerFace(stickerDrag.current.side);
   };
-  const startDrag = (event: PointerEvent<HTMLDivElement>) => {
+  const startDrag = (event: PointerInput) => {
     drag.current = { x: event.clientX, y: event.clientY, active: true };
     event.currentTarget.setPointerCapture(event.pointerId);
   };
-  const moveDrag = (event: PointerEvent<HTMLDivElement>) => {
+  const moveDrag = (event: PointerInput) => {
     if (!drag.current.active) return;
     const dx = event.clientX - drag.current.x;
     const dy = event.clientY - drag.current.y;
@@ -162,7 +163,7 @@ export default function CubeGamePage() {
                   const y = cubie.y - (axis === "y" ? layer : 0);
                   const z = cubie.z - (axis === "z" ? layer : 0);
                   return <div key={cubie.id} className="cubelet" style={{ transform: `translate3d(${x * 80}px, ${-y * 80}px, ${z * 80}px)` }}>
-                    {(["zp", "zn", "xp", "xn", "yp", "yn"] as Side[]).map((side) => <div key={side} className={`cubelet-side side-${side}${cubie.stickers[side] ? ` ${cubie.stickers[side]} cubelet-sticker-button` : ""}`} onPointerDown={cubie.stickers[side] ? (event) => startStickerDrag(event, side) : undefined} onPointerUp={cubie.stickers[side] ? endStickerDrag : undefined} onPointerCancel={cubie.stickers[side] ? endStickerDrag : undefined} onClick={cubie.stickers[side] ? () => turnStickerFace(side) : undefined} role={cubie.stickers[side] ? "button" : undefined} aria-label={cubie.stickers[side] ? `Turn ${side[0].toUpperCase()} face` : undefined} />)}
+                    {(["zp", "zn", "xp", "xn", "yp", "yn"] as Side[]).map((side) => <div key={side} className={`cubelet-side side-${side}${cubie.stickers[side] ? ` ${cubie.stickers[side]} cubelet-sticker-button` : ""}`} onPointerDown={cubie.stickers[side] ? (event: PointerInput) => startStickerDrag(event, side) : undefined} onPointerUp={cubie.stickers[side] ? endStickerDrag : undefined} onPointerCancel={cubie.stickers[side] ? endStickerDrag : undefined} onClick={cubie.stickers[side] ? () => turnStickerFace(side) : undefined} role={cubie.stickers[side] ? "button" : undefined} aria-label={cubie.stickers[side] ? `Turn ${side[0].toUpperCase()} face` : undefined} />)}
                   </div>;
                 })}
               </div>;
