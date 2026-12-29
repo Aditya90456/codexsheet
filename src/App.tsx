@@ -135,6 +135,7 @@ const DsaVoiceCourse = ReactAsync.lazy(() => import("./DsaVoiceCourse"));
 const VibeCodingCourse = ReactAsync.lazy(() => import("./VibeCodingCourse"));
 const AiBuilderPage = ReactAsync.lazy(() => import("./AiBuilderPage"));
 const AiGamePage = ReactAsync.lazy(() => import("./AiGamePage"));
+const CubeGamePage = ReactAsync.lazy(() => import("./CubeGamePage"));
 const CodeVsCodePage = ReactAsync.lazy(() => import("./CodeVsCodePage"));
 const CodyDoubtPage = ReactAsync.lazy(() => import("./CodyDoubtPage"));
 const AiTrainingLab = ReactAsync.lazy(() => import("./AiTrainingLab"));
@@ -224,7 +225,7 @@ function sheetGroupHint(group: Problem[], mode: SheetGroupMode) {
   const members = new Set(group.map((problem) => problem.pattern));
   return `${members.size} ${members.size === 1 ? "pattern" : "patterns"} · ${mustKnow} must-know`;
 }
-export type WorkspaceView = "home" | "dashboard" | "progress" | "ai-sheet" | "ai-builder" | "ai-game" | "code-vs-code" | "cody-doubt" | "ai-learning" | "ai-course" | "code-review" | "code-editor" | "android-studio" | "problems" | "dsa-450" | "dsa-450-practice" | "love-babbar-sheet" | "patterns" | "companies" | "dsa-ide" | "dsa-course" | "dsa-editor" | "dsa-lab" | "personal-profile" | "dsa-voice" | "vibe-coding" | "programming-basics" | "leaderboard" | "certificate" | "verify" | "calendar" | "roadmap" | "dsa-roadmap" | "dsa-ai-roadmap" | "web-development-roadmap" | "jobs" | "lld" | "hld" | "whiteboard" | "chat" | "doubt-ai" | "ask-doubt" | "notes" | "dsa-notes" | "articles" | "resume" | "mentorship" | "mentees" | "marketplace" | "studio" | "mentor-applications" | "experiences" | "radar" | "interviews" | "network" | "arena" | "tournament" | "mahima-tribute" | "striver-tribute" | "saumya-tribute";
+export type WorkspaceView = "home" | "dashboard" | "progress" | "ai-sheet" | "ai-builder" | "ai-game" | "cube-game" | "code-vs-code" | "cody-doubt" | "ai-learning" | "ai-course" | "code-review" | "code-editor" | "android-studio" | "problems" | "dsa-450" | "dsa-450-practice" | "love-babbar-sheet" | "patterns" | "companies" | "dsa-ide" | "dsa-course" | "dsa-editor" | "dsa-lab" | "personal-profile" | "dsa-voice" | "vibe-coding" | "programming-basics" | "leaderboard" | "certificate" | "verify" | "calendar" | "roadmap" | "dsa-roadmap" | "dsa-ai-roadmap" | "web-development-roadmap" | "jobs" | "lld" | "hld" | "whiteboard" | "chat" | "doubt-ai" | "ask-doubt" | "notes" | "dsa-notes" | "articles" | "resume" | "mentorship" | "mentees" | "marketplace" | "studio" | "mentor-applications" | "experiences" | "radar" | "interviews" | "network" | "arena" | "tournament" | "mahima-tribute" | "striver-tribute" | "saumya-tribute";
 
 export const viewPaths: Record<WorkspaceView, string> = {
   home: "/",
@@ -233,6 +234,7 @@ export const viewPaths: Record<WorkspaceView, string> = {
   "ai-sheet": "/ai-sheet",
   "ai-builder": "/ai-builder",
   "ai-game": "/ai-game",
+  "cube-game": "/cube-game",
   "code-vs-code": "/code-vs-code",
   "cody-doubt": "/cody-doubt",
   "ai-learning": "/ai-learning",
@@ -298,7 +300,7 @@ const siteOrigin = "https://www.codexsheet.in";
 export const selfHeadedViews: WorkspaceView[] = [
   "home", "dashboard", "leaderboard", "certificate", "verify", "patterns", "progress",
   "companies", "articles", "resume", "jobs", "love-babbar-sheet", "radar", "interviews", "experiences", "mentor-applications",
-  "mentorship", "mentees", "marketplace", "studio", "network", "ask-doubt", "dsa-course", "dsa-editor", "personal-profile", "dsa-voice", "vibe-coding", "web-development-roadmap", "ai-builder", "ai-game", "code-vs-code", "cody-doubt", "ai-learning", "ai-course", "code-review", "programming-basics", "arena", "tournament", "dsa-roadmap", "dsa-notes", "lld", "hld",
+  "mentorship", "mentees", "marketplace", "studio", "network", "ask-doubt", "dsa-course", "dsa-editor", "personal-profile", "dsa-voice", "vibe-coding", "web-development-roadmap", "ai-builder", "ai-game", "cube-game", "code-vs-code", "cody-doubt", "ai-learning", "ai-course", "code-review", "programming-basics", "arena", "tournament", "dsa-roadmap", "dsa-notes", "lld", "hld",
 ];
 
 const viewSeo: Record<WorkspaceView, { title: string; description: string }> = {
@@ -311,6 +313,7 @@ const viewSeo: Record<WorkspaceView, { title: string; description: string }> = {
   "ai-sheet": { title: "DSA 450 Pattern Practice — CodexSheet", description: "Practice classic DSA questions grouped by study pattern, filter by topic, and track your progress." },
   "ai-builder": { title: "AI App Builder — CodexSheet", description: "Describe an app, generate a React and Express starter project, preview it, refine it with AI, and download the source." },
   "ai-game": { title: "AI Game Arena — Neural Grid & Speed Blitz | CodexSheet", description: "Play against an Alpha-Beta Minimax AI on a 4x4 tactical grid or compete in a 10-round AI & DSA speed blitz." },
+  "cube-game": { title: "3D Color Cube Puzzle — CodexSheet", description: "Rotate and solve a 3 by 3 by 3 cube puzzle with six classic Rubik's Cube colors." },
   "code-vs-code": { title: "Code vs Code — 45-Min Movie Character Arena | CodexSheet", description: "Research movie characters across Dhurandhar, Cop, Spy, and Marvel universes and compete in a 45-minute 3-round Code vs Code duel." },
   "cody-doubt": { title: "Cody AI Doubt Support — CodexSheet", description: "Dedicated AI doubt support for Cody IDE. Select a DSA problem, paste your JavaScript solution, and get hints, debugging, and complexity analysis." },
   "ai-learning": { title: "AI Learning Simulator — CodexSheet", description: "Explore how an AI assistant can match questions to examples in a no-API, browser-based learning simulation." },
@@ -442,6 +445,7 @@ const buildMenuItems: NavMenuItem[] = [
   { view: "android-studio", label: "Android Studio", description: "Kotlin, XML & Gradle workspace", icon: Smartphone },
   { view: "ai-builder", label: "AI app builder", description: "Generate a project from a prompt", icon: Sparkles },
   { view: "ai-game", label: "AI Game Arena", description: "Minimax duel & AI speed blitz", icon: Gamepad2 },
+  { view: "cube-game", label: "3D Color Cube", description: "Turn and shuffle a 3 × 3 × 3 cube", icon: Gamepad2 },
   { view: "code-vs-code", label: "Code vs Code (45m)", description: "Movie character research & duel", icon: Trophy },
   { view: "cody-doubt", label: "Cody Doubt Support", description: "Dedicated AI help for Cody IDE", icon: Bot },
   { view: "ai-learning", label: "AI learning simulator", description: "Explore learning from examples", icon: Braces },
@@ -2871,6 +2875,15 @@ function AppContent() {
       <main className="ai-game-public ui-scope">
         <AiTopNav activeView={activeView} onNavigate={navigateToView} authenticated={Boolean(isSignedIn)} />
         <AiGamePage />
+        <StudentFooter />
+      </main>
+    );
+  }
+  if (activeView === "cube-game") {
+    return (
+      <main className="cube-game-public ui-scope">
+        <AiTopNav activeView={activeView} onNavigate={navigateToView} authenticated={Boolean(isSignedIn)} />
+        <CubeGamePage />
         <StudentFooter />
       </main>
     );
