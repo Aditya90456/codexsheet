@@ -14,7 +14,7 @@
 
 import { rupees } from "./mentorship";
 
-export type ProductId = "dsa250" | "interview-research" | "roadmap" | "patterns" | "battle" | "session" | "vibe-coding-session" | "codexsheet-pass" | "javascript-course" | "javascript-oop" | "dsa450" | "web-development-roadmap" | "hld-course";
+export type ProductId = "dsa250" | "interview-research" | "roadmap" | "patterns" | "battle" | "session" | "vibe-coding-session" | "codexsheet-pass" | "javascript-course" | "javascript-oop" | "dbms-course" | "dsa450" | "web-development-roadmap" | "hld-course";
 
 export type CodexSheetProduct = {
   id: ProductId;
@@ -143,6 +143,25 @@ export const codexSheetProducts: CodexSheetProduct[] = [
       "A daily JavaScript OOP assignment email after the payment is confirmed",
       "The email goes to the address entered with the payment claim and can be unsubscribed from",
       "One-time ₹199 payment",
+    ],
+    gate: [],
+    repeatable: false,
+    sold: true,
+  },
+  {
+    id: "dbms-course",
+    name: "DBMS Course + Daily Assignment Workbook",
+    cadence: "one payment · keep forever",
+    price: 100,
+    tag: "DBMS COURSE",
+    oneLine: "An original DBMS learning path with concise notes and a printable 30-day daily assignment workbook. The reference YouTube video is free to watch.",
+    includes: [
+      "Eight modules covering database foundations, ER design, relational algebra, SQL, normalization, transactions, concurrency, indexing, and recovery",
+      "Concise notes and design checks for each module",
+      "Thirty original daily assignments with a printable completion checklist",
+      "Downloadable notes and assignment PDF",
+      "A free reference video link supplied by the learner",
+      "One-time ₹100 payment",
     ],
     gate: [],
     repeatable: false,

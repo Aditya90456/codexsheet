@@ -52,6 +52,7 @@ import {
   Pause,
   RotateCcw,
   CodeXml,
+  Database,
   Palette,
   Smartphone,
   FileText,
@@ -111,6 +112,7 @@ import {
 import DsaNotesPage from "./DsaNotesPage";
 import AskDoubtPage from "./AskDoubtPage";
 import JavaScriptOopPage from "./JavaScriptOopPage";
+import DbmsCoursePage from "./DbmsCoursePage";
 
 const ReactAsync = React as unknown as {
   lazy<T>(loader: () => Promise<{ default: T }>): T;
@@ -226,7 +228,7 @@ function sheetGroupHint(group: Problem[], mode: SheetGroupMode) {
   const members = new Set(group.map((problem) => problem.pattern));
   return `${members.size} ${members.size === 1 ? "pattern" : "patterns"} · ${mustKnow} must-know`;
 }
-export type WorkspaceView = "home" | "dashboard" | "progress" | "ai-sheet" | "ai-builder" | "ai-game" | "cube-game" | "code-vs-code" | "cody-doubt" | "ai-learning" | "ai-course" | "code-review" | "code-editor" | "android-studio" | "problems" | "dsa-450" | "dsa-450-practice" | "love-babbar-sheet" | "patterns" | "companies" | "dsa-ide" | "dsa-course" | "dsa-editor" | "dsa-lab" | "personal-profile" | "dsa-voice" | "vibe-coding" | "programming-basics" | "javascript-oop" | "leaderboard" | "certificate" | "verify" | "calendar" | "roadmap" | "dsa-roadmap" | "dsa-ai-roadmap" | "web-development-roadmap" | "jobs" | "lld" | "hld" | "whiteboard" | "chat" | "doubt-ai" | "ask-doubt" | "notes" | "dsa-notes" | "articles" | "resume" | "mentorship" | "mentees" | "marketplace" | "studio" | "mentor-applications" | "experiences" | "radar" | "interviews" | "network" | "arena" | "tournament" | "mahima-tribute" | "striver-tribute" | "saumya-tribute";
+export type WorkspaceView = "home" | "dashboard" | "progress" | "ai-sheet" | "ai-builder" | "ai-game" | "cube-game" | "code-vs-code" | "cody-doubt" | "ai-learning" | "ai-course" | "code-review" | "code-editor" | "android-studio" | "problems" | "dsa-450" | "dsa-450-practice" | "love-babbar-sheet" | "patterns" | "companies" | "dsa-ide" | "dsa-course" | "dsa-editor" | "dsa-lab" | "personal-profile" | "dsa-voice" | "vibe-coding" | "programming-basics" | "javascript-oop" | "dbms-course" | "leaderboard" | "certificate" | "verify" | "calendar" | "roadmap" | "dsa-roadmap" | "dsa-ai-roadmap" | "web-development-roadmap" | "jobs" | "lld" | "hld" | "whiteboard" | "chat" | "doubt-ai" | "ask-doubt" | "notes" | "dsa-notes" | "articles" | "resume" | "mentorship" | "mentees" | "marketplace" | "studio" | "mentor-applications" | "experiences" | "radar" | "interviews" | "network" | "arena" | "tournament" | "mahima-tribute" | "striver-tribute" | "saumya-tribute";
 
 export const viewPaths: Record<WorkspaceView, string> = {
   home: "/",
@@ -258,6 +260,7 @@ export const viewPaths: Record<WorkspaceView, string> = {
   "vibe-coding": "/learn/vibe-coding",
   "programming-basics": "/learn/programming",
   "javascript-oop": "/learn/javascript-oop",
+  "dbms-course": "/learn/dbms",
   leaderboard: "/leaderboard",
   certificate: "/certificate",
   verify: "/verify",
@@ -302,7 +305,7 @@ const siteOrigin = "https://www.codexsheet.in";
 export const selfHeadedViews: WorkspaceView[] = [
   "home", "dashboard", "leaderboard", "certificate", "verify", "patterns", "progress",
   "companies", "articles", "resume", "jobs", "love-babbar-sheet", "radar", "interviews", "experiences", "mentor-applications",
-  "mentorship", "mentees", "marketplace", "studio", "network", "ask-doubt", "dsa-course", "dsa-editor", "personal-profile", "dsa-voice", "vibe-coding", "web-development-roadmap", "ai-builder", "ai-game", "cube-game", "code-vs-code", "cody-doubt", "ai-learning", "ai-course", "code-review", "programming-basics", "javascript-oop", "arena", "tournament", "dsa-roadmap", "dsa-notes", "lld", "hld",
+  "mentorship", "mentees", "marketplace", "studio", "network", "ask-doubt", "dsa-course", "dsa-editor", "personal-profile", "dsa-voice", "vibe-coding", "web-development-roadmap", "ai-builder", "ai-game", "cube-game", "code-vs-code", "cody-doubt", "ai-learning", "ai-course", "code-review", "programming-basics", "javascript-oop", "dbms-course", "arena", "tournament", "dsa-roadmap", "dsa-notes", "lld", "hld",
 ];
 
 const viewSeo: Record<WorkspaceView, { title: string; description: string }> = {
@@ -340,6 +343,7 @@ const viewSeo: Record<WorkspaceView, { title: string; description: string }> = {
   "android-studio": { title: "Android project editor — CodexSheet", description: "Edit Kotlin, Java, Android XML, and Gradle project files in a mobile-first Android Studio-style workspace. Save locally and preview layout XML." },
   "dsa-course": { title: "JavaScript DSA course and practice — CodexSheet", description: "Study core data structures and algorithms with animated walkthroughs and a dedicated JavaScript practice editor." },
   "javascript-oop": { title: "JavaScript OOP Course in Hindi — Classes, Objects & More | CodexSheet", description: "Learn JavaScript object-oriented programming in Hindi: objects, classes, constructors, encapsulation, inheritance, polymorphism, prototypes, and composition. Beginner course for ₹199." },
+  "dbms-course": { title: "DBMS Course, Notes & 30 Daily Assignments | CodexSheet", description: "Study DBMS with concise notes on ER models, SQL, keys, normalization, transactions, concurrency, and indexing. Includes 30 daily assignments, a printable PDF, and a free reference video." },
   "dsa-editor": { title: "JavaScript editor — CodexSheet", description: "Write, run, and save JavaScript solutions in a dedicated browser based coding workspace." },
   "dsa-lab": { title: "DSA Articles & Blog — CodexSheet", description: "Read practical DSA explainers and visual learning guides in the CodexSheet article library." },
   "personal-profile": { title: "Aditya Bakshi — Founder of CodexSheet", description: "Software developer, competitive programmer and founder of CodexSheet. Explore projects, learning tools and mentoring." },
@@ -496,6 +500,7 @@ function AiTopNav({
           <button className={`ai-topnav-link${activeView === "ai-course" ? " active" : ""}`} type="button" aria-current={activeView === "ai-course" ? "page" : undefined} onClick={() => navigate("ai-course")}><Play size={16} /><span>AI Video Course</span></button>
           <button className={`ai-topnav-link ai-topnav-articles${activeView === "articles" || activeView === "dsa-lab" ? " active" : ""}`} type="button" aria-current={activeView === "articles" || activeView === "dsa-lab" ? "page" : undefined} onClick={() => navigate("articles")}><BookOpen size={16} /><span>Articles</span></button>
           <button className={`ai-topnav-link${activeView === "dsa-notes" ? " active" : ""}`} type="button" aria-current={activeView === "dsa-notes" ? "page" : undefined} onClick={() => navigate("dsa-notes")}><NotebookPen size={16} /><span>DSA Notes</span></button>
+          <button className={`ai-topnav-link${activeView === "dbms-course" ? " active" : ""}`} type="button" aria-current={activeView === "dbms-course" ? "page" : undefined} onClick={() => navigate("dbms-course")}><Database size={16} /><span>DBMS Course</span></button>
         </div>
         <div className="ai-sidebar-section"><span className="ai-sidebar-section-label">COMMUNITY</span>
           <button className={`ai-topnav-link${activeView === "ask-doubt" ? " active" : ""}`} type="button" aria-current={activeView === "ask-doubt" ? "page" : undefined} onClick={() => navigate("ask-doubt")}><MessageCircle size={16} /><span>Ask a doubt</span></button>
@@ -2939,11 +2944,14 @@ function AppContent() {
 
   // Students can enter the course and practice without signing in; account-only
   // workspace pages continue through the normal sign-in gate.
-  const publicView = activeView === "javascript-oop" || activeView === "dsa-lab" || activeView === "articles" || activeView === "code-editor" || activeView === "android-studio" || activeView === "web-development-roadmap" || activeView === "dsa-notes" || (!isSignedIn && (activeView === "mentorship" || activeView === "marketplace" || activeView === "studio" || activeView === "experiences" || activeView === "verify" || activeView === "patterns" || activeView === "radar" || activeView === "interviews" || activeView === "dsa-ide" || activeView === "dsa-course" || activeView === "dsa-editor" || activeView === "personal-profile" || activeView === "dsa-voice" || activeView === "vibe-coding" || activeView === "dsa-roadmap"));
+  const publicView = activeView === "javascript-oop" || activeView === "dbms-course" || activeView === "dsa-lab" || activeView === "articles" || activeView === "code-editor" || activeView === "android-studio" || activeView === "web-development-roadmap" || activeView === "dsa-notes" || (!isSignedIn && (activeView === "mentorship" || activeView === "marketplace" || activeView === "studio" || activeView === "experiences" || activeView === "verify" || activeView === "patterns" || activeView === "radar" || activeView === "interviews" || activeView === "dsa-ide" || activeView === "dsa-course" || activeView === "dsa-editor" || activeView === "personal-profile" || activeView === "dsa-voice" || activeView === "vibe-coding" || activeView === "dsa-roadmap"));
 
   if (publicView) {
     if (activeView === "javascript-oop") {
       return <main className="javascript-oop-public ui-scope"><AiTopNav activeView={activeView} onNavigate={navigateToView} /><JavaScriptOopPage /><StudentFooter /></main>;
+    }
+    if (activeView === "dbms-course") {
+      return <main className="dbms-course-public ui-scope"><AiTopNav activeView={activeView} onNavigate={navigateToView} /><DbmsCoursePage /><StudentFooter /></main>;
     }
     if (activeView === "vibe-coding") {
       return <main className="vibe-course-public ui-scope"><AiTopNav activeView={activeView} onNavigate={navigateToView} /><VibeCodingCourse bookingSlot={vibeCodingBooking} /><StudentFooter /></main>;

@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "CodexSheet JavaScript OOP Companion",
+  "version": "1.0.0",
+  "description": "Quick Hindi-friendly JavaScript OOP topic notes and links to the CodexSheet course.",
+  "action": {
+    "default_title": "CodexSheet OOP Companion",
+    "default_popup": "popup.html"
+  }
+}

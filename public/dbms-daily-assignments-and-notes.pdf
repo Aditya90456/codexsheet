@@ -1,0 +1,598 @@
+%PDF-1.4
+%CODEXSHEET
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 19 /Kids [6 0 R 8 0 R 10 0 R 12 0 R 14 0 R 16 0 R 18 0 R 20 0 R 22 0 R 24 0 R 26 0 R 28 0 R 30 0 R 32 0 R 34 0 R 36 0 R 38 0 R 40 0 R 42 0 R] >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique >>
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 2898 >>
+stream
+0.055 0.071 0.114 rg 0 0 612 792 re f
+0.62 0.59 1 rg 44 743 4 24 re f
+BT /F2 9 Tf 58 755 Td (CODEXSHEET LEARN / DBMS) Tj ET
+BT /F2 22 Tf 44 705 Td (DBMS Notes + 30-Day Assignments) Tj ET
+BT /F1 10 Tf 44 681 Td (A practical, original study companion. The linked reference video is free to watch; this) Tj ET
+BT /F1 10 Tf 44 667 Td (CodexSheet course is priced at Rs. 100.) Tj ET
+BT /F2 13 Tf 44 638 Td (How to use this workbook) Tj ET
+BT /F1 10 Tf 48 618 Td (- Study one notes section, then complete that day's task in a notebook or SQL) Tj ET
+BT /F1 10 Tf 48 604 Td (editor.) Tj ET
+BT /F1 10 Tf 48 585 Td (- Write assumptions beside your answers. Database questions often depend on the) Tj ET
+BT /F1 10 Tf 48 571 Td (rules you choose.) Tj ET
+BT /F1 10 Tf 48 552 Td (- At the end of each week, review earlier work and correct it before adding new) Tj ET
+BT /F1 10 Tf 48 538 Td (topics.) Tj ET
+BT /F2 13 Tf 44 511 Td (Course map) Tj ET
+BT /F1 10 Tf 48 491 Td (- 01. Database foundations - What a DBMS does, database users, schemas, instances,) Tj ET
+BT /F1 10 Tf 48 477 Td (and the three schema architecture.) Tj ET
+BT /F1 10 Tf 48 458 Td (- 02. ER model and design - Entities, attributes, relationships, cardinality,) Tj ET
+BT /F1 10 Tf 48 444 Td (participation, and ER-to-table mapping.) Tj ET
+BT /F1 10 Tf 48 425 Td (- 03. Relational model and keys - Relations, tuples, domains, primary and) Tj ET
+BT /F1 10 Tf 48 411 Td (candidate keys, and referential integrity.) Tj ET
+BT /F1 10 Tf 48 392 Td (- 04. Relational algebra - Selection, projection, union, difference, Cartesian) Tj ET
+BT /F1 10 Tf 48 378 Td (product, rename, and joins.) Tj ET
+BT /F1 10 Tf 48 359 Td (- 05. SQL and joins - DDL, DML, filtering, aggregates, grouping, subqueries,) Tj ET
+BT /F1 10 Tf 48 345 Td (joins, and NULL behavior.) Tj ET
+BT /F1 10 Tf 48 326 Td (- 06. Functional dependencies and normalization - Attribute closure, candidate) Tj ET
+BT /F1 10 Tf 48 312 Td (keys, update anomalies, 1NF, 2NF, 3NF, and BCNF.) Tj ET
+BT /F1 10 Tf 48 293 Td (- 07. Transactions and concurrency - ACID, transaction states, schedules,) Tj ET
+BT /F1 10 Tf 48 279 Td (serializability, locks, deadlocks, and isolation anomalies.) Tj ET
+BT /F1 10 Tf 48 260 Td (- 08. Indexes, recovery, and project - Index trade-offs, B+ trees, hashing,) Tj ET
+BT /F1 10 Tf 48 246 Td (logging, checkpoints, and a small normalized database design.) Tj ET
+BT /F2 9 Tf 48 227 Td (Name: __________________________________________    Start date: __________________) Tj ET
+BT /F2 13 Tf 44 202 Td (Reference video) Tj ET
+BT /F1 10 Tf 48 182 Td (- Open the supplied YouTube video from the course page. It is free to watch; this) Tj ET
+BT /F1 10 Tf 48 168 Td (workbook is an independent study guide.) Tj ET
+0.22 0.25 0.33 RG 44 42 m 568 42 l S
+BT /F1 8 Tf 44 27 Td (CODEXSHEET DBMS COURSE - FREE VIDEO REFERENCE - RS. 100 COURSE) Tj ET
+BT /F1 8 Tf 550 27 Td (1) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 9 0 R >>
+endobj
+9 0 obj
+<< /Length 1272 >>
+stream
+0.055 0.071 0.114 rg 0 0 612 792 re f
+0.62 0.59 1 rg 44 743 4 24 re f
+BT /F2 9 Tf 58 755 Td (NOTES / MODULE 01) Tj ET
+BT /F2 22 Tf 44 705 Td (Database foundations) Tj ET
+BT /F1 10 Tf 44 681 Td (What a DBMS does, database users, schemas, instances, and the three schema architecture.) Tj ET
+BT /F1 10 Tf 48 660 Td (- A database is an organized collection of related data. A DBMS is the software) Tj ET
+BT /F1 10 Tf 48 646 Td (that defines, stores, queries, protects, and recovers that data.) Tj ET
+BT /F1 10 Tf 48 627 Td (- A schema is the design or structure; an instance is the actual data at a) Tj ET
+BT /F1 10 Tf 48 613 Td (particular time.) Tj ET
+BT /F1 10 Tf 48 594 Td (- External, conceptual, and internal schema levels describe user views, the) Tj ET
+BT /F1 10 Tf 48 580 Td (logical database, and physical storage.) Tj ET
+BT /F1 10 Tf 48 561 Td (- Logical data independence lets the conceptual schema change without forcing) Tj ET
+BT /F1 10 Tf 48 547 Td (every user view to change. Physical data independence lets storage change without) Tj ET
+BT /F1 10 Tf 48 533 Td (rewriting the logical model.) Tj ET
+0.22 0.25 0.33 RG 44 42 m 568 42 l S
+BT /F1 8 Tf 44 27 Td (CODEXSHEET DBMS COURSE - FREE VIDEO REFERENCE - RS. 100 COURSE) Tj ET
+BT /F1 8 Tf 550 27 Td (2) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 11 0 R >>
+endobj
+11 0 obj
+<< /Length 1146 >>
+stream
+0.055 0.071 0.114 rg 0 0 612 792 re f
+0.62 0.59 1 rg 44 743 4 24 re f
+BT /F2 9 Tf 58 755 Td (NOTES / MODULE 02) Tj ET
+BT /F2 22 Tf 44 705 Td (ER model and design) Tj ET
+BT /F1 10 Tf 44 681 Td (Entities, attributes, relationships, cardinality, participation, and ER-to-table mapping.) Tj ET
+BT /F1 10 Tf 48 660 Td (- An entity is a distinguishable thing; an attribute describes it; a relationship) Tj ET
+BT /F1 10 Tf 48 646 Td (connects entities.) Tj ET
+BT /F1 10 Tf 48 627 Td (- Cardinality states how many: one-to-one, one-to-many, or many-to-many.) Tj ET
+BT /F1 10 Tf 48 613 Td (Participation says whether taking part is optional or mandatory.) Tj ET
+BT /F1 10 Tf 48 594 Td (- A weak entity depends on an owner entity and usually uses the owner's key plus a) Tj ET
+BT /F1 10 Tf 48 580 Td (partial key.) Tj ET
+BT /F1 10 Tf 48 561 Td (- Map a many-to-many relationship to a junction table whose foreign keys normally) Tj ET
+BT /F1 10 Tf 48 547 Td (form a composite primary key.) Tj ET
+0.22 0.25 0.33 RG 44 42 m 568 42 l S
+BT /F1 8 Tf 44 27 Td (CODEXSHEET DBMS COURSE - FREE VIDEO REFERENCE - RS. 100 COURSE) Tj ET
+BT /F1 8 Tf 550 27 Td (3) Tj ET
+endstream
+endobj
+12 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 13 0 R >>
+endobj
+13 0 obj
+<< /Length 1146 >>
+stream
+0.055 0.071 0.114 rg 0 0 612 792 re f
+0.62 0.59 1 rg 44 743 4 24 re f
+BT /F2 9 Tf 58 755 Td (NOTES / MODULE 03) Tj ET
+BT /F2 22 Tf 44 705 Td (Relational model and keys) Tj ET
+BT /F1 10 Tf 44 681 Td (Relations, tuples, domains, primary and candidate keys, and referential integrity.) Tj ET
+BT /F1 10 Tf 48 660 Td (- A relation is a table, a tuple is a row, and an attribute is a column with a) Tj ET
+BT /F1 10 Tf 48 646 Td (domain of valid values.) Tj ET
+BT /F1 10 Tf 48 627 Td (- A superkey uniquely identifies rows; a candidate key is a minimal superkey; one) Tj ET
+BT /F1 10 Tf 48 613 Td (candidate key is selected as the primary key.) Tj ET
+BT /F1 10 Tf 48 594 Td (- A foreign key references a candidate key in another relation. Referential) Tj ET
+BT /F1 10 Tf 48 580 Td (integrity prevents dangling references.) Tj ET
+BT /F1 10 Tf 48 561 Td (- Use NOT NULL, UNIQUE, CHECK, and DEFAULT constraints to state data rules close) Tj ET
+BT /F1 10 Tf 48 547 Td (to the stored data.) Tj ET
+0.22 0.25 0.33 RG 44 42 m 568 42 l S
+BT /F1 8 Tf 44 27 Td (CODEXSHEET DBMS COURSE - FREE VIDEO REFERENCE - RS. 100 COURSE) Tj ET
+BT /F1 8 Tf 550 27 Td (4) Tj ET
+endstream
+endobj
+14 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 15 0 R >>
+endobj
+15 0 obj
+<< /Length 1200 >>
+stream
+0.055 0.071 0.114 rg 0 0 612 792 re f
+0.62 0.59 1 rg 44 743 4 24 re f
+BT /F2 9 Tf 58 755 Td (NOTES / MODULE 04) Tj ET
+BT /F2 22 Tf 44 705 Td (Relational algebra) Tj ET
+BT /F1 10 Tf 44 681 Td (Selection, projection, union, difference, Cartesian product, rename, and joins.) Tj ET
+BT /F1 10 Tf 48 660 Td (- Selection \(sigma\) filters rows by a predicate. Projection \(pi\) chooses columns) Tj ET
+BT /F1 10 Tf 48 646 Td (and removes duplicate tuples in classical relational algebra.) Tj ET
+BT /F1 10 Tf 48 627 Td (- Union and difference require union-compatible relations. Cartesian product pairs) Tj ET
+BT /F1 10 Tf 48 613 Td (every row from one relation with every row from another.) Tj ET
+BT /F1 10 Tf 48 594 Td (- A theta join combines rows satisfying a condition. Natural join matches) Tj ET
+BT /F1 10 Tf 48 580 Td (same-named attributes, so check names carefully.) Tj ET
+BT /F1 10 Tf 48 561 Td (- Relational algebra is procedural: each operator describes an intermediate) Tj ET
+BT /F1 10 Tf 48 547 Td (relation in a query plan.) Tj ET
+0.22 0.25 0.33 RG 44 42 m 568 42 l S
+BT /F1 8 Tf 44 27 Td (CODEXSHEET DBMS COURSE - FREE VIDEO REFERENCE - RS. 100 COURSE) Tj ET
+BT /F1 8 Tf 550 27 Td (5) Tj ET
+endstream
+endobj
+16 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 17 0 R >>
+endobj
+17 0 obj
+<< /Length 1156 >>
+stream
+0.055 0.071 0.114 rg 0 0 612 792 re f
+0.62 0.59 1 rg 44 743 4 24 re f
+BT /F2 9 Tf 58 755 Td (NOTES / MODULE 05) Tj ET
+BT /F2 22 Tf 44 705 Td (SQL and joins) Tj ET
+BT /F1 10 Tf 44 681 Td (DDL, DML, filtering, aggregates, grouping, subqueries, joins, and NULL behavior.) Tj ET
+BT /F1 10 Tf 48 660 Td (- DDL defines structure \(CREATE, ALTER, DROP\). DML changes or reads rows \(INSERT,) Tj ET
+BT /F1 10 Tf 48 646 Td (UPDATE, DELETE, SELECT\).) Tj ET
+BT /F1 10 Tf 48 627 Td (- INNER JOIN returns matching pairs; LEFT JOIN keeps every left row and fills) Tj ET
+BT /F1 10 Tf 48 613 Td (unmatched right columns with NULL.) Tj ET
+BT /F1 10 Tf 48 594 Td (- WHERE filters rows before grouping. HAVING filters groups after GROUP BY.) Tj ET
+BT /F1 10 Tf 48 580 Td (COUNT\(*\) counts rows; COUNT\(column\) skips NULL values.) Tj ET
+BT /F1 10 Tf 48 561 Td (- NULL means unknown or missing, not zero. Use IS NULL and IS NOT NULL; ordinary) Tj ET
+BT /F1 10 Tf 48 547 Td (equality with NULL is not true.) Tj ET
+0.22 0.25 0.33 RG 44 42 m 568 42 l S
+BT /F1 8 Tf 44 27 Td (CODEXSHEET DBMS COURSE - FREE VIDEO REFERENCE - RS. 100 COURSE) Tj ET
+BT /F1 8 Tf 550 27 Td (6) Tj ET
+endstream
+endobj
+18 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 19 0 R >>
+endobj
+19 0 obj
+<< /Length 1275 >>
+stream
+0.055 0.071 0.114 rg 0 0 612 792 re f
+0.62 0.59 1 rg 44 743 4 24 re f
+BT /F2 9 Tf 58 755 Td (NOTES / MODULE 06) Tj ET
+BT /F2 22 Tf 44 705 Td (Functional dependencies and normalization) Tj ET
+BT /F1 10 Tf 44 681 Td (Attribute closure, candidate keys, update anomalies, 1NF, 2NF, 3NF, and BCNF.) Tj ET
+BT /F1 10 Tf 48 660 Td (- X -> Y means equal X values imply equal Y values in every valid relation) Tj ET
+BT /F1 10 Tf 48 646 Td (instance.) Tj ET
+BT /F1 10 Tf 48 627 Td (- Attribute closure X+ is the set of attributes implied by X under the given) Tj ET
+BT /F1 10 Tf 48 613 Td (dependencies. It helps test superkeys and candidate keys.) Tj ET
+BT /F1 10 Tf 48 594 Td (- 1NF keeps attributes atomic. 2NF removes partial dependency of a non-prime) Tj ET
+BT /F1 10 Tf 48 580 Td (attribute on part of a composite candidate key.) Tj ET
+BT /F1 10 Tf 48 561 Td (- 3NF removes problematic transitive dependencies; BCNF requires every non-trivial) Tj ET
+BT /F1 10 Tf 48 547 Td (determinant to be a superkey. Decomposition should preserve information and, where) Tj ET
+BT /F1 10 Tf 48 533 Td (possible, dependencies.) Tj ET
+0.22 0.25 0.33 RG 44 42 m 568 42 l S
+BT /F1 8 Tf 44 27 Td (CODEXSHEET DBMS COURSE - FREE VIDEO REFERENCE - RS. 100 COURSE) Tj ET
+BT /F1 8 Tf 550 27 Td (7) Tj ET
+endstream
+endobj
+20 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 21 0 R >>
+endobj
+21 0 obj
+<< /Length 1291 >>
+stream
+0.055 0.071 0.114 rg 0 0 612 792 re f
+0.62 0.59 1 rg 44 743 4 24 re f
+BT /F2 9 Tf 58 755 Td (NOTES / MODULE 07) Tj ET
+BT /F2 22 Tf 44 705 Td (Transactions and concurrency) Tj ET
+BT /F1 10 Tf 44 681 Td (ACID, transaction states, schedules, serializability, locks, deadlocks, and isolation) Tj ET
+BT /F1 10 Tf 44 667 Td (anomalies.) Tj ET
+BT /F1 10 Tf 48 646 Td (- Atomicity makes a transaction all-or-nothing. Consistency preserves constraints.) Tj ET
+BT /F1 10 Tf 48 632 Td (Isolation controls interference. Durability keeps committed results after failure.) Tj ET
+BT /F1 10 Tf 48 613 Td (- A schedule interleaves operations from transactions while preserving each) Tj ET
+BT /F1 10 Tf 48 599 Td (transaction's internal order.) Tj ET
+BT /F1 10 Tf 48 580 Td (- Conflict serializability can be tested with a precedence graph: an acyclic graph) Tj ET
+BT /F1 10 Tf 48 566 Td (means a conflict-equivalent serial order exists.) Tj ET
+BT /F1 10 Tf 48 547 Td (- Shared locks allow reads; exclusive locks protect writes. A deadlock is a cycle) Tj ET
+BT /F1 10 Tf 48 533 Td (of transactions waiting for resources held by one another.) Tj ET
+0.22 0.25 0.33 RG 44 42 m 568 42 l S
+BT /F1 8 Tf 44 27 Td (CODEXSHEET DBMS COURSE - FREE VIDEO REFERENCE - RS. 100 COURSE) Tj ET
+BT /F1 8 Tf 550 27 Td (8) Tj ET
+endstream
+endobj
+22 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 23 0 R >>
+endobj
+23 0 obj
+<< /Length 1271 >>
+stream
+0.055 0.071 0.114 rg 0 0 612 792 re f
+0.62 0.59 1 rg 44 743 4 24 re f
+BT /F2 9 Tf 58 755 Td (NOTES / MODULE 08) Tj ET
+BT /F2 22 Tf 44 705 Td (Indexes, recovery, and project) Tj ET
+BT /F1 10 Tf 44 681 Td (Index trade-offs, B+ trees, hashing, logging, checkpoints, and a small normalized database) Tj ET
+BT /F1 10 Tf 44 667 Td (design.) Tj ET
+BT /F1 10 Tf 48 646 Td (- An index speeds selected lookups at the cost of storage and extra work on) Tj ET
+BT /F1 10 Tf 48 632 Td (inserts, updates, and deletes.) Tj ET
+BT /F1 10 Tf 48 613 Td (- B+ trees keep data entries at the leaves and support ordered and range access.) Tj ET
+BT /F1 10 Tf 48 599 Td (Hash indexes are useful for equality lookups but not ordered ranges.) Tj ET
+BT /F1 10 Tf 48 580 Td (- Write-ahead logging records the needed log information before dirty pages are) Tj ET
+BT /F1 10 Tf 48 566 Td (written. Recovery uses logs to redo committed work and undo incomplete work.) Tj ET
+BT /F1 10 Tf 48 547 Td (- A checkpoint bounds recovery work; it does not replace the log or make every) Tj ET
+BT /F1 10 Tf 48 533 Td (earlier record unnecessary.) Tj ET
+0.22 0.25 0.33 RG 44 42 m 568 42 l S
+BT /F1 8 Tf 44 27 Td (CODEXSHEET DBMS COURSE - FREE VIDEO REFERENCE - RS. 100 COURSE) Tj ET
+BT /F1 8 Tf 550 27 Td (9) Tj ET
+endstream
+endobj
+24 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 25 0 R >>
+endobj
+25 0 obj
+<< /Length 1509 >>
+stream
+0.055 0.071 0.114 rg 0 0 612 792 re f
+0.62 0.59 1 rg 44 743 4 24 re f
+BT /F2 9 Tf 58 755 Td (DAILY PRACTICE / 30 DAYS) Tj ET
+BT /F2 22 Tf 44 705 Td (Assignment days 01-03) Tj ET
+BT /F1 10 Tf 44 681 Td (Suggested pace: one focused session each day. Show your reasoning, not only the final) Tj ET
+BT /F1 10 Tf 44 667 Td (answer.) Tj ET
+BT /F2 13 Tf 44 638 Td (Day 01 - Spot the database) Tj ET
+BT /F1 10 Tf 48 618 Td (List five apps you use and the data each one must store. Mark which records should refer) Tj ET
+BT /F1 10 Tf 48 604 Td (to other records.) Tj ET
+BT /F2 9 Tf 48 586 Td (Done: [ ]    Questions / corrections: ______________________________________________) Tj ET
+BT /F2 13 Tf 44 561 Td (Day 02 - DBMS vs files) Tj ET
+BT /F1 10 Tf 48 541 Td (Compare a flat CSV workflow with a DBMS for a college library. Give two benefits and one) Tj ET
+BT /F1 10 Tf 48 527 Td (cost of each.) Tj ET
+BT /F2 9 Tf 48 509 Td (Done: [ ]    Questions / corrections: ______________________________________________) Tj ET
+BT /F2 13 Tf 44 484 Td (Day 03 - Three schema levels) Tj ET
+BT /F1 10 Tf 48 464 Td (Describe one user view, one conceptual schema, and one physical storage choice for a) Tj ET
+BT /F1 10 Tf 48 450 Td (course portal.) Tj ET
+BT /F2 9 Tf 48 432 Td (Done: [ ]    Questions / corrections: ______________________________________________) Tj ET
+0.22 0.25 0.33 RG 44 42 m 568 42 l S
+BT /F1 8 Tf 44 27 Td (CODEXSHEET DBMS COURSE - FREE VIDEO REFERENCE - RS. 100 COURSE) Tj ET
+BT /F1 8 Tf 550 27 Td (10) Tj ET
+endstream
+endobj
+26 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 27 0 R >>
+endobj
+27 0 obj
+<< /Length 1552 >>
+stream
+0.055 0.071 0.114 rg 0 0 612 792 re f
+0.62 0.59 1 rg 44 743 4 24 re f
+BT /F2 9 Tf 58 755 Td (DAILY PRACTICE / 30 DAYS) Tj ET
+BT /F2 22 Tf 44 705 Td (Assignment days 04-06) Tj ET
+BT /F1 10 Tf 44 681 Td (Suggested pace: one focused session each day. Show your reasoning, not only the final) Tj ET
+BT /F1 10 Tf 44 667 Td (answer.) Tj ET
+BT /F2 13 Tf 44 638 Td (Day 04 - Draw an ER model) Tj ET
+BT /F1 10 Tf 48 618 Td (Draw Student, Course, and Instructor entities with useful attributes and relationships.) Tj ET
+BT /F1 10 Tf 48 604 Td (Mark primary identifiers.) Tj ET
+BT /F2 9 Tf 48 586 Td (Done: [ ]    Questions / corrections: ______________________________________________) Tj ET
+BT /F2 13 Tf 44 561 Td (Day 05 - Cardinality and participation) Tj ET
+BT /F1 10 Tf 48 541 Td (For enrollment, state cardinality and optional/mandatory participation on both sides.) Tj ET
+BT /F1 10 Tf 48 527 Td (Explain your assumptions.) Tj ET
+BT /F2 9 Tf 48 509 Td (Done: [ ]    Questions / corrections: ______________________________________________) Tj ET
+BT /F2 13 Tf 44 484 Td (Day 06 - Map ER to relations) Tj ET
+BT /F1 10 Tf 48 464 Td (Convert your course ER model to tables. Resolve the many-to-many enrollment relationship) Tj ET
+BT /F1 10 Tf 48 450 Td (with a junction table.) Tj ET
+BT /F2 9 Tf 48 432 Td (Done: [ ]    Questions / corrections: ______________________________________________) Tj ET
+0.22 0.25 0.33 RG 44 42 m 568 42 l S
+BT /F1 8 Tf 44 27 Td (CODEXSHEET DBMS COURSE - FREE VIDEO REFERENCE - RS. 100 COURSE) Tj ET
+BT /F1 8 Tf 550 27 Td (11) Tj ET
+endstream
+endobj
+28 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 29 0 R >>
+endobj
+29 0 obj
+<< /Length 1541 >>
+stream
+0.055 0.071 0.114 rg 0 0 612 792 re f
+0.62 0.59 1 rg 44 743 4 24 re f
+BT /F2 9 Tf 58 755 Td (DAILY PRACTICE / 30 DAYS) Tj ET
+BT /F2 22 Tf 44 705 Td (Assignment days 07-09) Tj ET
+BT /F1 10 Tf 44 681 Td (Suggested pace: one focused session each day. Show your reasoning, not only the final) Tj ET
+BT /F1 10 Tf 44 667 Td (answer.) Tj ET
+BT /F2 13 Tf 44 638 Td (Day 07 - Choose keys) Tj ET
+BT /F1 10 Tf 48 618 Td (For Student, Course, and Enrollment, list candidate keys, the chosen primary key, and) Tj ET
+BT /F1 10 Tf 48 604 Td (every foreign key.) Tj ET
+BT /F2 9 Tf 48 586 Td (Done: [ ]    Questions / corrections: ______________________________________________) Tj ET
+BT /F2 13 Tf 44 561 Td (Day 08 - Integrity rules) Tj ET
+BT /F1 10 Tf 48 541 Td (Write six domain or table rules for the model, including NOT NULL, UNIQUE, CHECK, and) Tj ET
+BT /F1 10 Tf 48 527 Td (referential integrity examples.) Tj ET
+BT /F2 9 Tf 48 509 Td (Done: [ ]    Questions / corrections: ______________________________________________) Tj ET
+BT /F2 13 Tf 44 484 Td (Day 09 - Relational algebra filters) Tj ET
+BT /F1 10 Tf 48 464 Td (Write selection and projection expressions for students in a chosen department and) Tj ET
+BT /F1 10 Tf 48 450 Td (return only their names and IDs.) Tj ET
+BT /F2 9 Tf 48 432 Td (Done: [ ]    Questions / corrections: ______________________________________________) Tj ET
+0.22 0.25 0.33 RG 44 42 m 568 42 l S
+BT /F1 8 Tf 44 27 Td (CODEXSHEET DBMS COURSE - FREE VIDEO REFERENCE - RS. 100 COURSE) Tj ET
+BT /F1 8 Tf 550 27 Td (12) Tj ET
+endstream
+endobj
+30 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 31 0 R >>
+endobj
+31 0 obj
+<< /Length 1526 >>
+stream
+0.055 0.071 0.114 rg 0 0 612 792 re f
+0.62 0.59 1 rg 44 743 4 24 re f
+BT /F2 9 Tf 58 755 Td (DAILY PRACTICE / 30 DAYS) Tj ET
+BT /F2 22 Tf 44 705 Td (Assignment days 10-12) Tj ET
+BT /F1 10 Tf 44 681 Td (Suggested pace: one focused session each day. Show your reasoning, not only the final) Tj ET
+BT /F1 10 Tf 44 667 Td (answer.) Tj ET
+BT /F2 13 Tf 44 638 Td (Day 10 - Algebra joins) Tj ET
+BT /F1 10 Tf 48 618 Td (Use relational algebra to find student names enrolled in a specific course. Show each) Tj ET
+BT /F1 10 Tf 48 604 Td (intermediate relation.) Tj ET
+BT /F2 9 Tf 48 586 Td (Done: [ ]    Questions / corrections: ______________________________________________) Tj ET
+BT /F2 13 Tf 44 561 Td (Day 11 - Create SQL tables) Tj ET
+BT /F1 10 Tf 48 541 Td (Write CREATE TABLE statements for Student, Course, and Enrollment with keys and at least) Tj ET
+BT /F1 10 Tf 48 527 Td (three constraints.) Tj ET
+BT /F2 9 Tf 48 509 Td (Done: [ ]    Questions / corrections: ______________________________________________) Tj ET
+BT /F2 13 Tf 44 484 Td (Day 12 - Insert and update) Tj ET
+BT /F1 10 Tf 48 464 Td (Add sample rows, update one value, delete one row safely, and state which foreign-key) Tj ET
+BT /F1 10 Tf 48 450 Td (rules affect each action.) Tj ET
+BT /F2 9 Tf 48 432 Td (Done: [ ]    Questions / corrections: ______________________________________________) Tj ET
+0.22 0.25 0.33 RG 44 42 m 568 42 l S
+BT /F1 8 Tf 44 27 Td (CODEXSHEET DBMS COURSE - FREE VIDEO REFERENCE - RS. 100 COURSE) Tj ET
+BT /F1 8 Tf 550 27 Td (13) Tj ET
+endstream
+endobj
+32 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 33 0 R >>
+endobj
+33 0 obj
+<< /Length 1466 >>
+stream
+0.055 0.071 0.114 rg 0 0 612 792 re f
+0.62 0.59 1 rg 44 743 4 24 re f
+BT /F2 9 Tf 58 755 Td (DAILY PRACTICE / 30 DAYS) Tj ET
+BT /F2 22 Tf 44 705 Td (Assignment days 13-15) Tj ET
+BT /F1 10 Tf 44 681 Td (Suggested pace: one focused session each day. Show your reasoning, not only the final) Tj ET
+BT /F1 10 Tf 44 667 Td (answer.) Tj ET
+BT /F2 13 Tf 44 638 Td (Day 13 - Filtering and sorting) Tj ET
+BT /F1 10 Tf 48 618 Td (Write five SELECT queries using WHERE, AND/OR, LIKE, BETWEEN, ORDER BY, and LIMIT.) Tj ET
+BT /F2 9 Tf 48 600 Td (Done: [ ]    Questions / corrections: ______________________________________________) Tj ET
+BT /F2 13 Tf 44 575 Td (Day 14 - Join practice) Tj ET
+BT /F1 10 Tf 48 555 Td (Write an INNER JOIN and a LEFT JOIN for students and enrollments. Explain why one keeps) Tj ET
+BT /F1 10 Tf 48 541 Td (students with no enrollment.) Tj ET
+BT /F2 9 Tf 48 523 Td (Done: [ ]    Questions / corrections: ______________________________________________) Tj ET
+BT /F2 13 Tf 44 498 Td (Day 15 - Aggregates and groups) Tj ET
+BT /F1 10 Tf 48 478 Td (Count enrollments per course, show average marks per course, and filter groups with) Tj ET
+BT /F1 10 Tf 48 464 Td (HAVING.) Tj ET
+BT /F2 9 Tf 48 446 Td (Done: [ ]    Questions / corrections: ______________________________________________) Tj ET
+0.22 0.25 0.33 RG 44 42 m 568 42 l S
+BT /F1 8 Tf 44 27 Td (CODEXSHEET DBMS COURSE - FREE VIDEO REFERENCE - RS. 100 COURSE) Tj ET
+BT /F1 8 Tf 550 27 Td (14) Tj ET
+endstream
+endobj
+34 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 35 0 R >>
+endobj
+35 0 obj
+<< /Length 1535 >>
+stream
+0.055 0.071 0.114 rg 0 0 612 792 re f
+0.62 0.59 1 rg 44 743 4 24 re f
+BT /F2 9 Tf 58 755 Td (DAILY PRACTICE / 30 DAYS) Tj ET
+BT /F2 22 Tf 44 705 Td (Assignment days 16-18) Tj ET
+BT /F1 10 Tf 44 681 Td (Suggested pace: one focused session each day. Show your reasoning, not only the final) Tj ET
+BT /F1 10 Tf 44 667 Td (answer.) Tj ET
+BT /F2 13 Tf 44 638 Td (Day 16 - Subquery and NULL) Tj ET
+BT /F1 10 Tf 48 618 Td (Find students above the class average using a subquery. Add a query for missing values) Tj ET
+BT /F1 10 Tf 48 604 Td (with IS NULL.) Tj ET
+BT /F2 9 Tf 48 586 Td (Done: [ ]    Questions / corrections: ______________________________________________) Tj ET
+BT /F2 13 Tf 44 561 Td (Day 17 - Functional dependencies) Tj ET
+BT /F1 10 Tf 48 541 Td (For a simple enrollment table, list plausible functional dependencies and state the) Tj ET
+BT /F1 10 Tf 48 527 Td (assumptions behind each.) Tj ET
+BT /F2 9 Tf 48 509 Td (Done: [ ]    Questions / corrections: ______________________________________________) Tj ET
+BT /F2 13 Tf 44 484 Td (Day 18 - Find a candidate key) Tj ET
+BT /F1 10 Tf 48 464 Td (Compute attribute closures for the dependencies you wrote. Identify all candidate keys) Tj ET
+BT /F1 10 Tf 48 450 Td (and show the closure steps.) Tj ET
+BT /F2 9 Tf 48 432 Td (Done: [ ]    Questions / corrections: ______________________________________________) Tj ET
+0.22 0.25 0.33 RG 44 42 m 568 42 l S
+BT /F1 8 Tf 44 27 Td (CODEXSHEET DBMS COURSE - FREE VIDEO REFERENCE - RS. 100 COURSE) Tj ET
+BT /F1 8 Tf 550 27 Td (15) Tj ET
+endstream
+endobj
+36 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 37 0 R >>
+endobj
+37 0 obj
+<< /Length 1527 >>
+stream
+0.055 0.071 0.114 rg 0 0 612 792 re f
+0.62 0.59 1 rg 44 743 4 24 re f
+BT /F2 9 Tf 58 755 Td (DAILY PRACTICE / 30 DAYS) Tj ET
+BT /F2 22 Tf 44 705 Td (Assignment days 19-21) Tj ET
+BT /F1 10 Tf 44 681 Td (Suggested pace: one focused session each day. Show your reasoning, not only the final) Tj ET
+BT /F1 10 Tf 44 667 Td (answer.) Tj ET
+BT /F2 13 Tf 44 638 Td (Day 19 - Reach 1NF and 2NF) Tj ET
+BT /F1 10 Tf 48 618 Td (Find repeating groups and partial dependencies in a sample registration table. Decompose) Tj ET
+BT /F1 10 Tf 48 604 Td (it to 2NF.) Tj ET
+BT /F2 9 Tf 48 586 Td (Done: [ ]    Questions / corrections: ______________________________________________) Tj ET
+BT /F2 13 Tf 44 561 Td (Day 20 - Reach 3NF and BCNF) Tj ET
+BT /F1 10 Tf 48 541 Td (Find a transitive dependency, decompose to 3NF, then check whether each resulting) Tj ET
+BT /F1 10 Tf 48 527 Td (determinant is a superkey.) Tj ET
+BT /F2 9 Tf 48 509 Td (Done: [ ]    Questions / corrections: ______________________________________________) Tj ET
+BT /F2 13 Tf 44 484 Td (Day 21 - ACID in a transfer) Tj ET
+BT /F1 10 Tf 48 464 Td (Model a two-account transfer. Explain how each ACID property protects it and write) Tj ET
+BT /F1 10 Tf 48 450 Td (pseudocode for the transaction.) Tj ET
+BT /F2 9 Tf 48 432 Td (Done: [ ]    Questions / corrections: ______________________________________________) Tj ET
+0.22 0.25 0.33 RG 44 42 m 568 42 l S
+BT /F1 8 Tf 44 27 Td (CODEXSHEET DBMS COURSE - FREE VIDEO REFERENCE - RS. 100 COURSE) Tj ET
+BT /F1 8 Tf 550 27 Td (16) Tj ET
+endstream
+endobj
+38 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 39 0 R >>
+endobj
+39 0 obj
+<< /Length 1565 >>
+stream
+0.055 0.071 0.114 rg 0 0 612 792 re f
+0.62 0.59 1 rg 44 743 4 24 re f
+BT /F2 9 Tf 58 755 Td (DAILY PRACTICE / 30 DAYS) Tj ET
+BT /F2 22 Tf 44 705 Td (Assignment days 22-24) Tj ET
+BT /F1 10 Tf 44 681 Td (Suggested pace: one focused session each day. Show your reasoning, not only the final) Tj ET
+BT /F1 10 Tf 44 667 Td (answer.) Tj ET
+BT /F2 13 Tf 44 638 Td (Day 22 - Read a schedule) Tj ET
+BT /F1 10 Tf 48 618 Td (Create two transactions with read/write operations. Draw one interleaved schedule and) Tj ET
+BT /F1 10 Tf 48 604 Td (identify conflicting pairs.) Tj ET
+BT /F2 9 Tf 48 586 Td (Done: [ ]    Questions / corrections: ______________________________________________) Tj ET
+BT /F2 13 Tf 44 561 Td (Day 23 - Serializability graph) Tj ET
+BT /F1 10 Tf 48 541 Td (Build the precedence graph for your schedule. Add an edge for every conflict and decide) Tj ET
+BT /F1 10 Tf 48 527 Td (whether it is conflict-serializable.) Tj ET
+BT /F2 9 Tf 48 509 Td (Done: [ ]    Questions / corrections: ______________________________________________) Tj ET
+BT /F2 13 Tf 44 484 Td (Day 24 - Locks and two-phase locking) Tj ET
+BT /F1 10 Tf 48 464 Td (Assign shared and exclusive locks to a read/update transaction. Mark its growing and) Tj ET
+BT /F1 10 Tf 48 450 Td (shrinking phases under 2PL.) Tj ET
+BT /F2 9 Tf 48 432 Td (Done: [ ]    Questions / corrections: ______________________________________________) Tj ET
+0.22 0.25 0.33 RG 44 42 m 568 42 l S
+BT /F1 8 Tf 44 27 Td (CODEXSHEET DBMS COURSE - FREE VIDEO REFERENCE - RS. 100 COURSE) Tj ET
+BT /F1 8 Tf 550 27 Td (17) Tj ET
+endstream
+endobj
+40 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 41 0 R >>
+endobj
+41 0 obj
+<< /Length 1530 >>
+stream
+0.055 0.071 0.114 rg 0 0 612 792 re f
+0.62 0.59 1 rg 44 743 4 24 re f
+BT /F2 9 Tf 58 755 Td (DAILY PRACTICE / 30 DAYS) Tj ET
+BT /F2 22 Tf 44 705 Td (Assignment days 25-27) Tj ET
+BT /F1 10 Tf 44 681 Td (Suggested pace: one focused session each day. Show your reasoning, not only the final) Tj ET
+BT /F1 10 Tf 44 667 Td (answer.) Tj ET
+BT /F2 13 Tf 44 638 Td (Day 25 - Isolation anomalies) Tj ET
+BT /F1 10 Tf 48 618 Td (Give a short example of dirty read, non-repeatable read, and phantom read. Match each) Tj ET
+BT /F1 10 Tf 48 604 Td (with a prevention strategy.) Tj ET
+BT /F2 9 Tf 48 586 Td (Done: [ ]    Questions / corrections: ______________________________________________) Tj ET
+BT /F2 13 Tf 44 561 Td (Day 26 - Deadlock handling) Tj ET
+BT /F1 10 Tf 48 541 Td (Make a wait-for graph with a cycle. Show how prevention, detection, and victim rollback) Tj ET
+BT /F1 10 Tf 48 527 Td (could resolve it.) Tj ET
+BT /F2 9 Tf 48 509 Td (Done: [ ]    Questions / corrections: ______________________________________________) Tj ET
+BT /F2 13 Tf 44 484 Td (Day 27 - Index choices) Tj ET
+BT /F1 10 Tf 48 464 Td (Choose columns for two indexes on a course portal. Justify selectivity, query benefit,) Tj ET
+BT /F1 10 Tf 48 450 Td (and write/storage cost.) Tj ET
+BT /F2 9 Tf 48 432 Td (Done: [ ]    Questions / corrections: ______________________________________________) Tj ET
+0.22 0.25 0.33 RG 44 42 m 568 42 l S
+BT /F1 8 Tf 44 27 Td (CODEXSHEET DBMS COURSE - FREE VIDEO REFERENCE - RS. 100 COURSE) Tj ET
+BT /F1 8 Tf 550 27 Td (18) Tj ET
+endstream
+endobj
+42 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 43 0 R >>
+endobj
+43 0 obj
+<< /Length 1552 >>
+stream
+0.055 0.071 0.114 rg 0 0 612 792 re f
+0.62 0.59 1 rg 44 743 4 24 re f
+BT /F2 9 Tf 58 755 Td (DAILY PRACTICE / 30 DAYS) Tj ET
+BT /F2 22 Tf 44 705 Td (Assignment days 28-30) Tj ET
+BT /F1 10 Tf 44 681 Td (Suggested pace: one focused session each day. Show your reasoning, not only the final) Tj ET
+BT /F1 10 Tf 44 667 Td (answer.) Tj ET
+BT /F2 13 Tf 44 638 Td (Day 28 - B+ tree and hashing) Tj ET
+BT /F1 10 Tf 48 618 Td (Compare B+ tree and hash indexing for equality, range, and ordered queries. Give one) Tj ET
+BT /F1 10 Tf 48 604 Td (suitable example for each.) Tj ET
+BT /F2 9 Tf 48 586 Td (Done: [ ]    Questions / corrections: ______________________________________________) Tj ET
+BT /F2 13 Tf 44 561 Td (Day 29 - Recovery plan) Tj ET
+BT /F1 10 Tf 48 541 Td (Write a short log sequence with a committed and an incomplete transaction. Mark redo,) Tj ET
+BT /F1 10 Tf 48 527 Td (undo, and the checkpoint role.) Tj ET
+BT /F2 9 Tf 48 509 Td (Done: [ ]    Questions / corrections: ______________________________________________) Tj ET
+BT /F2 13 Tf 44 484 Td (Day 30 - Mini project and review) Tj ET
+BT /F1 10 Tf 48 464 Td (Submit an ER diagram, normalized schema, 10 SQL queries, one transaction schedule, and a) Tj ET
+BT /F1 10 Tf 48 450 Td (one-page design explanation.) Tj ET
+BT /F2 9 Tf 48 432 Td (Done: [ ]    Questions / corrections: ______________________________________________) Tj ET
+0.22 0.25 0.33 RG 44 42 m 568 42 l S
+BT /F1 8 Tf 44 27 Td (CODEXSHEET DBMS COURSE - FREE VIDEO REFERENCE - RS. 100 COURSE) Tj ET
+BT /F1 8 Tf 550 27 Td (19) Tj ET
+endstream
+endobj
+xref
+0 44
+0000000000 65535 f 
+0000000021 00000 n 
+0000000070 00000 n 
+0000000253 00000 n 
+0000000323 00000 n 
+0000000398 00000 n 
+0000000476 00000 n 
+0000000622 00000 n 
+0000003571 00000 n 
+0000003717 00000 n 
+0000005040 00000 n 
+0000005188 00000 n 
+0000006386 00000 n 
+0000006534 00000 n 
+0000007732 00000 n 
+0000007880 00000 n 
+0000009132 00000 n 
+0000009280 00000 n 
+0000010488 00000 n 
+0000010636 00000 n 
+0000011963 00000 n 
+0000012111 00000 n 
+0000013454 00000 n 
+0000013602 00000 n 
+0000014925 00000 n 
+0000015073 00000 n 
+0000016634 00000 n 
+0000016782 00000 n 
+0000018386 00000 n 
+0000018534 00000 n 
+0000020127 00000 n 
+0000020275 00000 n 
+0000021853 00000 n 
+0000022001 00000 n 
+0000023519 00000 n 
+0000023667 00000 n 
+0000025254 00000 n 
+0000025402 00000 n 
+0000026981 00000 n 
+0000027129 00000 n 
+0000028746 00000 n 
+0000028894 00000 n 
+0000030476 00000 n 
+0000030624 00000 n 
+trailer
+<< /Size 44 /Root 1 0 R >>
+startxref
+32228
+%%EOF

@@ -1,0 +1,124 @@
+{
+  "modules": [
+    {
+      "id": "01",
+      "title": "Database foundations",
+      "summary": "What a DBMS does, database users, schemas, instances, and the three schema architecture.",
+      "notes": [
+        "A database is an organized collection of related data. A DBMS is the software that defines, stores, queries, protects, and recovers that data.",
+        "A schema is the design or structure; an instance is the actual data at a particular time.",
+        "External, conceptual, and internal schema levels describe user views, the logical database, and physical storage.",
+        "Logical data independence lets the conceptual schema change without forcing every user view to change. Physical data independence lets storage change without rewriting the logical model."
+      ]
+    },
+    {
+      "id": "02",
+      "title": "ER model and design",
+      "summary": "Entities, attributes, relationships, cardinality, participation, and ER-to-table mapping.",
+      "notes": [
+        "An entity is a distinguishable thing; an attribute describes it; a relationship connects entities.",
+        "Cardinality states how many: one-to-one, one-to-many, or many-to-many. Participation says whether taking part is optional or mandatory.",
+        "A weak entity depends on an owner entity and usually uses the owner's key plus a partial key.",
+        "Map a many-to-many relationship to a junction table whose foreign keys normally form a composite primary key."
+      ]
+    },
+    {
+      "id": "03",
+      "title": "Relational model and keys",
+      "summary": "Relations, tuples, domains, primary and candidate keys, and referential integrity.",
+      "notes": [
+        "A relation is a table, a tuple is a row, and an attribute is a column with a domain of valid values.",
+        "A superkey uniquely identifies rows; a candidate key is a minimal superkey; one candidate key is selected as the primary key.",
+        "A foreign key references a candidate key in another relation. Referential integrity prevents dangling references.",
+        "Use NOT NULL, UNIQUE, CHECK, and DEFAULT constraints to state data rules close to the stored data."
+      ]
+    },
+    {
+      "id": "04",
+      "title": "Relational algebra",
+      "summary": "Selection, projection, union, difference, Cartesian product, rename, and joins.",
+      "notes": [
+        "Selection (sigma) filters rows by a predicate. Projection (pi) chooses columns and removes duplicate tuples in classical relational algebra.",
+        "Union and difference require union-compatible relations. Cartesian product pairs every row from one relation with every row from another.",
+        "A theta join combines rows satisfying a condition. Natural join matches same-named attributes, so check names carefully.",
+        "Relational algebra is procedural: each operator describes an intermediate relation in a query plan."
+      ]
+    },
+    {
+      "id": "05",
+      "title": "SQL and joins",
+      "summary": "DDL, DML, filtering, aggregates, grouping, subqueries, joins, and NULL behavior.",
+      "notes": [
+        "DDL defines structure (CREATE, ALTER, DROP). DML changes or reads rows (INSERT, UPDATE, DELETE, SELECT).",
+        "INNER JOIN returns matching pairs; LEFT JOIN keeps every left row and fills unmatched right columns with NULL.",
+        "WHERE filters rows before grouping. HAVING filters groups after GROUP BY. COUNT(*) counts rows; COUNT(column) skips NULL values.",
+        "NULL means unknown or missing, not zero. Use IS NULL and IS NOT NULL; ordinary equality with NULL is not true."
+      ]
+    },
+    {
+      "id": "06",
+      "title": "Functional dependencies and normalization",
+      "summary": "Attribute closure, candidate keys, update anomalies, 1NF, 2NF, 3NF, and BCNF.",
+      "notes": [
+        "X -> Y means equal X values imply equal Y values in every valid relation instance.",
+        "Attribute closure X+ is the set of attributes implied by X under the given dependencies. It helps test superkeys and candidate keys.",
+        "1NF keeps attributes atomic. 2NF removes partial dependency of a non-prime attribute on part of a composite candidate key.",
+        "3NF removes problematic transitive dependencies; BCNF requires every non-trivial determinant to be a superkey. Decomposition should preserve information and, where possible, dependencies."
+      ]
+    },
+    {
+      "id": "07",
+      "title": "Transactions and concurrency",
+      "summary": "ACID, transaction states, schedules, serializability, locks, deadlocks, and isolation anomalies.",
+      "notes": [
+        "Atomicity makes a transaction all-or-nothing. Consistency preserves constraints. Isolation controls interference. Durability keeps committed results after failure.",
+        "A schedule interleaves operations from transactions while preserving each transaction's internal order.",
+        "Conflict serializability can be tested with a precedence graph: an acyclic graph means a conflict-equivalent serial order exists.",
+        "Shared locks allow reads; exclusive locks protect writes. A deadlock is a cycle of transactions waiting for resources held by one another."
+      ]
+    },
+    {
+      "id": "08",
+      "title": "Indexes, recovery, and project",
+      "summary": "Index trade-offs, B+ trees, hashing, logging, checkpoints, and a small normalized database design.",
+      "notes": [
+        "An index speeds selected lookups at the cost of storage and extra work on inserts, updates, and deletes.",
+        "B+ trees keep data entries at the leaves and support ordered and range access. Hash indexes are useful for equality lookups but not ordered ranges.",
+        "Write-ahead logging records the needed log information before dirty pages are written. Recovery uses logs to redo committed work and undo incomplete work.",
+        "A checkpoint bounds recovery work; it does not replace the log or make every earlier record unnecessary."
+      ]
+    }
+  ],
+  "assignments": [
+    {"day":1,"title":"Spot the database","task":"List five apps you use and the data each one must store. Mark which records should refer to other records."},
+    {"day":2,"title":"DBMS vs files","task":"Compare a flat CSV workflow with a DBMS for a college library. Give two benefits and one cost of each."},
+    {"day":3,"title":"Three schema levels","task":"Describe one user view, one conceptual schema, and one physical storage choice for a course portal."},
+    {"day":4,"title":"Draw an ER model","task":"Draw Student, Course, and Instructor entities with useful attributes and relationships. Mark primary identifiers."},
+    {"day":5,"title":"Cardinality and participation","task":"For enrollment, state cardinality and optional/mandatory participation on both sides. Explain your assumptions."},
+    {"day":6,"title":"Map ER to relations","task":"Convert your course ER model to tables. Resolve the many-to-many enrollment relationship with a junction table."},
+    {"day":7,"title":"Choose keys","task":"For Student, Course, and Enrollment, list candidate keys, the chosen primary key, and every foreign key."},
+    {"day":8,"title":"Integrity rules","task":"Write six domain or table rules for the model, including NOT NULL, UNIQUE, CHECK, and referential integrity examples."},
+    {"day":9,"title":"Relational algebra filters","task":"Write selection and projection expressions for students in a chosen department and return only their names and IDs."},
+    {"day":10,"title":"Algebra joins","task":"Use relational algebra to find student names enrolled in a specific course. Show each intermediate relation."},
+    {"day":11,"title":"Create SQL tables","task":"Write CREATE TABLE statements for Student, Course, and Enrollment with keys and at least three constraints."},
+    {"day":12,"title":"Insert and update","task":"Add sample rows, update one value, delete one row safely, and state which foreign-key rules affect each action."},
+    {"day":13,"title":"Filtering and sorting","task":"Write five SELECT queries using WHERE, AND/OR, LIKE, BETWEEN, ORDER BY, and LIMIT."},
+    {"day":14,"title":"Join practice","task":"Write an INNER JOIN and a LEFT JOIN for students and enrollments. Explain why one keeps students with no enrollment."},
+    {"day":15,"title":"Aggregates and groups","task":"Count enrollments per course, show average marks per course, and filter groups with HAVING."},
+    {"day":16,"title":"Subquery and NULL","task":"Find students above the class average using a subquery. Add a query for missing values with IS NULL."},
+    {"day":17,"title":"Functional dependencies","task":"For a simple enrollment table, list plausible functional dependencies and state the assumptions behind each."},
+    {"day":18,"title":"Find a candidate key","task":"Compute attribute closures for the dependencies you wrote. Identify all candidate keys and show the closure steps."},
+    {"day":19,"title":"Reach 1NF and 2NF","task":"Find repeating groups and partial dependencies in a sample registration table. Decompose it to 2NF."},
+    {"day":20,"title":"Reach 3NF and BCNF","task":"Find a transitive dependency, decompose to 3NF, then check whether each resulting determinant is a superkey."},
+    {"day":21,"title":"ACID in a transfer","task":"Model a two-account transfer. Explain how each ACID property protects it and write pseudocode for the transaction."},
+    {"day":22,"title":"Read a schedule","task":"Create two transactions with read/write operations. Draw one interleaved schedule and identify conflicting pairs."},
+    {"day":23,"title":"Serializability graph","task":"Build the precedence graph for your schedule. Add an edge for every conflict and decide whether it is conflict-serializable."},
+    {"day":24,"title":"Locks and two-phase locking","task":"Assign shared and exclusive locks to a read/update transaction. Mark its growing and shrinking phases under 2PL."},
+    {"day":25,"title":"Isolation anomalies","task":"Give a short example of dirty read, non-repeatable read, and phantom read. Match each with a prevention strategy."},
+    {"day":26,"title":"Deadlock handling","task":"Make a wait-for graph with a cycle. Show how prevention, detection, and victim rollback could resolve it."},
+    {"day":27,"title":"Index choices","task":"Choose columns for two indexes on a course portal. Justify selectivity, query benefit, and write/storage cost."},
+    {"day":28,"title":"B+ tree and hashing","task":"Compare B+ tree and hash indexing for equality, range, and ordered queries. Give one suitable example for each."},
+    {"day":29,"title":"Recovery plan","task":"Write a short log sequence with a committed and an incomplete transaction. Mark redo, undo, and the checkpoint role."},
+    {"day":30,"title":"Mini project and review","task":"Submit an ER diagram, normalized schema, 10 SQL queries, one transaction schedule, and a one-page design explanation."}
+  ]
+}
