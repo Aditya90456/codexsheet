@@ -1,0 +1,164 @@
+[
+  {
+    "title": "C++ Basics",
+    "phase": "Novice foundations",
+    "focus": "Input and output, types, conditions, loops, functions, arrays, strings, and debugging",
+    "challenge": "Write a small numeric program, handle boundary inputs, and explain the time cost of each loop."
+  },
+  {
+    "title": "C++ STL",
+    "phase": "Novice foundations",
+    "focus": "Vector, string, pair, map, set, stack, queue, algorithms, iterators, and comparators",
+    "challenge": "Choose between vector, set, and map for a changing collection; justify lookup and update costs."
+  },
+  {
+    "title": "Math for Beginners",
+    "phase": "Novice foundations",
+    "focus": "Divisibility, primes, gcd, lcm, modular arithmetic, counting, and integer bounds",
+    "challenge": "Count multiples in an interval without iterating through every value."
+  },
+  {
+    "title": "Codeforces A Grind",
+    "phase": "Novice foundations",
+    "focus": "Translate statements into conditions, loops, simulation, and careful edge cases",
+    "challenge": "Solve a short simulation and list the smallest, largest, and repeated-input cases."
+  },
+  {
+    "title": "Greedy Algorithms",
+    "phase": "Novice foundations",
+    "focus": "Local choices, sorting by a proof-relevant key, exchange arguments, and counterexamples",
+    "challenge": "Select the maximum number of non-overlapping intervals and prove why the ordering works."
+  },
+  {
+    "title": "Recursion and Backtracking",
+    "phase": "Novice foundations",
+    "focus": "Recursion trees, base cases, state choices, pruning, and subset enumeration",
+    "challenge": "Generate valid combinations while pruning a partial state as soon as it cannot succeed."
+  },
+  {
+    "title": "Bit Manipulation",
+    "phase": "Pattern fluency",
+    "focus": "Masks, shifts, parity, set bits, XOR, and subset representation",
+    "challenge": "Find the unique element when every other value appears twice, then explain the XOR invariant."
+  },
+  {
+    "title": "Prefix Sums and Difference Array",
+    "phase": "Pattern fluency",
+    "focus": "Prefix accumulation, range sums, difference updates, 2D prefixes, and overflow",
+    "challenge": "Answer many range-sum queries after one preprocessing pass."
+  },
+  {
+    "title": "Constructive Algorithms",
+    "phase": "Pattern fluency",
+    "focus": "Build an output that satisfies constraints, invariants, parity, and impossibility checks",
+    "challenge": "Construct a permutation meeting a stated local constraint or report why none exists."
+  },
+  {
+    "title": "Codeforces B Grind",
+    "phase": "Pattern fluency",
+    "focus": "Multi-step implementation, frequency counting, sorting, and invariant maintenance",
+    "challenge": "Combine frequency counts and a sorted sweep to answer a bounded query set."
+  },
+  {
+    "title": "Binary Search",
+    "phase": "Pattern fluency",
+    "focus": "Search on sorted data, lower/upper bounds, monotone predicates, and answer-space search",
+    "challenge": "Find the minimum feasible capacity by defining and proving a monotone check."
+  },
+  {
+    "title": "Two Pointers",
+    "phase": "Pattern fluency",
+    "focus": "Opposite-direction and same-direction pointers, sliding windows, and sorted pair searches",
+    "challenge": "Find the shortest subarray meeting a positive-sum threshold using a moving window."
+  },
+  {
+    "title": "Number Theory",
+    "phase": "Pattern fluency",
+    "focus": "Sieve, factorization, divisors, modular powers, gcd properties, and overflow-safe arithmetic",
+    "challenge": "Answer many prime queries up to a limit with a sieve and discuss memory complexity."
+  },
+  {
+    "title": "Codeforces C Grind",
+    "phase": "Pattern fluency",
+    "focus": "Combining familiar techniques, choosing data structures, and proving complexity",
+    "challenge": "Solve a mid-level task by comparing a direct approach with one optimized using sorting or hashing."
+  },
+  {
+    "title": "Interactive Problems",
+    "phase": "Algorithm systems",
+    "focus": "Protocol, query budgets, flushing, adaptive responses, and inference from answers",
+    "challenge": "Design a binary-search query strategy and prove it stays within a logarithmic query budget."
+  },
+  {
+    "title": "Dynamic Programming",
+    "phase": "Algorithm systems",
+    "focus": "State design, transitions, base cases, iteration order, memoization, and reconstruction",
+    "challenge": "Define a state and recurrence for minimum-cost steps, then reconstruct one optimal path."
+  },
+  {
+    "title": "Graphs",
+    "phase": "Algorithm systems",
+    "focus": "Adjacency lists, BFS, DFS, shortest paths, topological order, and connected components",
+    "challenge": "Find shortest unweighted distances and identify unreachable nodes."
+  },
+  {
+    "title": "DSU",
+    "phase": "Algorithm systems",
+    "focus": "Parent compression, union by size, connectivity, component counts, and offline operations",
+    "challenge": "Process edge additions and connectivity questions while maintaining component sizes."
+  },
+  {
+    "title": "Segment Trees and Lazy Propagation",
+    "phase": "Algorithm systems",
+    "focus": "Range queries, point updates, lazy range updates, tree invariants, and complexity",
+    "challenge": "Support range addition and range-sum queries; explain what each tree node represents."
+  },
+  {
+    "title": "Codeforces D Grind",
+    "phase": "Algorithm systems",
+    "focus": "Longer problem decomposition, proof writing, complexity budgets, and implementation reliability",
+    "challenge": "Break a multi-condition problem into lemmas, a data structure choice, and a verified implementation plan."
+  },
+  {
+    "title": "Non-standard DP Problems",
+    "phase": "Candidate Master toolkit",
+    "focus": "DP over subsets, intervals, trees, digit states, and unusual dimensions",
+    "challenge": "Design a compact state for a problem with two interacting constraints and bound its state count."
+  },
+  {
+    "title": "Non-standard Graph Problems",
+    "phase": "Candidate Master toolkit",
+    "focus": "State graphs, 0-1 BFS, shortest paths on expanded states, SCCs, and graph transforms",
+    "challenge": "Convert a problem with one-use resources into a graph over node and resource states."
+  },
+  {
+    "title": "Advanced Number Theory",
+    "phase": "Candidate Master toolkit",
+    "focus": "Euler phi, inverses, CRT basics, divisor transforms, and proof-led modular reasoning",
+    "challenge": "Derive when modular division is valid and compute a modular inverse under prime modulus."
+  },
+  {
+    "title": "Combinatorics and Probability",
+    "phase": "Candidate Master toolkit",
+    "focus": "Counting, combinations, inclusion-exclusion, expectations, and modular combinations",
+    "challenge": "Count arrangements with at least one forbidden-position violation using inclusion-exclusion."
+  },
+  {
+    "title": "Advanced String Algorithms",
+    "phase": "Candidate Master toolkit",
+    "focus": "Prefix function, Z-function, rolling hashes, trie, suffix concepts, and pattern matching",
+    "challenge": "Find pattern occurrences in linear time and explain why a hash match needs verification."
+  },
+  {
+    "title": "Game Theory: Basic to Advanced",
+    "phase": "Candidate Master toolkit",
+    "focus": "Winning and losing states, Sprague-Grundy, xor composition, and move proofs",
+    "challenge": "Classify positions in an impartial game and use Grundy values to combine independent piles."
+  },
+  {
+    "title": "Codeforces E Grind",
+    "phase": "Candidate Master toolkit",
+    "focus": "Synthesis, advanced proof techniques, optimization, and post-contest review",
+    "challenge": "Take a difficult task from observation to proof, complexity analysis, and a tested solution outline."
+  }
+]
