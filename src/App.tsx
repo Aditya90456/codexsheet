@@ -504,6 +504,7 @@ function AiTopNav({
           <button className={`ai-topnav-link ai-topnav-articles${activeView === "articles" || activeView === "dsa-lab" ? " active" : ""}`} type="button" aria-current={activeView === "articles" || activeView === "dsa-lab" ? "page" : undefined} onClick={() => navigate("articles")}><BookOpen size={16} /><span>Articles</span></button>
           <button className={`ai-topnav-link${activeView === "dsa-notes" ? " active" : ""}`} type="button" aria-current={activeView === "dsa-notes" ? "page" : undefined} onClick={() => navigate("dsa-notes")}><NotebookPen size={16} /><span>DSA Notes</span></button>
           <button className={`ai-topnav-link${activeView === "dbms-course" ? " active" : ""}`} type="button" aria-current={activeView === "dbms-course" ? "page" : undefined} onClick={() => navigate("dbms-course")}><Database size={16} /><span>DBMS Course</span></button>
+          <button className={`ai-topnav-link${activeView === "cp-candidate-master" ? " active" : ""}`} type="button" aria-current={activeView === "cp-candidate-master" ? "page" : undefined} onClick={() => navigate("cp-candidate-master")}><Target size={16} /><span>CP Road to CM</span></button>
         </div>
         <div className="ai-sidebar-section"><span className="ai-sidebar-section-label">COMMUNITY</span>
           <button className={`ai-topnav-link${activeView === "ask-doubt" ? " active" : ""}`} type="button" aria-current={activeView === "ask-doubt" ? "page" : undefined} onClick={() => navigate("ask-doubt")}><MessageCircle size={16} /><span>Ask a doubt</span></button>
